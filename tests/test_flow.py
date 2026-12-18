@@ -411,3 +411,15 @@ def test_equality_spec_becomes_tolerance_band_and_unit_suffix_check():
     assert i["specs"][0]["op"] == "between" and "2.4" in i["specs"][0]["cond"]
     assert not any("rf_frequency_ghz" in e for e in errs)
     assert any("power_consumption_mv" in e and "不一致" in e for e in errs)
+
+
+def test_shipped_spec_files_parse_and_numbers_consistent():
+    from pathlib import Path
+    from icflow import issue_agent as ia
+    files = sorted((Path(__file__).resolve().parents[1] / "specs").glob("*.yaml"))
+    assert len(files) >= 3
+    for f in files:
+        t = f.read_text(encoding="utf-8")
+        sp, dom = ia._user_specs_from_yaml(t)
+        assert sp and dom in ia.DOMAINS and len(sp) >= 4
+        assert ia.user_numbers_ok(t, {"specs": sp}) == []
