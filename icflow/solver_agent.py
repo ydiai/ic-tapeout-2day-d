@@ -1,0 +1,254 @@
+"""solver + verifier：讀 issue → LLM 寫解答 → 程式在多個情境（corner/seed）真跑 → 取最差情境判定 → 失敗回饋重試 → 報告。
+
+驗收的可信度設計：
+  - 數字只認「工具輸出」：sp 的 RESULT 必須來自 .meas / $&變數；sv 的 $display 必須印變數；py 必須由程式計算。
+    原始碼含「RESULT name = 數字常數」會被視為作弊直接退回。
+  - 多情境取最差：sp 以 3 組 PVT（改 .param VDD_SCALE 與 .temp）；sv/py 以 3 個 seed。
+  - 判定全由程式完成；LLM 的文字宣稱（含註解）不算。
+"""
+from __future__ import annotations
+
+import datetime as dt
+import re
+import shutil
+import tempfile
+from pathlib import Path
+
+from .common import ROOT, fence_files, have, sh, wjson
+from .ledger import BudgetExceeded
+from .ngspice import BAN as BAN_SP, MEAS, RES
+
+SOLUTIONS = ROOT / "solutions"
+SCEN = {"sp": [("TT", 1.0, 27), ("SS_hot", 0.9, 125), ("FF_cold", 1.1, -40)],
+        "sv": [("seed1", 1, None), ("seed2", 2, None), ("seed3", 3, None)],
+        "py": [("seed1", 1, None), ("seed2", 2, None), ("seed3", 3, None)]}
+BAN_SV = re.compile(r"\$(system|fopen|fwrite|fdisplay|readmem|writemem|dumpfile|fscanf)|`include")
+BAN_PY = re.compile(r"(?m)^\s*(import|from)\s+(os|sys|subprocess|socket|shutil|ctypes|requests|urllib|http|pathlib|importlib|multiprocessing)\b|\b(eval|exec|open|__import__|compile)\s*\(")
+LITERAL_RESULT = re.compile(r"RESULT\s+\w+\s*[=:]\s*[-+]?\d")
+LITERAL_SV = re.compile(r"RESULT[^\"]*\"\s*,\s*[-+]?\d")
+EXT = {"sp": ".sp", "sv": ".sv", "py": ".py"}
+
+SYSTEM = """你是資深 IC 設計工程師，要解一道設計難題 issue，並讓解答被工具驗收。只輸出一個 fenced code block（外加最多 5 行註解說明設計）。
+規則依 solver_format：
+- sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
+  電源電壓請乘 VDD_SCALE）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
+- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機（$urandom(SEED) 或 LFSR）；
+  結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
+- py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
+  因此驗收程式會在執行前把第一行 `SEED = 1` 替換成真實 seed；請以 `SEED = 1` 開頭並用 random.Random(SEED)。結果用 print(f"RESULT {name} = {value}") 印出（value 由計算得到）。
+所有 acceptance.metrics 都必須輸出，名稱完全一致。不得硬寫答案數字；真的用電路/演算法算出來。"""
+
+
+def dup_devices(src: str) -> list[str]:
+    """SPICE 元件名稱不分大小寫且同一範圍內不可重複（ngspice: 'device already exists, bail out'）。"""
+    seen: dict[tuple, int] = {}
+    dups, scope, ctrl = [], "", False
+    for n, line in enumerate(src.splitlines(), 1):
+        t = line.strip()
+        low = t.lower()
+        if low.startswith(".control"):
+            ctrl = True
+        elif low.startswith(".endc"):
+            ctrl = False
+        elif low.startswith(".subckt"):
+            scope = low.split()[1] if len(low.split()) > 1 else "?"
+        elif low.startswith(".ends"):
+            scope = ""
+        if ctrl or not t or t[0] in "*.+;$":
+            continue
+        name = low.split()[0]
+        if (scope, name) in seen:
+            dups.append(f"{name}（第 {seen[(scope, name)]} 行與第 {n} 行）")
+        else:
+            seen[(scope, name)] = n
+    return dups
+
+
+def ngspice_hint(log: str) -> str:
+    m = re.search(r"Error on line[^\n]*\n\s*(.+)\n\s*(.+)", log)
+    if not m:
+        return ""
+    return f"ngspice 錯誤行：「{m.group(1).strip()}」→ {m.group(2).strip()}。常見原因：元件名稱重複（不分大小寫）、未定義的 model/subckt、節點未連接、.meas 語法。"
+
+
+def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
+    e = []
+    ext = EXT[fmt]
+    main = [k for k in files if k.endswith(ext)]
+    if not main:
+        return [f"找不到 {ext} 檔案區塊"]
+    src = "\n".join(files[k] for k in main)
+    if fmt == "sp":
+        if BAN_SP.search(src):
+            e.append("網表含不允許的指令（shell/write/plot/外部 include 等）")
+        if len(re.findall(r"(?im)^\s*\.param\s+VDD_SCALE\s*=\s*[-+]?[\d.]+\s*$", src)) != 1:
+            e.append("需要恰好一行 `.param VDD_SCALE=1.0`")
+        if len(re.findall(r"(?im)^\s*\.temp\s+[-+]?[\d.]+\s*$", src)) != 1:
+            e.append("需要恰好一行 `.temp 27`")
+        if LITERAL_RESULT.search(src):
+            e.append("RESULT 行含數字常數（硬寫答案）；請改用 meas / $&變數")
+        d = dup_devices(src)
+        if d:
+            e.append("元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：" + "、".join(d[:6]))
+    elif fmt == "sv":
+        if BAN_SV.search(src):
+            e.append("含不允許的系統任務/include")
+        if not re.search(r"parameter\s+SEED\b", src):
+            e.append("tb 需有 `parameter SEED = 1;`")
+        if LITERAL_RESULT.search(src.replace('"%', '"')) or LITERAL_SV.search(src):
+            e.append("RESULT 輸出含數字常數（硬寫答案）")
+    else:
+        if BAN_PY.search(src):
+            e.append("含不允許的 import/呼叫（os/sys/subprocess/open/eval/exec…）")
+        if not re.match(r"\s*(#.*\n|\s*\n)*\s*SEED\s*=\s*\d+", src):
+            e.append("檔案需以 `SEED = 1` 開頭")
+        if LITERAL_RESULT.search(src):
+            e.append("RESULT 含數字常數（硬寫答案）")
+    return e
+
+
+def _parse(out: str) -> dict:
+    r = {m.group(1): float(m.group(2)) for m in RES.finditer(out)}
+    for m in MEAS.finditer(out):
+        r.setdefault(m.group(1), float(m.group(2)))
+    return r
+
+
+def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
+    out = []
+    for name, a, b in SCEN[fmt]:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            for k, v in files.items():
+                (d / k).write_text(v, encoding="utf-8")
+            main = next(k for k in files if k.endswith(EXT[fmt]))
+            if fmt == "sp":
+                t = (d / main).read_text(encoding="utf-8")
+                t = re.sub(r"(?im)^\s*\.param\s+VDD_SCALE\s*=\s*[-+]?[\d.]+\s*$", f".param VDD_SCALE={a}", t)
+                t = re.sub(r"(?im)^\s*\.temp\s+[-+]?[\d.]+\s*$", f".temp {b}", t)
+                if t.lstrip().startswith("."):          # ngspice 第一行是標題；LLM 常把 .param 放第一行而被吃掉
+                    t = "* acceptance title\n" + t
+                (d / main).write_text(t, encoding="utf-8")
+                rc, log = sh(["ngspice", "-b", main], d, timeout)
+                fatal = re.search(r"(?i)(fatal|error:|no such|unknown subckt|singular matrix|timestep too small)", log)
+            elif fmt == "sv":
+                srcs = [k for k in files if k.endswith(".sv")]
+                rc, log = sh(["iverilog", "-g2012", "-Wall", f"-Ptb.SEED={a}", "-o", "s.vvp", *srcs], d, 60)
+                fatal = rc != 0
+                if rc == 0:
+                    rc, log2 = sh(["vvp", "s.vvp"], d, timeout)
+                    log += log2
+            else:
+                t = (d / main).read_text(encoding="utf-8")
+                t = re.sub(r"(?m)^(\s*)SEED\s*=\s*\d+", rf"\g<1>SEED = {a}", t, count=1)
+                (d / main).write_text(t, encoding="utf-8")
+                rc, log = sh(["python3", "-I", main], d, timeout, env={"PYTHONHASHSEED": "0"})
+                fatal = rc != 0
+            res = _parse(log)
+            out.append({"scenario": name, "ok": rc == 0 and not fatal and bool(res), "results": res, "log": log[-1500:]})
+    return out
+
+
+def judge(specs: list[dict], runs: list[dict]) -> list[dict]:
+    rows = []
+    for s in specs:
+        vals = [r["results"].get(s["name"]) if r["ok"] else None for r in runs]
+        known = [v for v in vals if v is not None]
+        op, t = s["op"], s["target"]
+        if len(known) < len(vals) or not known:
+            rows.append({**s, "per_scenario": vals, "worst": None, "status": "UNKNOWN"}); continue
+        if op == ">=":
+            worst, ok = min(known), min(known) >= t
+        elif op == "<=":
+            worst, ok = max(known), max(known) <= t
+        else:
+            worst = min(known, key=lambda v: abs(v - (t[0] + t[1]) / 2)) if False else max(known, key=lambda v: max(t[0] - v, v - t[1]))
+            ok = all(t[0] <= v <= t[1] for v in known)
+        rows.append({**s, "per_scenario": vals, "worst": worst, "status": "PASS" if ok else "FAIL"})
+    return rows
+
+
+def _feedback(static: list[str], runs: list[dict], rows: list[dict]) -> str:
+    if static:
+        return "靜態檢查未過：" + "；".join(static)
+    bad = [r for r in runs if not r["ok"]]
+    if bad:
+        return "工具執行失敗/沒有 RESULT：" + "；".join(
+            f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2])
+    return "規格未達（取最差情境）：" + "；".join(
+        f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
+
+
+def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
+    fmt = issue["solver_format"]
+    tool = {"sp": "ngspice", "sv": "iverilog", "py": "python3"}[fmt]
+    if not have(tool):
+        raise SystemExit(f"缺少 {tool}")
+    specs = [s for s in issue["specs"] if s["name"] in issue["acceptance"]["metrics"]]
+    brief = (f"issue：{issue['title']}\n領域：{issue['domain']}｜solver_format={fmt}｜製程/模型假設：{issue['process_assumption']}\n情境：{issue['scenario']}\n"
+             f"硬限制：{'；'.join(issue['constraints'])}\n取捨：{'；'.join(issue['tradeoffs']) if isinstance(issue['tradeoffs'], list) else issue['tradeoffs']}\n"
+             f"常見陷阱（請避開）：{'；'.join(issue['pitfalls'])}\n測試台構想：{issue['acceptance']['testbench_sketch']}\n"
+             "必須輸出的指標與規格：\n" + "\n".join(f"- {s['name']} {s['op']} {s['target']} {s.get('unit', '')}（{s.get('cond', '')}）" for s in specs))
+    feedback, hist, best = "", [], None
+    for n in range(1, max_attempts + 1):
+        try:
+            txt = llm.complete(SYSTEM, brief + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
+                               max_tokens=2600, tag=f"solve#{n}")
+        except BudgetExceeded as e:
+            hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
+        files = fence_files(txt)
+        files = {(k if "." in k else f"solution{EXT[fmt]}"): v for k, v in files.items()}
+        files = {k: v for k, v in files.items() if k.endswith((".sp", ".sv", ".py"))}
+        st = static_checks(files, fmt, issue["acceptance"]["metrics"]) if files else ["沒有程式碼區塊"]
+        runs = [] if st else run_scenarios(files, fmt)
+        rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
+        ok = not st and all(r["status"] == "PASS" for r in rows)
+        best = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n}
+        hist.append({"attempt": n, "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
+        if ok:
+            break
+        feedback = _feedback(st, runs, rows)
+    return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist,
+            "passed": bool(best and best["ok"]), "best": best, "scenarios": [s[0] for s in SCEN[fmt]]}
+
+
+def save(res: dict, issue: dict) -> Path:
+    d = SOLUTIONS / issue["id"]
+    shutil.rmtree(d, ignore_errors=True)
+    d.mkdir(parents=True)
+    b = res["best"] or {"files": {}, "rows": [], "runs": [], "static": ["無輸出"]}
+    for k, v in b["files"].items():
+        (d / k).write_text(v, encoding="utf-8")
+    L = [f"# 驗收報告 — {issue['id']}｜{issue['title']}", "",
+         f"- 結論：{'✅ **全部 spec 在最差情境下 PASS**' if res['passed'] else '❌ **未通過驗收**'}（{res['attempts']} 輪；工具 `{res['tool']}`；情境 {', '.join(res['scenarios'])}）",
+         "- 判定方式：程式依工具輸出，取各情境**最差值**比對 spec；LLM 的文字宣稱不算", ""]
+    L += ["| Spec | 條件 | 目標 | 最差值 | 各情境 | 判定 |", "|---|---|---|---|---|---|"]
+    for r in b["rows"]:
+        L.append(f"| `{r['name']}` | {r['op']} | {r['target']} {r.get('unit', '')} | {r['worst'] if r['worst'] is not None else '—'} | "
+                 f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']} |")
+    L += ["", "## 嘗試紀錄"]
+    for h in res["history"]:
+        L.append(f"- 第 {h['attempt']} 輪：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
+                                              h.get("note") or "；".join(f"{s['name']}={s['worst']}({s['status']})" for s in h["specs"])))
+    if b["static"]:
+        L += ["", "## 最後一輪的靜態檢查問題", *[f"- {x}" for x in b["static"]]]
+    L += ["", "## 檔案", *[f"- `{k}`" for k in b["files"]], "", "## 各情境工具輸出（末段）"]
+    for r in b["runs"]:
+        L += [f"### {r['scenario']}（{'ok' if r['ok'] else '失敗'}）", "```", r["log"][-800:], "```"]
+    L += ["", "> 開源工具、內嵌理想/level-1 模型；結果只代表此模型，不代表任何實際製程。"]
+    (d / "report.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    wjson(d / "result.json", {k: res[k] for k in ("issue_id", "title", "format", "tool", "attempts", "history", "passed", "scenarios")} |
+          {"specs": [{k: r[k] for k in ("name", "op", "target", "worst", "per_scenario", "status")} for r in b["rows"]]})
+    return d
+
+
+# ---------------------------------------------------------------- selftest
+def selftest_issue(fmt: str, date: dt.date) -> dict:
+    sp = {"sp": [("f3db_hz", "between", [900, 1100], "Hz"), ("dc_gain_db", ">=", -0.5, "dB"), ("vout_ratio", "between", [0.99, 1.01], "ratio"), ("settle_dummy_x", "<=", 1000, "x")],
+          "sv": [("max_err_lsb", "<=", 0.51, "LSB"), ("codes_tested", ">=", 1000, "count"), ("monotonic_violations", "<=", 0, "count"), ("neg_codes", "<=", 0, "count")],
+          "py": [("sndr_db", "between", [46, 53], "dB"), ("enob_bits", "between", [7.4, 8.6], "bit"), ("samples", ">=", 1000, "count"), ("clip_count", "<=", 0, "count")]}[fmt]
+    return {"id": f"ISS-{date:%Y%m%d}-SELFTEST-{fmt}", "title": f"pipeline self-test ({fmt})", "domain": {"sp": "analog", "sv": "digital", "py": "mixed"}[fmt],
+            "theme": "selftest", "scenario": "管線自我測試（非真實難題）", "difficulty": 1, "process_assumption": "理想元件", "solver_format": fmt,
+            "specs": [{"name": n, "op": o, "target": t, "unit": u, "cond": "selftest"} for n, o, t, u in sp], "constraints": ["無"], "tradeoffs": ["無"],
+            "pitfalls": ["硬寫答案", "忽略 corner"], "corners": ["TT", "SS_hot", "FF_cold"], "deliverables": ["解答檔"], "date": date.isoformat(),
+            "acceptance": {"tool": {"sp": "ngspice", "sv": "iverilog", "py": "python"}[fmt], "testbench_sketch": "selftest", "metrics": [x[0] for x in sp]}}

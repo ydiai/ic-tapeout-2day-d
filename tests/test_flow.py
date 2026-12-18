@@ -1,0 +1,413 @@
+import os, shutil, struct, subprocess, sys
+from pathlib import Path
+import pytest
+
+SRC = Path(__file__).resolve().parents[1]
+need = pytest.mark.skipif(not all(shutil.which(t) for t in ("iverilog", "verilator", "yosys", "ngspice")), reason="缺模擬工具")
+
+
+def run(root, *args, env=None):
+    e = {**os.environ, "IC_ROOT": str(root), "PYTHONPATH": str(SRC), **(env or {})}
+    return subprocess.run([sys.executable, "-m", "icflow", *args], cwd=SRC, env=e, capture_output=True, text=True)
+
+
+@need
+def test_day1_day2_mock_and_mail(tmp_path):
+    r = run(tmp_path, "day1", "--mock", "--date", "2026-12-17")
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.count("[PASS") == 7, r.stdout
+    assert (tmp_path / "deliverables/04_rtl/sar_ctrl.v").exists() and (tmp_path / "deliverables/05_verification/Coverage_Report.md").exists()
+    assert "Day 2" in run(tmp_path, "auto", "--date", "2026-12-17").stdout          # 同天不連跑
+    r = run(tmp_path, "auto", "--date", "2026-12-18", "--mock")
+    assert r.returncode == 0 and "#8 DFT" in r.stdout and "[SKIPPED] #9" in r.stdout    # 沒有 OpenLane 時不假造 layout
+    assert not list((tmp_path / "deliverables/11_tapeout").glob("*.gds"))
+    assert "兩天流程都已完成" in run(tmp_path, "auto", "--date", "2026-12-19").stdout
+    for d in (1, 2):
+        out = run(tmp_path, "mail", "--day", str(d), "--dry-run").stdout
+        assert f"Day {d}" in out and f"ic-day{d}-deliverables.zip" in out
+
+
+def test_ledger_blocks_over_budget(tmp_path, monkeypatch):
+    monkeypatch.setenv("IC_ROOT", str(tmp_path)); sys.path.insert(0, str(SRC))
+    import importlib, icflow.common as cm, icflow.ledger as lg
+    importlib.reload(cm); importlib.reload(lg)
+    L = lg.Ledger("day1", 1000)
+    L.check(900); L.charge(900)
+    with pytest.raises(lg.BudgetExceeded):
+        L.check(200)
+
+
+def test_signoff_checks_unknown_is_not_pass(tmp_path, monkeypatch):
+    monkeypatch.setenv("IC_ROOT", str(tmp_path)); sys.path.insert(0, str(SRC))
+    from icflow import day2
+    good = {"timing__setup__ws": 1.2, "timing__setup__ws__corner:ss": 0.3, "timing__hold__ws": 0.1, "magic__drc_error__count": 0,
+            "design__lvs_error__count": 0, "ir__voltage__worst": 1.79}
+    rows = {r["item"]: r for r in day2.checks(good, 1.8)}
+    assert rows["setup WNS ≥ 0 (ns)"]["value"] == 0.3 and rows["setup WNS ≥ 0 (ns)"]["status"] == "PASS"
+    assert rows["IR drop < 5% VDD"]["status"] == "PASS"
+    bad = day2.checks({"timing__setup__ws": -0.2, "magic__drc_error__count": 3}, 1.8)
+    st = {r["item"]: r["status"] for r in bad}
+    assert st["setup WNS ≥ 0 (ns)"] == "FAIL" and st["DRC (Magic) = 0"] == "FAIL"
+    assert st["LVS errors = 0"] == "UNKNOWN" and st["hold WNS ≥ 0 (ns)"] == "UNKNOWN"   # 缺 key 不是 PASS
+
+
+def test_gds_bbox_and_yield(tmp_path, monkeypatch):
+    monkeypatch.setenv("IC_ROOT", str(tmp_path)); sys.path.insert(0, str(SRC))
+    from icflow import openlane_run as ol, day2
+    def rec(rt, dt, body=b""):
+        return struct.pack(">HBB", 4 + len(body), rt, dt) + body
+    def real(x):  # excel-64 real
+        e = 0
+        while x >= 1: x /= 16; e += 1
+        while x < 1 / 16: x *= 16; e -= 1
+        return bytes([64 + e]) + int(x * (1 << 56)).to_bytes(7, "big")
+    g = rec(0, 2, b"\x00\x03") + rec(3, 5, real(1e-3) + real(1e-9)) + rec(8, 0) + \
+        rec(0x10, 3, struct.pack(">8i", 0, 0, 100000, 0, 100000, 50000, 0, 50000)) + rec(0x11, 0)   # 100 x 50 um（1nm db）
+    p = tmp_path / "x.gds"; p.write_bytes(g)
+    w, h = ol.gds_bbox_um(p)
+    assert abs(w - 100) < 0.5 and abs(h - 50) < 0.5
+    assert 0 < day2.murphy(1e-4, 0.1) <= 1 and day2.murphy(0, 0.1) == 1
+
+
+@need
+def test_faultsim_and_failing_stage_is_guarded(tmp_path):
+    sys.path.insert(0, str(SRC))
+    from icflow import faultsim
+    r = run(tmp_path, "day1", "--mock", "--date", "2026-12-17")
+    j = tmp_path / "work/netlist.json"
+    res = faultsim.analyze(j, "sar_ctrl")
+    assert res["faults"] > 100 and res["coverage_pct"] > 90
+    # day2 在沒有 day1 產物的目錄執行：DFT 應該 SKIPPED 而不是整天崩潰
+    empty = tmp_path / "empty"; empty.mkdir()
+    r = run(empty, "day2", "--mock", "--date", "2026-12-18")
+    assert r.returncode == 0 and "[SKIPPED] #8" in r.stdout
+
+
+@need
+def test_rtl_repair_and_reference_fallback(tmp_path):
+    code = r'''
+import sys, json
+sys.path.insert(0, %r)
+from icflow import day1
+from icflow.common import cfg, TEMPLATES
+good = (TEMPLATES / "rtl_reference.v").read_text()
+bad = good.replace("nd | (8'h01 << (bitn - 3'd1))", "nd")   # 少了試探下一位元 → 黃金 TB 必 fail
+class L:
+    def __init__(s, seq): s.seq, s.n = seq, 0
+    def complete(s, sy, u, max_tokens=0, tag=""):
+        s.n += 1; return "```verilog name=sar_ctrl.v\n" + s.seq[min(s.n - 1, len(s.seq) - 1)] + "```"
+llm = L([bad, good]); st = day1.rtl(cfg(), llm, False)
+print("A", st.status, llm.n, st.metrics["used_reference_rtl"])
+llm = L([bad]); st = day1.rtl(cfg(), llm, False)
+print("B", st.status, llm.n, st.metrics["used_reference_rtl"])
+''' % str(SRC)
+    r = subprocess.run([sys.executable, "-c", code], env={**os.environ, "IC_ROOT": str(tmp_path)}, capture_output=True, text=True)
+    assert "A PASS 2 False" in r.stdout, r.stdout + r.stderr          # 第二輪修好
+    assert "B PARTIAL 3 True" in r.stdout, r.stdout + r.stderr        # 三輪都壞 → 參考 RTL，且明確標 PARTIAL
+
+
+# ---------------------------------------------------------------- issue_generator_agent
+def _issue_mod(tmp_path, monkeypatch):
+    monkeypatch.setenv("IC_ROOT", str(tmp_path)); sys.path.insert(0, str(SRC))
+    import importlib, icflow.common as cm, icflow.issue_agent as ia
+    importlib.reload(cm); importlib.reload(ia)
+    return ia
+
+
+def _issue(**kw):
+    base = {"title": "T", "domain": "analog", "theme": "x", "scenario": "s", "difficulty": 4, "process_assumption": "p",
+            "specs": [{"name": f"m{i}_db", "op": ">=", "target": 10 + i, "unit": "dB"} for i in range(4)],
+            "corners": ["a", "b", "c"], "constraints": ["c"], "tradeoffs": ["t"], "pitfalls": ["p1", "p2"],
+            "acceptance": {"tool": "ngspice", "testbench_sketch": "x", "metrics": ["m0_db", "m1_db"]},
+            "deliverables": ["d"], "solver_format": "sp"}
+    base.update(kw); return base
+
+
+def test_issue_validation_rules(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    assert ia.validate(_issue(), 4) == []
+    assert any("低於下限" in e for e in ia.validate(_issue(difficulty=2), 4))
+    assert any("不存在" in e for e in ia.validate(_issue(acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": ["nope"]}), 4))
+    bad = _issue(); bad["specs"][0] = {"name": "pm_deg", "op": ">=", "target": 200, "unit": "deg"}
+    assert any("超出合理範圍" in e for e in ia.validate(bad, 4))
+    assert any("pitfalls" in e for e in ia.validate(_issue(pitfalls=["only one"]), 4))
+    w = ia.consistency_warnings(_issue(specs=[{"name": "sndr_db", "op": ">=", "target": 50, "unit": "dB"}, {"name": "enob_bits", "op": ">=", "target": 10, "unit": "bit"}]))
+    assert w and "ENOB" in w[0]
+
+
+class _Seq:
+    def __init__(self, items): self.items, self.n, self.prompts = items, 0, []
+    def complete(self, s, u, max_tokens=0, tag=""):
+        import json
+        self.prompts.append(u); self.n += 1
+        it = self.items[min(self.n - 1, len(self.items) - 1)]
+        return it if isinstance(it, str) else "```json\n" + json.dumps(it, ensure_ascii=False) + "\n```"
+
+
+def test_issue_auto_retry_dedup_and_rotation(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    easy, good = _issue(difficulty=2), _issue(title="Totally different title about LDO")
+    llm = _Seq(["not json at all", easy, good])
+    i = ia.generate(llm, "auto", None, "", 4)
+    assert llm.n == 3 and i["validated"] and "低於下限" in llm.prompts[2]
+    ia.save(i)
+    i2 = ia.generate(_Seq([_issue(title="Totally different title about LDO")]), "auto", None, "", 4)
+    assert not i2["validated"] and any("過於相似" in w for w in i2["warnings"])      # 重複題不會被標成通過
+    assert i2["domain"] != i["domain"]                                                  # domain 輪替
+
+
+def test_issue_user_mode_keeps_user_numbers(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    text = "LDO：undershoot ≤ 50 mV，PSRR ≥ 40 dB，Iq ≤ 80 uA，PM ≥ 55 deg"
+    drop = _issue(); drop["specs"][0] = {"name": "undershoot_mv", "op": "<=", "target": 60, "unit": "mV"}   # LLM 偷改成 60
+    fixed = _issue(specs=[{"name": "undershoot_mv", "op": "<=", "target": 50, "unit": "mV"}, {"name": "psrr_db", "op": ">=", "target": 40, "unit": "dB"},
+                          {"name": "iq_ua", "op": "<=", "target": 80, "unit": "uA"}, {"name": "pm_deg", "op": ">=", "target": 55, "unit": "deg"}],
+                  acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": ["undershoot_mv"]})
+    llm = _Seq([drop, fixed])
+    i = ia.generate(llm, "user", "analog", text, 4)
+    assert llm.n == 2 and i["validated"] and i["specs"][0]["target"] == 50
+    # YAML 結構化規格：原封不動鎖定，LLM 無法更動
+    y = "domain: rf\nspecs:\n  - {name: nf_db, op: '<=', target: 1.9, unit: dB}\n  - {name: s21_db, op: '>=', target: 17, unit: dB}\n  - {name: s11_db, op: '<=', target: -12, unit: dB}\n  - {name: iip3_dbm, op: '>=', target: -6, unit: dBm}\n"
+    liar = _issue(domain="rf", acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": ["nf_db"]})
+    i = ia.generate(_Seq([liar]), "user", None, y, 4)
+    assert i["domain"] == "rf" and [s["target"] for s in i["specs"]] == [1.9, 17, -12, -6]
+
+
+def test_issue_cli_mock_and_topic_export(tmp_path):
+    r = run(tmp_path, "issue", "--mock", "--domain", "rf", "--date", "2026-12-17")
+    assert r.returncode == 0 and "validated=True" in r.stdout, r.stdout + r.stderr
+    import json
+    t = json.loads((tmp_path / "issues/ISS-20261217-001.topic.json").read_text(encoding="utf-8"))
+    assert t["specs"] and all({"name", "op", "target"} <= set(s) for s in t["specs"])
+    r = run(tmp_path, "issue", "--mock", "--mode", "user", "--spec-text", "", "--date", "2026-12-17")
+    assert r.returncode != 0
+
+
+# ------------------------------------------------------------- solver / verifier
+def _sa(tmp_path, monkeypatch):
+    monkeypatch.setenv("IC_ROOT", str(tmp_path)); sys.path.insert(0, str(SRC))
+    import importlib, icflow.common as cm, icflow.solver_agent as sa
+    importlib.reload(cm); importlib.reload(sa)
+    return sa
+
+
+class _Fixed:
+    def __init__(self, outs): self.outs, self.n, self.prompts = outs, 0, []
+    def complete(self, s, u, max_tokens=0, tag=""):
+        self.prompts.append(u); self.n += 1; return self.outs[min(self.n - 1, len(self.outs) - 1)]
+
+
+def _sp(body_rc="1k", c="159n", extra=""):
+    return ("```spice name=solution.sp\n.param VDD_SCALE=1.0\n.temp 27\nV1 in 0 DC {VDD_SCALE} AC 1\nR1 in out " + body_rc + "\nC1 out 0 " + c +
+            "\n.control\nac dec 50 10 100k\nmeas ac f3db_hz when vdb(out)=-3.0103\nmeas ac dc_gain_db find vdb(out) at=10\n"
+            "let vout_ratio = 10^(dc_gain_db/20)\nlet settle_dummy_x = 1\n" + extra +
+            "echo \"RESULT vout_ratio = $&vout_ratio\"\necho \"RESULT settle_dummy_x = $&settle_dummy_x\"\nquit\n.endc\n.end\n```")
+
+
+@need
+def test_solver_passes_and_repairs(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    import datetime as dt
+    iss = sa.selftest_issue("sp", dt.date(2026, 12, 17))
+    llm = _Fixed([_sp(c="500n"), _sp()])                       # 第一輪 f3db≈318Hz 不達標，第二輪修好
+    r = sa.solve(llm, iss)
+    assert r["passed"] and r["attempts"] == 2 and "最差" in llm.prompts[1] and "f3db_hz" in llm.prompts[1]
+    d = sa.save(r, iss)
+    assert "全部 spec 在最差情境下 PASS" in (d / "report.md").read_text(encoding="utf-8")
+
+
+@need
+def test_solver_rejects_hardcoded_results(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    import datetime as dt
+    iss = sa.selftest_issue("sp", dt.date(2026, 12, 17))
+    cheat = _sp(c="500n").replace('echo "RESULT vout_ratio = $&vout_ratio"', 'echo "RESULT f3db_hz = 1000"')   # 硬寫答案
+    r = sa.solve(_Fixed([cheat]), iss, max_attempts=1)
+    assert not r["passed"] and any("硬寫" in x for x in r["best"]["static"])
+    miss = _sp().replace(".temp 27\n", "")
+    r = sa.solve(_Fixed([miss]), iss, max_attempts=1)
+    assert not r["passed"] and any(".temp" in x for x in r["best"]["static"])
+    r = sa.solve(_Fixed(["```python name=solution.py\nimport os\nSEED=1\n```"]), sa.selftest_issue("py", dt.date(2026, 12, 17)), max_attempts=1)
+    assert any("不允許" in x for x in r["best"]["static"])
+
+
+@need
+def test_worst_case_across_corners_and_unknown(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    specs = [{"name": "a", "op": ">=", "target": 10}, {"name": "b", "op": "<=", "target": 5}, {"name": "c", "op": "between", "target": [1, 2]}, {"name": "d", "op": ">=", "target": 1}]
+    runs = [{"ok": True, "results": {"a": 12, "b": 4, "c": 1.5}}, {"ok": True, "results": {"a": 9, "b": 6, "c": 1.2}}, {"ok": True, "results": {"a": 11, "b": 3, "c": 2.4}}]
+    rows = {r["name"]: r for r in sa.judge(specs, runs)}
+    assert rows["a"]["worst"] == 9 and rows["a"]["status"] == "FAIL"      # 取最差 corner
+    assert rows["b"]["worst"] == 6 and rows["b"]["status"] == "FAIL"
+    assert rows["c"]["status"] == "FAIL" and rows["d"]["status"] == "UNKNOWN"   # 沒輸出 ≠ PASS
+
+
+@need
+def test_challenge_cli_end_to_end(tmp_path):
+    for fmt in ("sp", "sv", "py"):
+        r = run(tmp_path, "challenge", "--mock", "--selftest", fmt, "--date", "2026-12-17")
+        assert r.returncode == 0 and "PASS（1 輪）" in r.stdout, r.stdout + r.stderr
+    r = run(tmp_path, "challenge", "--mock", "--domain", "analog", "--date", "2026-12-17")      # mock 解答與 mock 題目不對應 → 必須 FAIL，不會硬過
+    assert "FAIL（3 輪）" in r.stdout, r.stdout
+    r = run(tmp_path, "mail", "--solution-dir", str(tmp_path / "solutions/ISS-20261217-SELFTEST-sv"), "--dry-run")
+    assert "PASS" in r.stdout and "solution.zip" in r.stdout
+
+
+# ───────── 多供應商 fallback ─────────
+def _fb(monkeypatch, tmp_path, responses, order="groq,gemini,openrouter,mistral"):
+    """responses: {provider_host_keyword: [(status, headers, body), ...]}；依 URL 判斷供應商。"""
+    import json as _j
+    from icflow import llm as L
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY"):
+        monkeypatch.setenv(k, "x")
+    for k in ("IC_MIN_INTERVAL", "GEMINI_MIN_INTERVAL", "OPENROUTER_MIN_INTERVAL", "MISTRAL_MIN_INTERVAL"):
+        monkeypatch.setenv(k, "0")
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "providers.json")
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    calls = []
+
+    def fake(url, headers, payload, timeout=120.0):
+        name = next(n for n, c in L.PROVIDERS.items() if c["url"] == url)
+        calls.append((name, payload["model"]))
+        q = responses.get(name, [])
+        return q.pop(0) if q else (500, {}, "boom")
+    monkeypatch.setattr(L, "_http_post", fake)
+
+    class Led:
+        used = 0
+        def check(self, e): pass
+        def charge(self, n): self.used += n
+    return L, L.FallbackLLM(Led(), order), calls, _j
+
+
+def _ok(j, text="hello", tok=42):
+    return 200, {}, j.dumps({"choices": [{"message": {"content": text}}], "usage": {"total_tokens": tok}})
+
+
+def test_fallback_order_groq_tpd_then_gemini(monkeypatch, tmp_path):
+    import json as j
+    tpd = (429, {}, '{"error":{"message":"Rate limit reached ... tokens per day (TPD): Limit 200000, try again in 17m3s"}}')
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"groq": [tpd], "gemini": [_ok(j, "from gemini")]})
+    assert llm.complete("s", "u", 100, "t") == "from gemini"
+    assert [c[0] for c in calls] == ["groq", "gemini"]
+    # 同日重新建立：Groq 已標記耗盡（state 持久化）
+    llm2 = L.FallbackLLM(llm.ledger, "groq,gemini,openrouter,mistral")
+    assert "groq" in llm2.state["dead"]
+
+
+def test_fallback_full_chain_to_mistral(monkeypatch, tmp_path):
+    import json as j
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {
+        "groq": [(429, {}, "tokens per day (TPD) exceeded")],
+        "gemini": [(429, {}, "RESOURCE_EXHAUSTED: quota exceeded per day")],
+        "openrouter": [(402, {}, "payment required")],
+        "mistral": [_ok(j, "from mistral")]})
+    assert llm.complete("s", "u", 100, "t") == "from mistral"
+    assert [c[0] for c in calls] == ["groq", "gemini", "openrouter", "mistral"]
+    assert llm.last_provider == "mistral"
+
+
+def test_all_exhausted_raises_budget_exceeded(monkeypatch, tmp_path):
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {n: [(402, {}, "no")] for n in L_names()})
+    with pytest.raises(L.BudgetExceeded):
+        llm.complete("s", "u", 100, "t")
+
+
+def L_names():
+    return ["groq", "gemini", "openrouter", "mistral"]
+
+
+def test_per_minute_429_retries_same_provider(monkeypatch, tmp_path):
+    import json as j
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"gemini": [(429, {"Retry-After": "2"}, "Quota exceeded per minute"), _ok(j, "ok")]}, "gemini")
+    assert llm.complete("s", "u", 100, "t") == "ok"
+    assert [c[0] for c in calls] == ["gemini", "gemini"]
+
+
+def test_big_prompt_skips_groq(monkeypatch, tmp_path):
+    import json as j
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"gemini": [_ok(j, "big")]})
+    assert llm.complete("x" * 20000, "u", 1000, "t") == "big"
+    assert [c[0] for c in calls] == ["gemini"]
+
+
+def test_openrouter_daily_cap_and_missing_keys(monkeypatch, tmp_path):
+    import json as j
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"openrouter": [_ok(j, "a")] * 3}, "openrouter")
+    monkeypatch.setenv("OPENROUTER_DAILY_REQUESTS", "2")
+    llm = L.FallbackLLM(llm.ledger, "openrouter")
+    llm.complete("s", "u", 50, "t"); llm.complete("s", "u", 50, "t")
+    with pytest.raises(L.BudgetExceeded):
+        llm.complete("s", "u", 50, "t")
+    monkeypatch.delenv("GEMINI_API_KEY"); monkeypatch.delenv("GROQ_API_KEY")
+    monkeypatch.delenv("OPENROUTER_API_KEY"); monkeypatch.delenv("MISTRAL_API_KEY")
+    with pytest.raises(SystemExit):
+        L.FallbackLLM(llm.ledger)
+
+
+def test_empty_content_falls_through(monkeypatch, tmp_path):
+    import json as j
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"groq": [_ok(j, "")], "gemini": [_ok(j, "real")]})
+    assert llm.complete("s", "u", 100, "t") == "real"
+
+
+def test_issue_normalize_llm_shapes(tmp_path, monkeypatch):
+    """真實 LLM 會把 constraints 寫成 dict、tradeoffs 寫成字串 → 不可在 save/render 炸掉。"""
+    from icflow import issue_agent as ia
+    from icflow.llm import MockLLM
+    import json, re
+    raw = MockLLM().complete("", "domain=analog", 100, "issue#1")
+    i = json.loads(re.search(r"```json\n(.*)\n```", raw, re.S).group(1))
+    i["constraints"] = {"area": "<0.02mm2", "power": "<1mW", "pins": ["vin", "vout"]}
+    i["tradeoffs"] = "- A 對 B\n- C 對 D"
+    i["scenario"] = ["第一段", "第二段"]
+    i["acceptance"]["metrics"] = ", ".join(i["acceptance"]["metrics"])
+    i.update(id="ISS-TEST", source="auto", date="2026-12-18", validated=True, warnings=[])
+    ia.validate(i, 1)
+    assert all(isinstance(x, str) for x in i["constraints"]) and len(i["tradeoffs"]) == 2
+    assert "area: <0.02mm2" in i["constraints"][0]
+    assert "；" in ia.to_circuit_topic(i)["brief"]
+    assert "硬限制" in ia.render_md(i)
+
+
+def test_empty_length_retries_with_bigger_budget_and_low_reasoning(monkeypatch, tmp_path):
+    import json as j
+    from icflow import llm as L
+    empty = (200, {}, j.dumps({"choices": [{"message": {"content": ""}, "finish_reason": "length"}], "usage": {"total_tokens": 1500}}))
+    ok = (200, {}, j.dumps({"choices": [{"message": {"content": "答案"}, "finish_reason": "stop"}], "usage": {"total_tokens": 9}}))
+    monkeypatch.setenv("GROQ_API_KEY", "x"); monkeypatch.setenv("IC_MIN_INTERVAL", "0")
+    for k in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "p.json"); monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    seen = []
+    q = [empty, ok]
+    monkeypatch.setattr(L, "_http_post", lambda url, h, p, timeout=120.0: (seen.append(dict(p)), q.pop(0))[1])
+
+    class Led:
+        def check(self, e): pass
+        def charge(self, n): pass
+    assert L.FallbackLLM(Led(), "groq").complete("s", "u", 1500, "t") == "答案"
+    assert seen[0]["reasoning_effort"] == "low" and seen[1]["max_tokens"] == 3000
+
+
+def test_dup_devices_and_ngspice_hint():
+    from icflow import solver_agent as sa
+    src = "* t\nRL outp out 1k\nrl outn out 1k\n.subckt a x y\nR1 x y 1\n.ends\nR1 a b 1\n.control\nrun\n.endc\n"
+    d = sa.dup_devices(src)
+    assert len(d) == 1 and d[0].startswith("rl")
+    log = "Circuit: x\n\nError on line 30 or its substitute:\n  rl outn out 1k\ndevice already exists, bail out\n"
+    assert "rl outn out 1k" in sa.ngspice_hint(log)
+
+
+def test_equality_spec_becomes_tolerance_band_and_unit_suffix_check():
+    from icflow import issue_agent as ia
+    from icflow.llm import MockLLM
+    import json, re
+    raw = MockLLM().complete("", "domain=rf", 100, "issue#1")
+    i = json.loads(re.search(r"```json\n(.*)\n```", raw, re.S).group(1))
+    i["specs"][0] = {"name": "rf_frequency_ghz", "op": "==", "target": 2.4, "unit": "GHz", "cond": "x"}
+    i["specs"][1] = {"name": "power_consumption_mv", "op": "<=", "target": 30, "unit": "mW", "cond": "x"}
+    errs = ia.validate(i, 1)
+    assert i["specs"][0]["op"] == "between" and "2.4" in i["specs"][0]["cond"]
+    assert not any("rf_frequency_ghz" in e for e in errs)
+    assert any("power_consumption_mv" in e and "不一致" in e for e in errs)
