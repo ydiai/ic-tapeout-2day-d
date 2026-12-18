@@ -1,0 +1,37 @@
+{
+  "name": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "process": "CMOS 180nm 標準工藝，模擬元件可視為理想，無寄生效應。",
+  "brief": "電路只能使用單一理想 VCVS 放大器；元件總數不超過 6 個（R、C 各 2 個）；電源僅 +5V / GND",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB"
+    }
+  ]
+}
