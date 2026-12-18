@@ -1,0 +1,88 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "Passive‑active 2nd‑order low‑pass filter design",
+  "scenario": "在高效能 GPU/AI 加速器的電源噪聲環境中，需要在晶片內實作一個僅佔用少量版圖的二階 Sallen‑Key 濾波器，以抑制高頻干擾。設計必須同時滿足嚴格的 3 dB 截止頻率、通帶增益與衰減規格，且元件只能使用理想 VCVS 與理想 R/C，導致規格之間產生拉扯。",
+  "difficulty": 3,
+  "process_assumption": "65 nm CMOS, analog‑friendly PDK, standard metal‑1/2 routing, no special MOMENTUM devices.",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "typical (25°C, 1.0 V, nominal process)",
+    "worst‑case slow (85°C, 0.9 V, slow process)",
+    "worst‑case fast (−40°C, 1.1 V, fast process)"
+  ],
+  "constraints": [
+    "Total area ≤ 0.04 mm²",
+    "Supply voltage = 1.0 V ±10 %",
+    "No external passive components larger than 1 pF or 10 kΩ"
+  ],
+  "tradeoffs": [
+    "為了同時滿足 10 kHz 截止頻率與 38 dB@100 kHz 衰減，需要較高的 Q 值與較大阻容比，這會提升通帶增益，與 3.5‑4.5 dB 的增益窗口產生衝突；降低 Q 可減少峰值但會削弱衰減，形成必須在 peaking_db 與 atten_100khz_db 之間取捨的局面。"
+  ],
+  "pitfalls": [
+    "使用理想 VCVS 時忽略實際 op‑amp 帶寬與相位裕度，導致模擬結果在高頻失真。",
+    "阻容值選擇過於接近製程限制（e.g., <1 kΩ 或 <0.1 pF）會在 PVT 變化下產生顯著頻率漂移。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立一個 AC 分析，頻率掃描 1 Hz~1 MHz，使用 .measure 指令分別捕捉 -3 dB 點、低頻增益、通帶峰值與 100 kHz 處的衰減，並在腳本結尾比較測得值是否落在 specs 定義的範圍內。",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "Sallen‑Key 原理圖 (ngspice netlist)",
+    "參數化 Python 腳本產生不同 PVT 下的元件值",
+    "驗證報告 (包含測量結果表與符合性判斷)",
+    "簡短的版圖概念圖 (手繪或 PNG)"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "先以標準巴特沃斯二階公式求出理想 R、C 值，再根據供電電壓限制調整放大器的增益因子。",
+    "在 PVT 角落使用 .step 命令一次性跑完三個條件，確保所有規格同時滿足。"
+  ],
+  "source": "user",
+  "date": "2026-12-18",
+  "id": "ISS-20261218-006",
+  "warnings": [],
+  "validated": true
+}

@@ -1,0 +1,37 @@
+{
+  "name": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "process": "65 nm CMOS, analog‑friendly PDK, standard metal‑1/2 routing, no special MOMENTUM devices.",
+  "brief": "Total area ≤ 0.04 mm²；Supply voltage = 1.0 V ±10 %；No external passive components larger than 1 pF or 10 kΩ",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB"
+    }
+  ]
+}
