@@ -25,7 +25,7 @@ contract:                        # 固定介面與行為（LLM 的 RTL 必須遵
 budget:                          # Groq 免費層 TPD=200k（組織共用）；其他排程請在這兩天暫停
   day1_tokens: 110000
   day2_tokens: 50000
-  solve_tokens: 40000          # solver_agent 每日上限（每輪約 4~6k，最多 3 輪）
+  solve_tokens: 100000         # solver_agent 每日上限（每輪含 prompt 約 8~12k，最多 3 輪；跨供應商合計）
   issue_tokens: 30000          # issue_generator_agent 每日上限（每題約 3~8k）
 issue:
   min_difficulty: 4            # auto 模式的難度下限（1~5）

@@ -442,3 +442,13 @@ def test_dup_devices_ignores_control_words_outside_control_block():
     src = "* t\nR1 a b 1k\nlet x = 1\nlet y = 2\nmeas tran a max v(a)\nmeas tran b max v(b)\necho hi\nL1 a b 1u\nRbias a 0 1k\nrbias b 0 2k\n"
     d = sa.dup_devices(src)
     assert len(d) == 1 and d[0].startswith("rbias")
+
+
+def test_vdd_scale_must_be_in_braces():
+    from icflow import solver_agent as sa
+    lines = ["* t", ".param VDD_SCALE=1.0", ".temp 27", "@@", "R1 a 0 1k", ".control", "run",
+             'echo "RESULT x = $&x"', "quit", ".endc", ".end"]
+    mk = lambda v: "\n".join(v if l == "@@" else l for l in lines)
+    bad = sa.static_checks({"solution.sp": mk("Vdd vdd 0 DC 1.8*VDD_SCALE")}, "sp", ["x"])
+    good = sa.static_checks({"solution.sp": mk("Vdd vdd 0 DC {1.8*VDD_SCALE}")}, "sp", ["x"])
+    assert any("大括號" in x for x in bad) and not any("大括號" in x for x in good)

@@ -31,7 +31,7 @@ EXT = {"sp": ".sp", "sv": ".sv", "py": ".py"}
 SYSTEM = """你是資深 IC 設計工程師，要解一道設計難題 issue，並讓解答被工具驗收。只輸出一個 fenced code block（外加最多 5 行註解說明設計）。
 規則依 solver_format：
 - sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
-  電源電壓請乘 VDD_SCALE）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
+  電源電壓請乘 VDD_SCALE，且運算式必須放在大括號內，例如 `Vdd vdd 0 DC {1.8*VDD_SCALE}`，不可寫 `DC 1.8*VDD_SCALE`；純 VCVS/被動電路沒有電源也可以完全不用電源）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
 - sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機（$urandom(SEED) 或 LFSR）；
   結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
 - py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
@@ -148,6 +148,13 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
             e.append("需要恰好一行 `.temp 27`")
         if LITERAL_RESULT.search(src):
             e.append("RESULT 行含數字常數（硬寫答案）；請改用 meas / $&變數")
+        for n, line in enumerate(src.splitlines(), 1):
+            if re.match(r"(?i)\s*\.param\s+VDD_SCALE\s*=", line) or line.lstrip().startswith(("*", ";")):
+                continue
+            bare = re.sub(r"\{[^}]*\}|'[^']*'|\"[^\"]*\"", "", line)
+            if re.search(r"(?i)vdd_scale", bare):
+                e.append(f"第 {n} 行 VDD_SCALE 必須放在大括號內，例如 DC {{1.8*VDD_SCALE}}（ngspice 不接受裸露的 1.8*VDD_SCALE）")
+                break
         d = dup_devices(src)
         if d:
             e.append("元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：" + "、".join(d[:6]))
