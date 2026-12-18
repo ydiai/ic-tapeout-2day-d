@@ -1,0 +1,90 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "濾波器設計",
+  "scenario": "在高整合 GPU/AI 加速器的電源噪聲環境中，需要在晶片內實作一個二階 Sallen-Key 低通濾波器，以抑制高頻雜訊。設計必須同時滿足嚴格的 3 dB 截止頻率、通帶增益與低通衰減規格，且只能使用理想 VCVS 放大器與理想 R/C 元件，測試以 ngspice .ac 掃頻完成。規格之間相互拉扯，使得設計難度提升。",
+  "difficulty": 2,
+  "process_assumption": "CMOS 180nm 標準工藝，模擬電路可使用理想元件模型，版圖面積不受限。",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "TT (Typical-typical) at 27°C, 1V supply",
+    "FF (Fast-fast) at 85°C, 1.2V supply",
+    "SS (Slow-slow) at -40°C, 0.8V supply"
+  ],
+  "constraints": [
+    "area_um2: <= 5000",
+    "power_mw: <= 5",
+    "supply_voltage_mv: >= 800"
+  ],
+  "tradeoffs": [
+    "為了在 10 kHz 附近取得 3 dB 截止頻率，必須使用較大的 R*C 時間常數；但較大的 R 會降低通帶增益，與 passband_gain_db 4 dB 目標產生衝突。",
+    "降低 peaking_db 至 <=0.5 dB 需要精確的 Q 值控制，這會犧牲 atten_100khz_db 的衰減深度，因為 Q 越高衰減斜率越緩。",
+    "在 FF 角落下元件值偏大會提升截止頻率，違背 f3db_khz 的上限；在 SS 角落則相反，可能導致 peaking 超過 0.5 dB。"
+  ],
+  "pitfalls": [
+    "忽略元件的溫度係數導致在極端角落頻率漂移，使 f3db_khz 超出規格。",
+    "使用理想 VCVS 模型時未加入實際放大器的帶寬限制，導致在 100 kHz 時衰減不足，違反 atten_100khz_db。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "netlist 包含 V1 10Hz AC source, Sallen-Key network (R1,R2,C1,C2) 與 ideal VCVS (gain = 10^(passband_gain_db/20)). .ac lin 100 1Hz 1MHz; meas ac f3db find v(out) when mag(v(out))=mag(v(in))/sqrt(2); meas ac peaking max mag(v(out)) - mag(v(in)) at freq< f3db; meas ac atten_100khz mag(v(in)) - mag(v(out)) at 100kHz.",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "完整 ngspice netlist",
+    "測試腳本與測量指令",
+    "元件值清單與計算說明",
+    "設計報告（包括 PVT 角落分析）"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "先以標準二階巴特沃斯公式計算理想 R、C，再在 PVT 角落做微調。",
+    "使用比例縮放法調整 R、C 以同時滿足 f3db_khz 與 atten_100khz_db。"
+  ],
+  "source": "user",
+  "date": "2026-12-18",
+  "id": "ISS-20261218-001",
+  "warnings": [],
+  "validated": true
+}

@@ -1,0 +1,37 @@
+{
+  "name": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "process": "CMOS 180nm 標準工藝，模擬電路可使用理想元件模型，版圖面積不受限。",
+  "brief": "area_um2: <= 5000；power_mw: <= 5；supply_voltage_mv: >= 800",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB"
+    }
+  ]
+}
