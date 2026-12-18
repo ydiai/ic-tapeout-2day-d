@@ -435,3 +435,10 @@ def test_ngspice_hint_collects_errors_and_empty_results():
 def test_solver_prompt_has_verified_meas_idioms():
     from icflow import solver_agent as sa
     assert "meas ac f3 when vdb(out)=$&tgt" in sa.SYSTEM and "沒有 mag()" in sa.SYSTEM
+
+
+def test_dup_devices_ignores_control_words_outside_control_block():
+    from icflow import solver_agent as sa
+    src = "* t\nR1 a b 1k\nlet x = 1\nlet y = 2\nmeas tran a max v(a)\nmeas tran b max v(b)\necho hi\nL1 a b 1u\nRbias a 0 1k\nrbias b 0 2k\n"
+    d = sa.dup_devices(src)
+    assert len(d) == 1 and d[0].startswith("rbias")

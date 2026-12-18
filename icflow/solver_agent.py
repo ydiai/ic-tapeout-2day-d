@@ -59,6 +59,12 @@ ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」
   運放可用 VCVS：E1 out 0 inp inn 1000（理想）；其增益/極點請自己用 R、C 設定。"""
 
 
+CTRL_WORDS = {"let", "run", "meas", "measure", "echo", "print", "plot", "set", "unset", "quit", "tran", "ac", "op", "dc", "noise", "reset",
+              "alter", "altermod", "save", "if", "else", "end", "while", "foreach", "repeat", "destroy", "remcirc", "source", "write",
+              "wrdata", "display", "setplot", "sens", "pz", "tf", "disto", "fourier", "spec", "shell", "cd", "stop", "step", "resume",
+              "rusage", "status", "trace", "iplot", "linearize", "diff", "define", "undefine", "compose", "cross", "option", "options"}
+
+
 def dup_devices(src: str) -> list[str]:
     """SPICE 元件名稱不分大小寫且同一範圍內不可重複（ngspice: 'device already exists, bail out'）。"""
     seen: dict[tuple, int] = {}
@@ -77,6 +83,8 @@ def dup_devices(src: str) -> list[str]:
         if ctrl or not t or t[0] in "*.+;$":
             continue
         name = low.split()[0]
+        if name in CTRL_WORDS or not re.match(r"[a-z]", name[0]) or (len(low.split()) > 2 and low.split()[2] == "="):
+            continue      # .control 之外殘留的指令（let/meas/echo…）或 `let x = …` 不是元件
         if (scope, name) in seen:
             dups.append(f"{name}（第 {seen[(scope, name)]} 行與第 {n} 行）")
         else:
