@@ -1,0 +1,37 @@
+{
+  "name": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "process": "CMOS 180nm 標準工藝，支援模擬元件模型，使用開源 ngspice 進行 AC 分析。",
+  "brief": "總面積 ≤ 0.1 mm²；功耗 ≤ 5 mW (靜態)；使用單一 VCC = 1.0 V 供電",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB"
+    }
+  ]
+}

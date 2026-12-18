@@ -1,0 +1,88 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "低通濾波器設計",
+  "scenario": "設計一個二階 Sallen-Key 結構的低通濾波器，用於高速 AI 加速器的電源噪聲抑制。必須在 10 kHz 附近取得 3‑4 dB 的通帶增益，同時在 100 kHz 以上提供至少 38 dB 的衰減，且通帶內不允許出現超過 0.5 dB 的峰值。規格相互拉扯，使得元件選擇與增益/頻率折衷變得極具挑戰。",
+  "difficulty": 3,
+  "process_assumption": "CMOS 180nm 標準工藝，支援模擬元件模型，使用開源 ngspice 進行 AC 分析。",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "typical: 25°C, 1.0V, 0% process variation",
+    "worst‑case high: 85°C, 1.2V, +1σ process",
+    "worst‑case low: -40°C, 0.8V, -1σ process"
+  ],
+  "constraints": [
+    "總面積 ≤ 0.1 mm²",
+    "功耗 ≤ 5 mW (靜態)",
+    "使用單一 VCC = 1.0 V 供電",
+    "只能使用標準 0.5 µm 精度的電阻與電容模型"
+  ],
+  "tradeoffs": [
+    "為了同時滿足 3‑4 dB 的通帶增益與 38 dB 的 100 kHz 衰減，需要較高 Q 值的二階濾波器，這會導致通帶峰值 (peaking) 增大，與 peaking ≤0.5 dB 的限制相衝突。降低 Q 以抑制峰值會犧牲通帶增益或使 -3 dB 截止頻率偏離 10 kHz，形成規格矛盾。"
+  ],
+  "pitfalls": [
+    "忽略運算放大器的有限增益帶寬積 (GBW) 造成實際截止頻率偏移。",
+    "元件容差未考慮，導致 Q 值偏離設計值，產生過度峰值或衰減不足。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立一個 AC 分析的 netlist，將輸入信號設為 1 V AC，掃頻 1 Hz 到 1 MHz。使用 .measure 指令分別捕捉 3 dB 截止頻率、低頻增益、通帶最大峰值與 100 kHz 衰減值，並在三個 PVT 角落跑模擬，所有測量結果必須落在 specs 定義的範圍內。",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "完整 ngspice netlist（含元件模型與測試指令）",
+    "測試報告 CSV，列出三個 PVT 角落的所有測量值",
+    "簡要的設計說明文件，說明 Q、元件選擇與折衷過程"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "使用等效阻抗法先算出所需 Q 與 ω0，再根據標準 1% 電阻與 5% 電容調整。",
+    "在 ngspice 中加入 opamp 的 GBW 限制模型，以免在高頻測試時得到不切實際的結果。"
+  ],
+  "source": "user",
+  "date": "2026-12-18",
+  "id": "ISS-20261218-005",
+  "warnings": [],
+  "validated": true
+}

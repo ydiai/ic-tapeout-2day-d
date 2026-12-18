@@ -1,0 +1,101 @@
+{
+  "issue_id": "ISS-20261218-005",
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "f3db_khz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "passband_gain_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "peaking_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "atten_100khz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "note": "額度不足：solve 額度 40000 tokens 不足（已用 38285，本次預估 4962）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}
