@@ -46,6 +46,30 @@ ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」
   meas ac pk max vdb(out) from=10 to=10k               * 區間最大值
   let peaking_db = pk - g0                              * meas 結果可以直接當向量做運算
   echo "RESULT peaking_db = $&peaking_db"
+  【AC 完整範本｜已在 ngspice-42 執行驗證；一階 RC 僅示範量測與 RESULT 寫法，請換成你的電路，量測語句照抄結構】
+    * rc template
+    .param VDD_SCALE=1.0
+    .temp 27
+    Vin in 0 DC 0 AC 1
+    R1 in out 1.5915k
+    C1 out 0 10n
+    .ac dec 100 1 10meg
+    .control
+    run
+    meas ac g0 find vdb(out) at=1
+    let tgt = g0 - 3.0103
+    meas ac f3 when vdb(out)=$&tgt cross=last
+    meas ac pk max vdb(out) from=1 to=1k
+    meas ac g100k find vdb(out) at=100k
+    let f3db_khz = f3/1000
+    let peaking_db = pk - g0
+    echo "RESULT f3db_khz = $&f3db_khz"
+    echo "RESULT peaking_db = $&peaking_db"
+    quit
+    .endc
+    .end
+  關鍵規則：meas ... at= 的頻率必須落在 .ac 掃描範圍內（例：.ac 要從低於 at= 的頻率開始、掃到高於最高量測頻率），否則 out of interval，後面全部連鎖失敗；
+  `meas ... when` 的目標值若是算出來的，必須先 `let tgt = ...` 再寫 `=$&tgt`，不可把算式寫在 when 後面；不可使用 -inf/inf；每個 meas 名稱不得與 let 變數或 RESULT 名稱衝突（例如 meas 取名 f3，再 let f3db_khz = f3/1000）。
   暫態（已驗證）：.tran 0.2n 10u（步長要小於週期的 1/20）
     meas tran vmax max v(out) from=8u to=10u ; meas tran vmin min v(out) from=8u to=10u ; meas tran vavg avg v(out) from=8u to=10u
     let vamp_vpp = vmax - vmin
