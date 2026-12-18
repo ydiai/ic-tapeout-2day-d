@@ -46,7 +46,16 @@ ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」
   meas ac pk max vdb(out) from=10 to=10k               * 區間最大值
   let peaking_db = pk - g0                              * meas 結果可以直接當向量做運算
   echo "RESULT peaking_db = $&peaking_db"
-  暫態：.tran 1n 10u；meas tran vmax max v(out) from=5u to=10u；meas tran tr trig v(out) val=0.1 rise=1 targ v(out) val=0.9 rise=1。
+  暫態（已驗證）：.tran 0.2n 10u（步長要小於週期的 1/20）
+    meas tran vmax max v(out) from=8u to=10u ; meas tran vmin min v(out) from=8u to=10u ; meas tran vavg avg v(out) from=8u to=10u
+    let vamp_vpp = vmax - vmin
+    meas tran t1 when v(out)=$&vavg rise=800 ; meas tran t2 when v(out)=$&vavg rise=900     * 第 800、900 次上升穿越 → 100 個週期
+    let osc_freq_mhz = 100/(t2-t1)/1e6                                                     * rise= 的次數必須真的存在，否則 out of interval
+    let thr = vavg + 0.9*(vmax-vavg) ; meas tran tst when v(out)=$&thr rise=1 ; let startup_us = tst*1e6   * 首次達到穩態 90% 的時間
+    meas tran iavg avg i(Vdd) from=8u to=10u ; let power_mw = -iavg*1.8*1000               * 電源支路電流為負值，故取負號
+  注意：.meas 的運算式只能是單一向量，不能寫 i(vdd)*v(vdd)、from=t1+0 這類算式；需要運算請先 meas 得到數字，再用 let 計算，要代入 meas 時用 $&變數。
+  量測區間 from/to 必須落在 .tran 範圍內，且振盪器要已進入穩態；若 meas 報 out of interval，通常是電路根本沒振盪（理想模擬沒有雜訊，必須給起振擾動：
+  例如電感並聯一個短脈衝電流源 `Ikick 0 c PULSE(0 1m 0 1n 1n 5n 1)`，或 .ic 設初值）。LC 振盪器的反饋相位要正確（共基極/共集極 Colpitts 或差動交叉耦合），共射極再接電容分壓會是負反饋、不會起振。
   運放可用 VCVS：E1 out 0 inp inn 1000（理想）；其增益/極點請自己用 R、C 設定。"""
 
 
