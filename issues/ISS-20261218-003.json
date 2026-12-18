@@ -1,0 +1,88 @@
+{
+  "title": "Colpitts LC 振盪器設計挑戰",
+  "domain": "rf",
+  "theme": "高 Q LC 振盪器的頻率精度 vs 啟動速度與功耗",
+  "scenario": "設計一個在 1.8 V 電源下工作的 Colpitts LC 振盪器，目標頻率約 100 MHz，需在 3 µs 內啟動並維持低功耗 (<5 mW)。高 Q 的 LC 回路提升頻率穩定度，但同時降低迴路增益，使啟動時間延長，形成規格拉扯。",
+  "difficulty": 4,
+  "process_assumption": "0.18 µm CMOS RF 製程，支援雙極性 BJT 與 Level‑1 MOSFET 模型，金屬層電阻與寄生電容符合典型 PDK 數值。",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz",
+      "cond": "穩態振盪頻率（用 .meas 的週期量測換算）"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us",
+      "cond": "電源上電後振幅達穩態 90% 的時間"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V",
+      "cond": "穩態輸出峰對峰值"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW",
+      "cond": "電源 1.8 V 下的平均功耗"
+    }
+  ],
+  "corners": [
+    "TT, 27°C, 1.8V",
+    "FF, -40°C, 1.8V",
+    "SS, 85°C, 1.8V"
+  ],
+  "constraints": [
+    "area_um2: <= 5000",
+    "max_pin_count: 8",
+    "supply_voltage: 1.8V"
+  ],
+  "tradeoffs": [
+    "提升 LC Q (降低 L、C 損耗) 有助於達成 98‑102 MHz 的窄頻要求，但會減少回路增益，使啟動時間超過 3 µs；相反，增大跨導元件尺寸提升增益縮短啟動時間，但會增加功耗與佔用面積，可能違反 <5 mW 與 <=5000 µm² 的限制。"
+  ],
+  "pitfalls": [
+    "過度降低電感/電容損耗導致負載 Q 過高，啟動電流不足而無法在規定時間內振盪。",
+    "偏置電流設定過高以加速啟動，結果功耗突破 5 mW 上限，且可能使振盪幅度超過 1.2 Vpp，導致非線性失真。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "在 netlist 中加入 .tran 0 10u step 10n，使用 .meas 指令分別量測振盪週期、振幅、平均電流。啟動時間透過測量振幅從 0% 到 90% 所需時間取得。功耗以 Vdd*I_avg 計算。",
+    "metrics": [
+      "osc_freq_mhz",
+      "startup_us",
+      "vamp_vpp",
+      "power_mw"
+    ]
+  },
+  "deliverables": [
+    "完整 ngspice netlist（含 BJT 或 Level‑1 MOSFET 模型）",
+    "測試腳本與 .meas 語句",
+    "設計說明文件（元件選型、偏置計算、Q 估算）",
+    "驗證報告（四個 specs 在三個 PVT corners 的結果）"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "使用高 Q 的陶瓷電容與低阻抗微型電感，以減少寄生損耗。",
+    "在啟動階段加入小電阻或瞬時偏置電流源，幫助振盪器快速跨過啟動門檻，再在穩態移除或降低該電流以控制功耗。"
+  ],
+  "source": "user",
+  "date": "2026-12-18",
+  "id": "ISS-20261218-003",
+  "warnings": [],
+  "validated": true
+}

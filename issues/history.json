@@ -12,5 +12,12 @@
     "theme": "高精度低功耗 RF 振盪器設計",
     "domain": "rf",
     "date": "2026-12-18"
+  },
+  {
+    "id": "ISS-20261218-003",
+    "title": "Colpitts LC 振盪器設計挑戰",
+    "theme": "高 Q LC 振盪器的頻率精度 vs 啟動速度與功耗",
+    "domain": "rf",
+    "date": "2026-12-18"
   }
 ]

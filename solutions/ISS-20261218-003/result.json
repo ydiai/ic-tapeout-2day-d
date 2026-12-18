@@ -1,0 +1,137 @@
+{
+  "issue_id": "ISS-20261218-003",
+  "title": "Colpitts LC 振盪器設計挑戰",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "static": [
+        "元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：rbias（第 9 行與第 10 行）"
+      ],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "static": [
+        "元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：let（第 28 行與第 31 行）、let（第 28 行與第 39 行）、let（第 28 行與第 42 行）、let（第 28 行與第 45 行）、let（第 28 行與第 47 行）、let（第 28 行與第 52 行）"
+      ],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}
