@@ -2,7 +2,7 @@ name: "出題 → 解題 → 驗收（auto / user 規格）+ Email"
 
 on:
   schedule:
-    - cron: "0 1 * * 2"           # 每週二台北 09:00 自動跑一題（可刪）
+    - cron: "0 1 * * *"           # 每週二台北 09:00 自動跑一題（可刪）
   workflow_dispatch:
     inputs:
       mode:   {description: "auto = agent 自主出題；user = 使用者給規格", required: true, default: "auto", type: choice, options: [auto, user]}
