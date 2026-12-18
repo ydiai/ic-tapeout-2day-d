@@ -41,7 +41,7 @@ SYSTEM = """你是資深 IC 設計技術主管，負責出「難題」(design ch
 title, domain(analog|digital|mixed|rf), theme, scenario(3~5 行：晶片情境與為什麼難), difficulty(1~5 整數), process_assumption,
 specs[{name(snake_case，含單位後綴如 _db/_mv/_ns), op(>=|<=|between), target(數字；between 用 [lo,hi]), unit, cond(量測條件)}] 至少 4 條且至少 2 條彼此取捨,
 corners[至少 3 個 PVT/條件字串], constraints[硬限制，如面積/功耗/電源/腳位], tradeoffs[關鍵取捨說明], pitfalls[至少 2 個常見失敗模式],
-acceptance{tool(ngspice|iverilog|python), testbench_sketch, metrics[必須是 specs 的 name]}, deliverables[], solver_format(sp|sv|py), est_effort_h(數字), hints[0~2 條，可空]。
+acceptance{tool(ngspice|iverilog|python), testbench_sketch（只用文字描述量測想法，不要寫 ngspice/Verilog 語法或指令）, metrics[必須是 specs 的 name]}, deliverables[], solver_format(sp|sv|py), est_effort_h(數字), hints[0~2 條，可空]。
 難度要真的難：規格之間要互相拉扯（不能每項都輕鬆達成），且必須能用開源工具（ngspice/iverilog/python）在 10 分鐘內驗收。簡潔：整個 JSON 控制在 900 tokens 內。"""
 
 

@@ -36,7 +36,18 @@ SYSTEM = """你是資深 IC 設計工程師，要解一道設計難題 issue，�
   結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
 - py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
   因此驗收程式會在執行前把第一行 `SEED = 1` 替換成真實 seed；請以 `SEED = 1` 開頭並用 random.Random(SEED)。結果用 print(f"RESULT {name} = {value}") 印出（value 由計算得到）。
-所有 acceptance.metrics 都必須輸出，名稱完全一致。不得硬寫答案數字；真的用電路/演算法算出來。"""
+所有 acceptance.metrics 都必須輸出，名稱完全一致（例如 spec 叫 f3db_khz，就必須印 `RESULT f3db_khz = ...`，不可縮寫成 f3db）。不得硬寫答案數字；真的用電路/演算法算出來。
+
+ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」，dB 用 vdb()、振幅用 vm()、相位用 vp()）：
+  .ac dec 100 10 1meg   然後在 .control 內：run
+  meas ac g0 find vdb(out) at=10                       * 指定頻率的增益
+  let tgt = g0 - 3.0103
+  meas ac f3 when vdb(out)=$&tgt cross=last            * 下降到某值的頻率（目標值先用 let 算好，再用 $&tgt 代入）
+  meas ac pk max vdb(out) from=10 to=10k               * 區間最大值
+  let peaking_db = pk - g0                              * meas 結果可以直接當向量做運算
+  echo "RESULT peaking_db = $&peaking_db"
+  暫態：.tran 1n 10u；meas tran vmax max v(out) from=5u to=10u；meas tran tr trig v(out) val=0.1 rise=1 targ v(out) val=0.9 rise=1。
+  運放可用 VCVS：E1 out 0 inp inn 1000（理想）；其增益/極點請自己用 R、C 設定。"""
 
 
 def dup_devices(src: str) -> list[str]:
@@ -65,10 +76,19 @@ def dup_devices(src: str) -> list[str]:
 
 
 def ngspice_hint(log: str) -> str:
+    out = []
     m = re.search(r"Error on line[^\n]*\n\s*(.+)\n\s*(.+)", log)
-    if not m:
+    if m:
+        out.append(f"ngspice 錯誤行：「{m.group(1).strip()}」→ {m.group(2).strip()}")
+    errs = [l.strip() for l in log.splitlines() if l.strip().startswith(("Error:", "Error "))]
+    errs = [e for e in dict.fromkeys(errs) if not e.startswith("Error on line")]
+    if errs:
+        out.append("ngspice 訊息：" + " | ".join(errs[:4]))
+    if re.search(r"RESULT \w+ =\s*$", log, re.M):
+        out.append("RESULT 的值是空的＝對應的 meas 失敗（常見：.meas 內誤用 mag()，應改 vdb()/vm()；或 meas 名稱與 RESULT 名稱不一致）")
+    if not out:
         return ""
-    return f"ngspice 錯誤行：「{m.group(1).strip()}」→ {m.group(2).strip()}。常見原因：元件名稱重複（不分大小寫）、未定義的 model/subckt、節點未連接、.meas 語法。"
+    return "；".join(out) + "。常見原因：元件名稱重複（不分大小寫）、未定義 model/subckt、.meas 語法、RESULT 名稱須與 spec 名稱完全一致。"
 
 
 def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:

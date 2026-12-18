@@ -423,3 +423,15 @@ def test_shipped_spec_files_parse_and_numbers_consistent():
         sp, dom = ia._user_specs_from_yaml(t)
         assert sp and dom in ia.DOMAINS and len(sp) >= 4
         assert ia.user_numbers_ok(t, {"specs": sp}) == []
+
+
+def test_ngspice_hint_collects_errors_and_empty_results():
+    from icflow import solver_agent as sa
+    log = "Error: no such vector as mag(v(out)).\n\nError: measure  f3db  find(AT) : out of interval\nRESULT f3db_khz = \nRESULT x = 1\n"
+    h = sa.ngspice_hint(log)
+    assert "mag(v(out))" in h and "RESULT 的值是空的" in h and "vdb" in h
+
+
+def test_solver_prompt_has_verified_meas_idioms():
+    from icflow import solver_agent as sa
+    assert "meas ac f3 when vdb(out)=$&tgt" in sa.SYSTEM and "沒有 mag()" in sa.SYSTEM
