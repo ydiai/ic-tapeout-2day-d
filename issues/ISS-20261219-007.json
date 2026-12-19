@@ -1,0 +1,87 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "Butterworth low‑pass filter design",
+  "scenario": "在高效能 AI 加速器的電源噪聲環境中，需要一個僅佔用極小晶片面積、且不引入峰值的二階 Sallen‑Key 低通濾波器，以抑制 100 kHz 以上的雜訊。設計必須同時滿足嚴格的 3 dB 截止頻率、通帶增益與衰減規格，且只能使用理想 VCVS 與理想 R/C 元件，增加了元件選擇與 Q 值調整的難度。",
+  "difficulty": 3,
+  "process_assumption": "65 nm CMOS, analog‑friendly PDK, typical mismatch σ≈5 % for passive devices",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "TT (typical‑typical) @ 27°C, 1 V supply",
+    "FF (fast‑fast) @ -40°C, 1.2 V supply",
+    "SS (slow‑slow) @ 125°C, 0.8 V supply"
+  ],
+  "constraints": [
+    "總面積 ≤ 0.02 mm²",
+    "功耗 ≤ 0.5 mW (靜態)",
+    "只能使用單一 VDD 1 V 供電腳位"
+  ],
+  "tradeoffs": [
+    "為了同時達成 10 kHz 截止頻率與 ≤0.5 dB 峰值，必須在 R、C 值上取得精確的 Q≈0.707。若選擇較小的電阻以降低功耗，等效電容需增大，會衝擊面積限制；相反若減小電容以節省面積，電阻必須增大，導致功耗上升並可能在 FF 角落產生過度峰值，違背 peaking ≤0.5 dB。此規格組合在 FF/SS 角落會產生 3 dB 截止頻率的偏移，形成規格衝突。"
+  ],
+  "pitfalls": [
+    "忽略元件的寄生電容與運算放大器的有限增益帶寬，導致實際 Q 值偏離設計值，產生通帶峰值。",
+    "在不同 PVT 角落未重新調整 R/C，會使 f3db 超出 9.5‑10.5 kHz 範圍或使 100 kHz 衰減不足 38 dB。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立理想 VCVS 放大器模型，接上兩個 R、兩個 C 形成 Sallen‑Key 結構。使用 .ac lin 1000 點掃頻 1 Hz~1 MHz，記錄低頻增益、3 dB 截止頻率、通帶最大峰值與 100 kHz 衰減。利用 .meas 指令分別計算 f3db_khz、passband_gain_db、peaking_db、atten_100khz_db，並在腳本最後比較是否滿足 specs。",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "ngspice netlist 與測試腳本",
+    "設計報告：R、C 計算過程、PVT 角落分析、面積與功耗估算",
+    "簡易手冊：如何在實際版圖中實作理想元件的近似"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "使用 1 % 精度的金屬電阻與 5 % 精度的 MIM 電容，可在後端調整以彌補 Q 偏差。",
+    "在 FF 角落加入小幅度的負回授電阻，以抑制可能的峰值超過 0.5 dB。"
+  ],
+  "source": "user",
+  "date": "2026-12-19",
+  "id": "ISS-20261219-007",
+  "warnings": [],
+  "validated": true
+}
