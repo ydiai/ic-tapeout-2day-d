@@ -71,7 +71,8 @@ jobs:
         run: |
           docker --version
           python -m openlane --version || true
-          python -m openlane --dockerized --smoke-test 2>&1 | tail -80
+          # docker run -ti 在 CI 沒有 TTY 會失敗（the input device is not a TTY）→ 用 script 配偽終端機
+          script -qefc "python -m openlane --dockerized --smoke-test" /dev/null 2>&1 | tail -80
           echo "PDK_ROOT=$PDK_ROOT"; ls "$PDK_ROOT" || true
       - name: Run the day
         id: run
