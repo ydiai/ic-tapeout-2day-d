@@ -14,6 +14,7 @@
 | rf_lc_bandpass | rf | sp | 並聯 LC 帶通（中心頻率/頻寬/插入損耗） |
 | rf_lmatch | rf | sp | L 型阻抗匹配（回波損耗/匹配頻寬） |
 | rf_lc_oscillator | rf | sp | 交叉耦合 NMOS LC 振盪器（起振、頻率、振幅、功耗） |
+| rf_colpitts_bjt | rf | sp | 共基極 BJT Colpitts（約 100 MHz；示範正確 .model NPN 與起振量測） |
 
 ## 怎麼被使用
 `solver_agent.solve()` 依 issue 的 `solver_format`（必須相同）、領域（+3 分）與關鍵字（每個 +1 分）挑最多 2 個範例，附在 prompt 後面，總長上限約 7000 字元。

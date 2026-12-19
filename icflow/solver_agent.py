@@ -39,6 +39,8 @@ SYSTEM = """你是資深 IC 設計工程師，要解一道設計難題 issue，�
   因此驗收程式會在執行前把第一行 `SEED = 1` 替換成真實 seed；請以 `SEED = 1` 開頭並用 random.Random(SEED)。結果用 print(f"RESULT {name} = {value}") 印出（value 由計算得到）。
 所有 acceptance.metrics 都必須輸出，名稱完全一致（例如 spec 叫 f3db_khz，就必須印 `RESULT f3db_khz = ...`，不可縮寫成 f3db）。不得硬寫答案數字；真的用電路/演算法算出來。
 
+元件模型：BJT 寫 `.model QN NPN (IS=1e-15 BF=150 VAF=100)`（第三個字必須是 NPN/PNP，不是 bjt）；MOS 寫 NMOS/PMOS LEVEL=1。
+振盪器：若 vamp 為 0 則沒有振盪，其他起振/頻率指標一律是假值，先確保真的振盪。
 ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」，dB 用 vdb()、振幅用 vm()、相位用 vp()）：
   .ac dec 100 10 1meg   然後在 .control 內：run
   meas ac g0 find vdb(out) at=10                       * 指定頻率的增益
@@ -117,6 +119,9 @@ def dup_devices(src: str) -> list[str]:
     return dups
 
 
+MODEL_TYPES = {"npn", "pnp", "nmos", "pmos", "d", "r", "c", "l", "sw", "csw", "njf", "pjf", "nmf", "pmf", "urc", "ltra", "vdmos"}
+
+
 def ngspice_hint(log: str) -> str:
     out = []
     m = re.search(r"Error on line[^\n]*\n\s*(.+)\n\s*(.+)", log)
@@ -131,6 +136,8 @@ def ngspice_hint(log: str) -> str:
         out.append(f"電源 {', '.join(dict.fromkeys(nv))} 沒有設定值（AC 分析的輸入源要寫成 `Vin in 0 DC 0 AC 1`）")
     if "measure limited to tran, dc, sp, or ac analysis" in log:
         out.append("沒有任何分析結果可供 meas：網表必須有 .ac/.tran 指令，且 .control 內要先 `run`，meas 要放在 run 之後")
+    if re.search(r"model type mismatch|unrecognized parameter \(bjt\)", log):
+        out.append("`.model` 類型寫錯：BJT 必須是 `.model QN NPN (...)`，不是 `.model npn bjt`；電晶體因此沒有被建模")
     sm = re.findall(r"singular matrix:\s*check node (\S+)", log)
     if sm:
         out.append(f"ngspice 回報 singular matrix（節點 {', '.join(dict.fromkeys(sm))}）：該節點沒有直流路徑到地或被浮接（例如只接電容/運放輸入沒有直流偏置）。"
@@ -168,6 +175,12 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
         for m in re.finditer(r"(?im)^\s*let\s+(\w+)\s*=\s*[-+]?\d[\d.]*(?:e[-+]?\d+)?\s*$", src):
             if m.group(1) in metrics:
                 e.append(f"`let {m.group(1)} = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到")
+        for n, line in enumerate(src.splitlines(), 1):
+            m = re.match(r"(?i)\s*\.model\s+\S+\s+(\w+)", line)
+            if m and m.group(1).lower() not in MODEL_TYPES:
+                e.append(f"第 {n} 行 .model 的類型 `{m.group(1)}` 無效：BJT 要寫 NPN/PNP、MOS 寫 NMOS/PMOS、二極體寫 D"
+                         "（例：`.model QN NPN (IS=1e-15 BF=150)`；寫成 `.model npn bjt` 會讓電晶體沒有被正確建模）")
+                break
         d = dup_devices(src)
         if d:
             e.append("元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：" + "、".join(d[:6]))
@@ -261,6 +274,11 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict]) -> str:
             f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2])
     txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
+    names = {r["name"]: r for r in rows}
+    va = names.get("vamp_vpp")
+    if va and va["worst"] is not None and va["worst"] <= 1e-6 and any(
+            r["status"] == "PASS" for k, r in names.items() if k.startswith(("startup", "osc_freq", "t_start"))):
+        txt += "；⚠ 矛盾：振幅為 0（沒有振盪）卻有起振/頻率類指標通過 → 那是初始瞬態或踢擊造成的假值，請先讓電路真的振盪（檢查 .model 類型、偏置、起振條件 gm·Rp>1）"
     if any(r["status"] == "UNKNOWN" for r in rows) and runs:
         h = ngspice_hint(runs[0]["log"])
         txt += "；有項目量不到（UNKNOWN）：" + (h or runs[0]["log"][-400:])
@@ -317,6 +335,11 @@ def save(res: dict, issue: dict) -> Path:
     b = res["best"] or {"files": {}, "rows": [], "runs": [], "static": ["無輸出"]}
     for k, v in b["files"].items():
         (d / k).write_text(v, encoding="utf-8")
+    figs = []
+    sp = next((v for k, v in b["files"].items() if k.endswith(".sp")), None)
+    if sp:
+        from . import viz
+        figs = viz.write_all(d, sp, issue["title"])
     L = [f"# 驗收報告 — {issue['id']}｜{issue['title']}", "",
          f"- 結論：{'✅ **全部 spec 在最差情境下 PASS**' if res['passed'] else '❌ **未通過驗收**'}（{res['attempts']} 輪；工具 `{res['tool']}`；情境 {', '.join(res['scenarios'])}）",
          "- 判定方式：程式依工具輸出，取各情境**最差值**比對 spec；LLM 的文字宣稱不算", ""]
@@ -326,6 +349,9 @@ def save(res: dict, issue: dict) -> Path:
                  f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']} |")
     if res.get("library"):
         L += ["", f"- 參考範例庫：{', '.join(res['library'])}（僅示範寫法，設計與數值由解答自行完成）"]
+    if figs:
+        L += ["", "## 電路與響應圖", *[f"- `{x}`（瀏覽器直接開啟）" for x in figs],
+              "- circuit.svg 為依網表連線自動排版的連接圖；response.svg 為 TT 情境 ngspice 重跑曲線"]
     L += ["", "## 嘗試紀錄"]
     for h in res["history"]:
         L.append(f"- 第 {h['attempt']} 輪：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else

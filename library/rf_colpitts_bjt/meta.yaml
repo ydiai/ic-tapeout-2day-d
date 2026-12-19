@@ -1,0 +1,36 @@
+id: rf_colpitts_bjt
+domain: rf
+format: sp
+title: 共基極 BJT Colpitts 振盪器（約 100 MHz）起振、頻率、振幅、功耗
+keywords:
+- colpitts
+- oscillator
+- bjt
+- npn
+- lc
+- tank
+- startup
+- 振盪
+- 起振
+- 本振
+- 電容分壓
+summary: 單顆 NPN 的 Colpitts：基極交流接地、集極-射極接 C1、射極接地 C2、集極接電感；示範正確的 .model NPN 寫法、起振踢擊、頻率/振幅/起振時間/功耗量測。
+expect:
+  osc_freq_mhz:
+  - 99
+  - 102
+  vamp_vpp:
+  - 0.8
+  - 1.2
+  startup_us:
+  - 0.05
+  - 1.0
+  power_mw:
+  - 1.5
+  - 3.5
+lessons:
+- BJT 模型寫成 `.model QN NPN (IS=1e-15 BF=150 ...)`，第三個字必須是 NPN/PNP；寫成 `.model npn bjt` 會出現「model type mismatch」，電晶體沒有被正確建模，電路不會偏置也不會振盪
+- 共基極 Colpitts：C1(集極-射極)與 C2(射極-地) 串聯成 Ceq，f = 1/(2π·√(L·Ceq))；L=100n、C1=C2=49.5p → 約 100 MHz
+- 振幅由偏置電流與並聯損耗 Rp 決定（此例 Rp=500Ω 約 1 Vpp；3k 會到 3.5 Vpp）；level-1 模型沒有飽和失真與崩潰，振幅可超過 VDD
+- 單純看 startup 數字不夠：vamp_vpp 為 0 代表根本沒振盪，此時任何 startup 值都是假的（初始瞬態或踢擊造成）；起振時間要用 td= 避開踢擊，並用「穩態振幅 40%」當門檻
+- 頻率量測：第 100 與第 140 次上升交越時間差，算 40 個週期平均；視窗取 2µs 之後的穩態

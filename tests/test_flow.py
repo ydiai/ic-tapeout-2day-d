@@ -543,7 +543,8 @@ def test_library_selection_by_domain_format_and_keywords(monkeypatch):
     mk = lambda d, f, t, names=(): {"domain": d, "solver_format": f, "title": t, "theme": "", "scenario": "", "specs": [{"name": n} for n in names]}
     ids = lambda i: [m["id"] for m in library.select(i, 2)]
     assert ids(mk("analog", "sp", "二階低通濾波器", ["f3db_khz"]))[0] == "analog_sallen_key_lpf"
-    assert ids(mk("rf", "sp", "Colpitts LC oscillator", ["osc_freq_mhz"]))[0] == "rf_lc_oscillator"
+    assert ids(mk("rf", "sp", "Colpitts LC oscillator", ["osc_freq_mhz"]))[0] == "rf_colpitts_bjt"
+    assert "rf_lc_oscillator" in ids(mk("rf", "sp", "Colpitts LC oscillator", ["osc_freq_mhz"]))
     assert ids(mk("digital", "sv", "UART serial transmitter"))[0] == "digital_uart_tx"
     assert ids(mk("mixed", "py", "ADC ENOB test"))[0] == "mixed_sar_adc_sndr"
     assert all(m["format"] == "sv" for m in library.select(mk("digital", "sv", "x"), 5))
@@ -561,3 +562,33 @@ def test_solver_brief_contains_library_reference(tmp_path, monkeypatch):
     llm = _Fixed([_sp()])
     sa.solve(llm, iss, max_attempts=1)
     assert "參考範例庫" in llm.prompts[0] and "analog_sallen_key_lpf" in llm.prompts[0]
+
+
+def test_viz_library_sallen_key(tmp_path):
+    from pathlib import Path
+    from icflow import viz
+    sp = (Path(__file__).resolve().parent.parent / "library/analog_sallen_key_lpf/design.sp").read_text()
+    made = viz.write_all(tmp_path, sp, "t")
+    assert "circuit.svg" in made
+    assert "<svg" in (tmp_path / "circuit.svg").read_text()
+    import shutil
+    if shutil.which("ngspice"):
+        assert "response.svg" in made
+
+
+def test_bad_model_type_rejected_and_hinted():
+    from icflow import solver_agent as sa
+    sp = "* t\n.param VDD_SCALE=1.0\n.temp 27\n.model npn bjt (is=1e-15)\nV1 a 0 1\nR1 a 0 1k\n.end\n"
+    st = sa.static_checks({"s.sp": sp}, "sp", [])
+    assert any(".model" in x and "bjt" in x for x in st)
+    good = sp.replace(".model npn bjt", ".model QN NPN")
+    assert not any(".model" in x for x in sa.static_checks({"s.sp": good}, "sp", []))
+    assert "NPN" in sa.ngspice_hint("warning, model type mismatch in line\n q1 c out vb npn")
+
+
+def test_zero_amplitude_contradiction_flagged():
+    from icflow import solver_agent as sa
+    rows = [{"name": "startup_us", "status": "PASS", "worst": 0.02, "op": "<=", "target": 3, "per_scenario": [0.02]},
+            {"name": "vamp_vpp", "status": "FAIL", "worst": 0.0, "op": "between", "target": [0.6, 1.2], "per_scenario": [0.0]}]
+    fb = sa._feedback([], [{"ok": True, "scenario": "TT", "log": ""}], rows)
+    assert "矛盾" in fb
