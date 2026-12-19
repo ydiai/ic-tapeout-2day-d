@@ -1,0 +1,5 @@
+[17:57:29] WARNING  DISPLAY environment variable not set. GUI    container.py:54
+                    features will not be available.                             
+[17:57:29] INFO     Running containerized command:              container.py:261
+Failed to get Nix info: [Errno 2] No such file or directory: 'nix'
+the input device is not a TTY
