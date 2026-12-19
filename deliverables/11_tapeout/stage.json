@@ -3,12 +3,19 @@
   "slug": "tapeout",
   "title": "Tape-out（GDSII、Tape-out Checklist）",
   "day": 2,
-  "status": "SKIPPED",
-  "tool": "—",
-  "summary": "沒有 GDSII",
+  "status": "PASS",
+  "tool": "OpenLane + 程式 checklist",
+  "summary": "GDSII 599 KB；checklist FAIL=0 UNKNOWN=0",
   "docs": [
+    "sar_ctrl.gds",
     "Tape-out_Checklist.md"
   ],
-  "metrics": {},
+  "metrics": {
+    "gds_bytes": 613798,
+    "bbox_um": [
+      66.675,
+      77.44500000000001
+    ]
+  },
   "notes": []
 }

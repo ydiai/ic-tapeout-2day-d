@@ -1,0 +1,56 @@
+[
+  {
+    "item": "setup WNS ≥ 0 (ns)",
+    "value": 13.851993721910663,
+    "detail": "10 個 corner",
+    "status": "PASS"
+  },
+  {
+    "item": "hold WNS ≥ 0 (ns)",
+    "value": 0.11332646253291395,
+    "detail": "10 個 corner",
+    "status": "PASS"
+  },
+  {
+    "item": "DRC (Magic) = 0",
+    "value": 0,
+    "detail": "",
+    "status": "PASS"
+  },
+  {
+    "item": "DRC (KLayout) = 0",
+    "value": 0,
+    "detail": "",
+    "status": "PASS"
+  },
+  {
+    "item": "Route DRC = 0",
+    "value": 0,
+    "detail": "",
+    "status": "PASS"
+  },
+  {
+    "item": "LVS errors = 0",
+    "value": 0,
+    "detail": "",
+    "status": "PASS"
+  },
+  {
+    "item": "GDS vs DEF XOR = 0",
+    "value": 0,
+    "detail": "",
+    "status": "PASS"
+  },
+  {
+    "item": "IR drop < 5% VDD",
+    "value": 0.0,
+    "detail": "worst V=1.8",
+    "status": "PASS"
+  },
+  {
+    "item": "EM 分析",
+    "value": null,
+    "detail": "OpenLane 無 EM sign-off",
+    "status": "N/A"
+  }
+]

@@ -10,9 +10,9 @@
 | 6 | Analog（Schematic、SPICE Report） | 🟡 PARTIAL | ngspice | 部分量測未達標/未取得；見報告 | cdac_schematic_netlist.sp、Schematic.md、SPICE_Report.md |
 | 7 | Synthesis（Synthesis Report） | ✅ PASS | Yosys | cells=85，flops=23（通用閘庫） | Synthesis_Report.md、netlist_generic.v |
 | 8 | DFT（Scan / ATPG Report） | 🟡 PARTIAL | faultsim（自製） | 隨機圖樣 stuck-at 覆蓋 100.0%（174 故障）；無真 ATPG/scan 插入 | Scan_ATPG_Report.md |
-| 9 | Physical Design（Floorplan、P&R Report） | ❌ FAIL | OpenLane | OpenLane 未產生 metrics（rc=1）；見 openlane_log_tail.txt | openlane_log_tail.txt |
-| 10 | Sign-off（STA、DRC、LVS、IR/EM Report） | ⏭️ SKIPPED | — | 沒有 OpenLane run |  |
-| 11 | Tape-out（GDSII、Tape-out Checklist） | ⏭️ SKIPPED | — | 沒有 GDSII | Tape-out_Checklist.md |
-| 12 | Silicon（Validation Report、Yield Report） | 📝 PLAN | — | 驗證計畫已產出；無 GDS，良率模型略過 | Validation_Report.md、Yield_Report.md |
+| 9 | Physical Design（Floorplan、P&R Report） | ✅ PASS | OpenLane 2 | OpenLane 完成；instance=169 | openlane_log_tail.txt、metrics.json、floorplan_0_config.json、floorplan_1_openroad-floorplan.log、floorplan_2_openroad-floorplan.process_stats.json、floorplan_3_or_metrics_out.json |
+| 10 | Sign-off（STA、DRC、LVS、IR/EM Report） | ✅ PASS | OpenLane(OpenSTA/Magic/Netgen/OpenROAD) | 8 PASS / 0 FAIL / 0 UNKNOWN | STA_0_state_in.json、STA_1_state_out.json、STA_2_verilator-lint.process_stats.json、DRC_0_config.json、DRC_1_runtime.txt、DRC_2_state_in.json |
+| 11 | Tape-out（GDSII、Tape-out Checklist） | ✅ PASS | OpenLane + 程式 checklist | GDSII 599 KB；checklist FAIL=0 UNKNOWN=0 | sar_ctrl.gds、Tape-out_Checklist.md |
+| 12 | Silicon（Validation Report、Yield Report） | 🧮 MODEL | 模型 | 驗證計畫（無實測）+ Murphy 良率模型（假設 D0） | Validation_Report.md、Yield_Report.md |
 
 > ✅ 工具實際執行且由程式判定　🟡 部分/近似　🧮 模型（非實測）　📝 計畫　⏭️ 略過（缺工具）

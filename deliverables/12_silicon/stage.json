@@ -3,13 +3,19 @@
   "slug": "silicon",
   "title": "Silicon（Validation Report、Yield Report）",
   "day": 2,
-  "status": "PLAN",
-  "tool": "—",
-  "summary": "驗證計畫已產出；無 GDS，良率模型略過",
+  "status": "MODEL",
+  "tool": "模型",
+  "summary": "驗證計畫（無實測）+ Murphy 良率模型（假設 D0）",
   "docs": [
     "Validation_Report.md",
     "Yield_Report.md"
   ],
-  "metrics": {},
+  "metrics": {
+    "die_um": [
+      66.675,
+      77.44500000000001
+    ],
+    "yield_pct_d0_0.1": 100.0
+  },
   "notes": []
 }

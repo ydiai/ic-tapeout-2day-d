@@ -3,12 +3,32 @@
   "slug": "physical_design",
   "title": "Physical Design（Floorplan、P&R Report）",
   "day": 2,
-  "status": "FAIL",
-  "tool": "OpenLane",
-  "summary": "OpenLane 未產生 metrics（rc=1）；見 openlane_log_tail.txt",
+  "status": "PASS",
+  "tool": "OpenLane 2",
+  "summary": "OpenLane 完成；instance=169",
   "docs": [
-    "openlane_log_tail.txt"
+    "openlane_log_tail.txt",
+    "metrics.json",
+    "floorplan_0_config.json",
+    "floorplan_1_openroad-floorplan.log",
+    "floorplan_2_openroad-floorplan.process_stats.json",
+    "floorplan_3_or_metrics_out.json",
+    "floorplan_4_runtime.txt",
+    "floorplan_5_state_in.json",
+    "pnr_0_config.json",
+    "pnr_1_runtime.txt",
+    "pnr_2_state_in.json",
+    "pnr_3_state_out.json",
+    "pnr_4_config.json",
+    "pnr_5_runtime.txt",
+    "pnr_6_state_in.json",
+    "pnr_7_state_out.json",
+    "pnr_8_config.json",
+    "pnr_9_openroad-globalplacementskipio.log",
+    "Floorplan_PnR_Report.md"
   ],
-  "metrics": {},
+  "metrics": {
+    "has_metrics": true
+  },
   "notes": []
 }
