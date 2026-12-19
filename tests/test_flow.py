@@ -592,3 +592,20 @@ def test_zero_amplitude_contradiction_flagged():
             {"name": "vamp_vpp", "status": "FAIL", "worst": 0.0, "op": "between", "target": [0.6, 1.2], "per_scenario": [0.0]}]
     fb = sa._feedback([], [{"ok": True, "scenario": "TT", "log": ""}], rows)
     assert "矛盾" in fb
+
+
+def test_ledger_resets_daily_and_ignores_legacy(tmp_path, monkeypatch):
+    from icflow import ledger as lg
+    f = tmp_path / "tokens.json"
+    monkeypatch.setattr(lg, "P", f)
+    f.write_text('{"solve": 95208, "2000-01-01": {"solve": 99999}}')
+    L = lg.Ledger("solve", 100000)
+    assert L.used == 0
+    L.check(6000)
+    L.charge(90000)
+    assert lg.Ledger("solve", 100000).used == 90000
+    try:
+        lg.Ledger("solve", 100000).check(20000)
+        assert False
+    except lg.BudgetExceeded:
+        pass
