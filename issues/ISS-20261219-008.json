@@ -1,0 +1,91 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "Butterworth low‑pass filter design",
+  "scenario": "設計一個二階 Sallen‑Key 低通濾波器，使用理想 VCVS 放大器與理想電阻/電容。目標是達成嚴格的巴特沃斯特性，同時在 10 kHz 附近保持 3‑4 dB 的通帶增益，且在 100 kHz 以上提供至少 38 dB 的衰減。規格相互拉扯，使得元件選擇與 Q 值調整變得極具挑戰。",
+  "difficulty": 3,
+  "process_assumption": "0.18 µm CMOS, 1 V supply, ideal passive components",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "TT (0 °C, 25 °C, 85 °C, typical)",
+    "FF (0 °C, 25 °C, 85 °C, fast‑fast)",
+    "SS (0 °C, 25 °C, 85 °C, slow‑slow)",
+    "Supply 0.9 V – 1.1 V"
+  ],
+  "constraints": [
+    "area_um2: <= 500",
+    "power_mw: <= 5",
+    "pin_count: <= 6"
+  ],
+  "tradeoffs": [
+    "為了在 10 kHz 附近取得 3‑4 dB 的通帶增益，需要 Q≈0.707 且放大器增益 ≈ 2.2，這會提升 peaking risk；同時要在 100 kHz 取得 ≥38 dB 衰減，必須使用較高的截止頻率或更陡的斜率，這會使 f3db 偏離 10 kHz。規格之間的衝突在於高通帶增益與低通帶衰減的同時滿足。"
+  ],
+  "pitfalls": [
+    "選擇不恰當的 Q 值導致通帶峰值超過 0.5 dB。",
+    "元件容差未考慮，實際 f3db 偏移超出 9.5‑10.5 kHz 範圍。",
+    "放大器的有限帶寬在 100 kHz 附近引入額外相位延遲，降低衰減。",
+    "電源噪聲或偏置電流造成低頻增益偏離 3.5‑4.5 dB。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立理想 VCVS 放大器模型，接上兩個 R、兩個 C 形成 Sallen‑Key 結構。使用 .ac lin 100 1Hz 1MHz，記錄低頻增益、3 dB 截止頻率、通帶峰值與 100 kHz 衰減，並以 meas 指令比較於 specs。於 TT、FF、SS 三個 PVT 角落重複執行。",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "ngspice netlist",
+    "測試腳本與 meas 報告",
+    "元件值清單與容差分析",
+    "簡短設計說明文件 (PDF, ≤ 2 頁)"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "使用標準 10 % 電阻與 5 % 電容，先以理想值算出理想 Q，再微調 R/C 以壓低峰值。",
+    "若 38 dB 衰減難以同時滿足，可考慮在測試中加入額外的負載電容模擬寄生效應以提升斜率。"
+  ],
+  "source": "user",
+  "date": "2026-12-19",
+  "id": "ISS-20261219-008",
+  "warnings": [],
+  "validated": true
+}
