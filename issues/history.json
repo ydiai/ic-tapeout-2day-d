@@ -82,5 +82,12 @@
     "theme": "高 Q LC 振盪器的頻率精度與啟動/功耗取捨",
     "domain": "rf",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-013",
+    "title": "Low-Power 100MHz Colpitts LC Oscillator with Fast Startup",
+    "theme": "Local Clock Generation for AI Accelerator Interconnect",
+    "domain": "rf",
+    "date": "2026-12-20"
   }
 ]

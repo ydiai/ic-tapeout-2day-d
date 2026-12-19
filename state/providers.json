@@ -3,6 +3,7 @@
   "dead": {},
   "calls": {},
   "tokens": {
-    "groq": 88960
+    "groq": 88960,
+    "gemini": 13679
   }
 }

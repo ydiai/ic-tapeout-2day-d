@@ -1,0 +1,37 @@
+{
+  "name": "Low-Power 100MHz Colpitts LC Oscillator with Fast Startup",
+  "process": "Generic 180nm CMOS / Level-1 MOSFET or Standard BJT, VDD=1.8V",
+  "brief": "VDD = 1.8V 單電源供電；電感值上限 100nH 且必須包含等效串聯電阻 (ESR) 物理模型；僅能使用 ngspice 內建 level-1 MOSFET 或通用 BJT 模型",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW"
+    }
+  ]
+}
