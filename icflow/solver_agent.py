@@ -274,6 +274,11 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict]) -> str:
             f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2])
     txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
+    if runs:
+        mm = {k: float(v) for k, v in re.findall(r"^(vmax|vmin|vsup)\s*=\s*([-+.\deE]+)", runs[0]["log"], re.M)}
+        if len(mm) == 3 and abs(mm["vmax"] - mm["vmin"]) < 1e-6 and abs(mm["vmax"] - mm["vsup"]) < 1e-3:
+            txt += ("；⚠ vmax=vmin=供電電壓：你量振幅的節點是電源（或被理想電源/交流接地釘住的節點），不是振盪節點。"
+                    "請改量集極/諧振槽上的節點（例如 `meas tran vmax max v(c)`），振幅才有意義")
     names = {r["name"]: r for r in rows}
     va = names.get("vamp_vpp")
     if va and va["worst"] is not None and va["worst"] <= 1e-6 and any(

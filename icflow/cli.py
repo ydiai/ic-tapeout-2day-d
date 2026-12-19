@@ -35,12 +35,31 @@ def run_day(n: int, mock: bool, date: dt.date) -> None:
         print(f"[{s.status:7}] #{s.num} {s.title} — {s.summary}")
 
 
+def _load_issue_for_rerun(key: str):
+    """依編號找 issues/<id>.json；可只寫尾碼（013）但必須唯一。回傳 (issue, 原 .md 路徑)；id 改成 <id>-rN 以免覆蓋舊結果。"""
+    import json as _json
+    d = ROOT_ISSUES()
+    ids = sorted(p.stem for p in Path(d).glob("ISS-*.json") if not p.name.endswith(".topic.json"))
+    key = key.strip()
+    hit = [i for i in ids if i == key] or [i for i in ids if i.endswith("-" + key) or i.endswith(key)]
+    if not hit:
+        sys.exit(f"找不到題目 {key}。現有：{', '.join(ids[-15:]) or '（issues/ 是空的）'}")
+    if len(hit) > 1:
+        sys.exit(f"{key} 對到多題，請寫完整編號：{', '.join(hit)}")
+    base = hit[0]
+    issue = _json.loads((Path(d) / f"{base}.json").read_text(encoding="utf-8"))
+    n = 1 + len(list((Path(d).parent / "solutions").glob(f"{base}-r*")))
+    issue["id"] = f"{base}-r{n}"
+    return issue, Path(d) / f"{base}.md"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="icflow")
     ap.add_argument("cmd", choices=["day1", "day2", "auto", "mail", "issue", "solve", "challenge"])
     ap.add_argument("--mode", choices=["auto", "user"], default="auto", help="issue 指令：auto=agent 自主出題；user=使用者提供規格")
     ap.add_argument("--domain", choices=issue_agent.DOMAINS)
     ap.add_argument("--issue-json", help="solve 指令：issue 的 .json 路徑")
+    ap.add_argument("--issue-id", help="challenge 指令：重解已存在的題目（如 ISS-20261220-013，或只寫 013；結果存成 <id>-rN，不覆蓋舊結果）")
     ap.add_argument("--solution-dir", help="mail 指令：寄出驗收結果資料夾")
     ap.add_argument("--selftest", choices=["sp", "sv", "py"], help="challenge --mock：用管線自我測試題（解答真的會被工具驗收）")
     ap.add_argument("--issue-file", help="mail 指令：寄出指定的 issue .md（含 .json 附件）")
@@ -78,6 +97,8 @@ def main(argv=None):
             if not a.issue_json:
                 sys.exit("solve 需要 --issue-json")
             issue = _json.loads(Path(a.issue_json).read_text(encoding="utf-8"))
+        elif a.issue_id:
+            issue, md = _load_issue_for_rerun(a.issue_id)
         elif a.selftest:
             issue = solver_agent.selftest_issue(a.selftest, date)
             Path(ROOT_ISSUES()).mkdir(parents=True, exist_ok=True)

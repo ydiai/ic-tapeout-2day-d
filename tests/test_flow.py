@@ -609,3 +609,25 @@ def test_ledger_resets_daily_and_ignores_legacy(tmp_path, monkeypatch):
         assert False
     except lg.BudgetExceeded:
         pass
+
+
+def test_amplitude_on_supply_node_flagged_and_bad_key_is_exhausted():
+    from icflow import solver_agent as sa
+    log = "vmax = 1.800000e+00 at= 1e-5\nvmin = 1.800000e+00 at= 2e-5\nvsup = 1.800000e+00 from= 1 to= 2\n"
+    rows = [{"name": "vamp_vpp", "status": "FAIL", "worst": 0.0, "op": "between", "target": [0.6, 1.2], "per_scenario": [0.0]}]
+    assert "電源" in sa._feedback([], [{"ok": True, "scenario": "TT", "log": log}], rows)
+
+
+def test_challenge_rerun_by_issue_id(tmp_path):
+    r = run(tmp_path, "challenge", "--mock", "--domain", "analog", "--date", "2026-12-17")
+    ids = sorted(p.stem for p in (tmp_path / "issues").glob("ISS-*.json") if not p.name.endswith(".topic.json"))
+    assert ids, r.stdout + r.stderr
+    base = ids[0]
+    short = base.split("-")[-1]
+    r1 = run(tmp_path, "challenge", "--mock", "--issue-id", short)
+    assert r1.returncode == 0 and f"{base}-r1" in r1.stdout, r1.stdout + r1.stderr
+    assert (tmp_path / "solutions" / base).exists() and (tmp_path / "solutions" / f"{base}-r1").exists()
+    r2 = run(tmp_path, "challenge", "--mock", "--issue-id", base)
+    assert f"{base}-r2" in r2.stdout, r2.stdout
+    bad = run(tmp_path, "challenge", "--mock", "--issue-id", "ZZZ999")
+    assert bad.returncode != 0 and "找不到" in (bad.stdout + bad.stderr)

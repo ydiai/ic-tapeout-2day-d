@@ -237,7 +237,7 @@ class Provider:
                     raise ProviderError(f"{self.name}: 空回應（finish={ch0.get('finish_reason')}，可能思考吃光 max_tokens）")
                 return text, tok
             last = f"{self.name} HTTP {status}: {body[:200]}"
-            if status in (401, 403):
+            if status in (401, 403) or (status == 400 and "api key" in low and "valid" in low):
                 raise ProviderExhausted(f"{self.name} 金鑰無效或無權限（{status}）")
             if status == 402:
                 raise ProviderExhausted(f"{self.name} 額度/帳務不足（402）")
