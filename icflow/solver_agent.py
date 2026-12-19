@@ -125,6 +125,8 @@ def ngspice_hint(log: str) -> str:
     errs = [e for e in dict.fromkeys(errs) if not e.startswith("Error on line")]
     if errs:
         out.append("ngspice 訊息：" + " | ".join(errs[:4]))
+    if "measure limited to tran, dc, sp, or ac analysis" in log:
+        out.append("沒有任何分析結果可供 meas：網表必須有 .ac/.tran 指令，且 .control 內要先 `run`，meas 要放在 run 之後")
     sm = re.findall(r"singular matrix:\s*check node (\S+)", log)
     if sm:
         out.append(f"ngspice 回報 singular matrix（節點 {', '.join(dict.fromkeys(sm))}）：該節點沒有直流路徑到地或被浮接（例如只接電容/運放輸入沒有直流偏置）。"
@@ -264,10 +266,14 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
              f"硬限制：{'；'.join(issue['constraints'])}\n取捨：{'；'.join(issue['tradeoffs']) if isinstance(issue['tradeoffs'], list) else issue['tradeoffs']}\n"
              f"常見陷阱（請避開）：{'；'.join(issue['pitfalls'])}\n測試台構想：{issue['acceptance']['testbench_sketch']}\n"
              "必須輸出的指標與規格：\n" + "\n".join(f"- {s['name']} {s['op']} {s['target']} {s.get('unit', '')}（{s.get('cond', '')}）" for s in specs))
-    feedback, hist, best = "", [], None
+    feedback, hist, best, best_score, prev = "", [], None, (-1, -1), {}
     for n in range(1, max_attempts + 1):
         try:
-            txt = llm.complete(SYSTEM, brief + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
+            prev_txt = ""
+            if prev:
+                prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上只改必要的地方，不要整份重寫；保留已經 PASS 的部分）\n" +
+                            "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in prev.items()))
+            txt = llm.complete(SYSTEM, brief + prev_txt + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
                                max_tokens=2600, tag=f"solve#{n}")
         except BudgetExceeded as e:
             hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
@@ -278,7 +284,10 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         runs = [] if st else run_scenarios(files, fmt)
         rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
         ok = not st and all(r["status"] == "PASS" for r in rows)
-        best = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n}
+        cur = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n}
+        score = (sum(r["status"] == "PASS" for r in rows) if runs and not st else 0, n)     # 以 PASS 數為準，同分取較新的
+        if best is None or score >= best_score:
+            best, best_score, prev = cur, score, (files if runs and not st else prev)
         hist.append({"attempt": n, "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break

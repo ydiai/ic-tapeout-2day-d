@@ -473,3 +473,15 @@ def test_default_provider_order_gemini_first(monkeypatch):
         def check(self, e): pass
         def charge(self, n): pass
     assert [p.name for p in L.FallbackLLM(Led()).providers] == ["gemini", "groq", "openrouter", "mistral"]
+
+
+def test_solver_keeps_best_attempt_and_shows_previous_file(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    import datetime as dt
+    iss = sa.selftest_issue("sp", dt.date(2026, 12, 17))
+    good_but_off = _sp(c="500n")                    # f3db 不達標，但其他 spec PASS
+    broken = "```spice name=solution.sp\n* x\nR1 a 0 1k\n.end\n```"      # 沒有 RESULT
+    llm = _Fixed([good_but_off, broken, broken])
+    r = sa.solve(llm, iss)
+    assert not r["passed"] and r["best"]["attempt"] == 1          # 最佳版保留，不被後面退步的版本覆蓋
+    assert "目前最好的一版" in llm.prompts[1] and "500n" in llm.prompts[1]
