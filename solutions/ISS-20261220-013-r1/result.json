@@ -1,0 +1,123 @@
+{
+  "issue_id": "ISS-20261220-013-r1",
+  "title": "Low-Power 100MHz Colpitts LC Oscillator with Fast Startup",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": 84.3727,
+          "status": "FAIL"
+        },
+        {
+          "name": "startup_us",
+          "worst": 0.0853821,
+          "status": "PASS"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 0.61822,
+          "status": "PASS"
+        },
+        {
+          "name": "power_mw",
+          "worst": 1.89158,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": 101.546,
+          "status": "PASS"
+        },
+        {
+          "name": "startup_us",
+          "worst": 0.0613018,
+          "status": "PASS"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 0.746832,
+          "status": "PASS"
+        },
+        {
+          "name": "power_mw",
+          "worst": 1.98945,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "worst": 101.546,
+      "per_scenario": [
+        101.546,
+        101.512,
+        101.546
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "worst": 0.0613018,
+      "per_scenario": [
+        0.0511993,
+        0.0613018,
+        0.0507628
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "worst": 0.746832,
+      "per_scenario": [
+        0.746832,
+        0.816057,
+        0.812496
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "worst": 1.98945,
+      "per_scenario": [
+        1.73079,
+        1.74367,
+        1.98945
+      ],
+      "status": "PASS"
+    }
+  ]
+}
