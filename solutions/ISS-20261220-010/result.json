@@ -1,0 +1,149 @@
+{
+  "issue_id": "ISS-20261220-010",
+  "title": "Colpitts LC 振盪器",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": 5.20395,
+          "status": "FAIL"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 79.8726,
+          "status": "FAIL"
+        },
+        {
+          "name": "power_mw",
+          "worst": 0.019603,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_us",
+          "worst": 0.0217205,
+          "status": "PASS"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 0.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "power_mw",
+          "worst": 0.019602,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "worst": 0.0217205,
+      "per_scenario": [
+        0.0217205,
+        0.0217205,
+        0.0217205
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "worst": 0.019602,
+      "per_scenario": [
+        0.0162,
+        0.013122,
+        0.019602
+      ],
+      "status": "PASS"
+    }
+  ]
+}

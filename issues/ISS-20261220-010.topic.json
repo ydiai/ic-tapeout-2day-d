@@ -1,0 +1,37 @@
+{
+  "name": "Colpitts LC 振盪器",
+  "process": "0.18 µm CMOS RF 製程，典型 BJT/Level‑1 MOSFET 模型，供電 1.8 V，單位面積 1 mm² 內完成。",
+  "brief": "總面積 <= 0.5 mm²；最大電流 <= 5 mA；只能使用 ngspice 內建 BJT 或 level‑1 MOSFET 模型",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW"
+    }
+  ]
+}

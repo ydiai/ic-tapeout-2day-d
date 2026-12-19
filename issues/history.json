@@ -61,5 +61,12 @@
     "theme": "低通濾波器設計",
     "domain": "analog",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-010",
+    "title": "Colpitts LC 振盪器",
+    "theme": "高精度低功耗微波振盪器",
+    "domain": "rf",
+    "date": "2026-12-20"
   }
 ]
