@@ -631,3 +631,12 @@ def test_challenge_rerun_by_issue_id(tmp_path):
     assert f"{base}-r2" in r2.stdout, r2.stdout
     bad = run(tmp_path, "challenge", "--mock", "--issue-id", "ZZZ999")
     assert bad.returncode != 0 and "找不到" in (bad.stdout + bad.stderr)
+
+
+def test_openlane_dockerized_gets_pty_wrapper(monkeypatch):
+    from icflow import openlane_run as ol
+    monkeypatch.setattr(ol, "have", lambda t: True)
+    w = ol.wrap_tty(["python3", "-m", "openlane", "--dockerized", "--run-tag", "day2", "config.json"])
+    assert w[:2] == ["script", "-qefc"] and "--dockerized" in w[2] and w[3] == "/dev/null"
+    plain = ["python3", "-m", "openlane", "--run-tag", "day2", "config.json"]
+    assert ol.wrap_tty(plain) == plain

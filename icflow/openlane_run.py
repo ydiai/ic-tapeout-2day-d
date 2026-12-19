@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import struct
 from pathlib import Path
@@ -37,9 +38,17 @@ def available() -> str:
     return ""
 
 
+def wrap_tty(argv: list[str]) -> list[str]:
+    """openlane --dockerized 內部用 `docker run -ti`；GitHub Actions 沒有 TTY 會報 "the input device is not a TTY"。
+    用 util-linux 的 script 配一個偽終端機（-e 保留子程式的結束碼）。"""
+    if "--dockerized" in argv and have("script"):
+        return ["script", "-qefc", shlex.join(argv), "/dev/null"]
+    return argv
+
+
 def run(d: Path, cmd: str, timeout: int = 3300) -> dict:
     env = {k: os.environ[k] for k in ("PDK_ROOT", "DOCKER_HOST", "XDG_RUNTIME_DIR", "USER") if os.environ.get(k)}
-    rc, log = sh(cmd.split() + ["--run-tag", RUN_TAG, "config.json"], d, timeout, env=env)
+    rc, log = sh(wrap_tty(cmd.split() + ["--run-tag", RUN_TAG, "config.json"]), d, timeout, env=env)
     (d / "openlane.log").write_text(log, encoding="utf-8")
     print(f"[openlane] rc={rc}  PDK_ROOT={env.get('PDK_ROOT', '(未設定)')}\n" + "\n".join(log.splitlines()[-60:]), flush=True)
     return {"rc": rc, "log": log}
