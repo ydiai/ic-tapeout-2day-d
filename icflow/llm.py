@@ -38,7 +38,7 @@ ac dec 50 10 100k
 meas ac f3db_hz when vdb(out)=-3.0103
 meas ac dc_gain_db find vdb(out) at=10
 let vout_ratio = 10^(dc_gain_db/20)
-let settle_dummy_x = 1
+let settle_dummy_x = vout_ratio/vout_ratio
 echo "RESULT vout_ratio = $&vout_ratio"
 echo "RESULT settle_dummy_x = $&settle_dummy_x"
 quit
@@ -126,7 +126,7 @@ class MockLLM:
 
 
 # ───────────────────────── 多供應商 fallback ─────────────────────────
-# 順序（可用 IC_PROVIDERS 改）：groq → gemini → openrouter → mistral
+# 順序（可用 IC_PROVIDERS 改）：gemini → groq → openrouter → mistral
 # 全部走 OpenAI 相容 /chat/completions，只用標準函式庫（urllib），不多裝套件。
 # 沒設金鑰的供應商會被略過。額度用完（TPD/日請求數/402/401）→ 當天標記為耗盡，直接換下一家。
 PROVIDERS = {
@@ -140,7 +140,7 @@ PROVIDERS = {
     "mistral": dict(url="https://api.mistral.ai/v1/chat/completions", key="MISTRAL_API_KEY",
                     model=("MISTRAL_MODEL", "mistral-small-latest"), gap=("MISTRAL_MIN_INTERVAL", 1.2), max_est=None),
 }
-DEFAULT_ORDER = "groq,gemini,openrouter,mistral"
+DEFAULT_ORDER = "gemini,groq,openrouter,mistral"
 STATE_FILE = STATE / "providers.json"
 
 

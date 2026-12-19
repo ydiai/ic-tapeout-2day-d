@@ -125,6 +125,10 @@ def ngspice_hint(log: str) -> str:
     errs = [e for e in dict.fromkeys(errs) if not e.startswith("Error on line")]
     if errs:
         out.append("ngspice 訊息：" + " | ".join(errs[:4]))
+    sm = re.findall(r"singular matrix:\s*check node (\S+)", log)
+    if sm:
+        out.append(f"ngspice 回報 singular matrix（節點 {', '.join(dict.fromkeys(sm))}）：該節點沒有直流路徑到地或被浮接（例如只接電容/運放輸入沒有直流偏置）。"
+                   "此時 AC/暫態結果不可信，驗收一律不採用；請加上到地的電阻或直流偏置/修正連線")
     if re.search(r"RESULT \w+ =\s*$", log, re.M):
         out.append("RESULT 的值是空的＝對應的 meas 失敗（常見：.meas 內誤用 mag()，應改 vdb()/vm()；或 meas 名稱與 RESULT 名稱不一致）")
     if not out:
@@ -155,6 +159,9 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
             if re.search(r"(?i)vdd_scale", bare):
                 e.append(f"第 {n} 行 VDD_SCALE 必須放在大括號內，例如 DC {{1.8*VDD_SCALE}}（ngspice 不接受裸露的 1.8*VDD_SCALE）")
                 break
+        for m in re.finditer(r"(?im)^\s*let\s+(\w+)\s*=\s*[-+]?\d[\d.]*(?:e[-+]?\d+)?\s*$", src):
+            if m.group(1) in metrics:
+                e.append(f"`let {m.group(1)} = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到")
         d = dup_devices(src)
         if d:
             e.append("元件名稱重複（SPICE 不分大小寫、同一範圍不可重複，請改名如 RLp/RLn）：" + "、".join(d[:6]))

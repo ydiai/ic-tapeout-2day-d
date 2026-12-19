@@ -81,7 +81,7 @@ python -m icflow challenge --mock --selftest sp                  # 管線自我�
 **限制**：驗收使用內嵌理想/level-1 模型與簡化 corner（供電比例＋溫度），不是 foundry corner 或蒙地卡羅；真 LLM 解 NVIDIA 等級難題的成功率我沒有實測，預期很多題會 FAIL，這是正常的（報告會列出最差情境的數字）。
 
 
-## LLM 供應商 fallback（Groq → Gemini → OpenRouter → Mistral）
+## LLM 供應商 fallback（Gemini → Groq → OpenRouter → Mistral）
 
 Groq 額度（TPD／429）用完後，自動依序換下一家；沒設金鑰的會略過。全部走 OpenAI 相容 API（標準函式庫 urllib，不需額外套件）。
 

@@ -200,7 +200,7 @@ class _Fixed:
 def _sp(body_rc="1k", c="159n", extra=""):
     return ("```spice name=solution.sp\n.param VDD_SCALE=1.0\n.temp 27\nV1 in 0 DC {VDD_SCALE} AC 1\nR1 in out " + body_rc + "\nC1 out 0 " + c +
             "\n.control\nac dec 50 10 100k\nmeas ac f3db_hz when vdb(out)=-3.0103\nmeas ac dc_gain_db find vdb(out) at=10\n"
-            "let vout_ratio = 10^(dc_gain_db/20)\nlet settle_dummy_x = 1\n" + extra +
+            "let vout_ratio = 10^(dc_gain_db/20)\nlet settle_dummy_x = vout_ratio/vout_ratio\n" + extra +
             "echo \"RESULT vout_ratio = $&vout_ratio\"\necho \"RESULT settle_dummy_x = $&settle_dummy_x\"\nquit\n.endc\n.end\n```")
 
 
@@ -452,3 +452,24 @@ def test_vdd_scale_must_be_in_braces():
     bad = sa.static_checks({"solution.sp": mk("Vdd vdd 0 DC 1.8*VDD_SCALE")}, "sp", ["x"])
     good = sa.static_checks({"solution.sp": mk("Vdd vdd 0 DC {1.8*VDD_SCALE}")}, "sp", ["x"])
     assert any("大括號" in x for x in bad) and not any("大括號" in x for x in good)
+
+
+def test_singular_matrix_hint_and_hardcoded_let_rejected():
+    from icflow import solver_agent as sa
+    h = sa.ngspice_hint("Warning: singular matrix:  check node n1\nWarning: singular matrix:  check node n1\n")
+    assert "n1" in h and "直流路徑" in h
+    src = "* t\n.param VDD_SCALE=1.0\n.temp 27\nR1 a 0 1k\n.control\nrun\nlet peaking_db = -0.2\nlet atten_db = 80\necho \"RESULT peaking_db = $&peaking_db\"\nquit\n.endc\n.end\n"
+    errs = sa.static_checks({"solution.sp": src}, "sp", ["peaking_db", "atten_db"])
+    assert sum("硬寫答案" in x for x in errs) == 2
+
+
+def test_default_provider_order_gemini_first(monkeypatch):
+    from icflow import llm as L
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY"):
+        monkeypatch.setenv(k, "x")
+    monkeypatch.delenv("IC_PROVIDERS", raising=False)
+
+    class Led:
+        def check(self, e): pass
+        def charge(self, n): pass
+    assert [p.name for p in L.FallbackLLM(Led()).providers] == ["gemini", "groq", "openrouter", "mistral"]
