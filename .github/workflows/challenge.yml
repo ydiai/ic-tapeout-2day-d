@@ -7,6 +7,7 @@ on:
     inputs:
       mode:   {description: "auto = agent 自主出題；user = 使用者給規格", required: true, default: "auto", type: choice, options: [auto, user]}
       domain: {description: "analog / digital / mixed / rf（可留空）", required: false}
+      issue_id: {description: "重解已存在的題目（如 ISS-20261220-013 或只寫 013）；填了就忽略其他欄位，結果存成 <id>-rN 不覆蓋舊的", required: false}
       spec_file: {description: "repo 內規格檔路徑（如 specs/01_sallen_key_lpf.yaml）；填了就自動用 user 模式", required: false}
       spec:   {description: "user 模式：自由文字或 YAML 規格（YAML 的 specs 會被原樣鎖定）", required: false}
       min_difficulty: {description: "auto 難度下限 1~5", required: false, default: "4"}
@@ -53,13 +54,15 @@ jobs:
           IN_DOMAIN: ${{ inputs.domain }}
           IN_SPEC: ${{ inputs.spec }}
           IN_SPEC_FILE: ${{ inputs.spec_file }}
+          IN_ISSUE_ID: ${{ inputs.issue_id }}
           IN_MIN: ${{ inputs.min_difficulty || '4' }}
           IN_MOCK: ${{ inputs.mock }}
         run: |
           [ -n "$IN_SPEC_FILE" ] && IN_MODE=user          # 有指定規格檔 → 一律 user 模式
           args=(challenge --mode "$IN_MODE" --min-difficulty "$IN_MIN")
           [ -n "$IN_DOMAIN" ] && args+=(--domain "$IN_DOMAIN")
-          if [ -n "$IN_SPEC_FILE" ]; then args+=(--spec-file "$IN_SPEC_FILE")
+          if [ -n "$IN_ISSUE_ID" ]; then args+=(--issue-id "$IN_ISSUE_ID")
+          elif [ -n "$IN_SPEC_FILE" ]; then args+=(--spec-file "$IN_SPEC_FILE")
           elif [ "$IN_MODE" = "user" ]; then args+=(--spec-text "$IN_SPEC"); fi
           [ "$IN_MOCK" = "true" ] && args+=(--mock)
           python -m icflow "${args[@]}"
