@@ -54,5 +54,12 @@
     "theme": "Butterworth low‑pass filter design",
     "domain": "analog",
     "date": "2026-12-19"
+  },
+  {
+    "id": "ISS-20261220-009",
+    "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+    "theme": "低通濾波器設計",
+    "domain": "analog",
+    "date": "2026-12-20"
   }
 ]

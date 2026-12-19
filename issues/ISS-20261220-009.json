@@ -1,0 +1,89 @@
+{
+  "title": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "domain": "analog",
+  "theme": "低通濾波器設計",
+  "scenario": "設計一個二階 Sallen‑Key 結構的低通濾波器，用於高速 AI 加速器的電源噪聲抑制。必須在 10 kHz 附近取得精確的 3 dB 截止頻率，同時保證通帶增益約 4 dB，且無峰值，並在 100 kHz 以上提供至少 38 dB 的衰減。規格相互拉扯，使得元件選擇與 Q 值調整變得極具挑戰。",
+  "difficulty": 4,
+  "process_assumption": "0.18 µm CMOS, 1.2 V supply, standard analog PDK models",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz",
+      "cond": "相對於低頻增益下降 3 dB 的頻率"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB",
+      "cond": "低頻（10 Hz）增益"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB",
+      "cond": "通帶內最大增益減去低頻增益"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB",
+      "cond": "100 kHz 處相對低頻增益的衰減量"
+    }
+  ],
+  "corners": [
+    "TT (typical‑typical)",
+    "FF (fast‑fast) at +10 °C",
+    "SS (slow‑slow) at -40 °C",
+    "Supply variation 1.0 V‑1.4 V"
+  ],
+  "constraints": [
+    "area_um2: <= 5000",
+    "power_mw: <= 5",
+    "pin_count: <= 6"
+  ],
+  "tradeoffs": [
+    "為了同時滿足 10 kHz 截止頻率與 38 dB@100 kHz 衰減，需要較高 Q (≈0.707) 且較大阻抗比；但高 Q 會提升通帶峰值，與 peaking ≤0.5 dB 相衝突。提升通帶增益至 4 dB 需要較低阻抗比例，會降低截止頻率的可調範圍，進一步影響 f3db_khz 的容差。設計者必須在 R、C 值的取捨與運算放大器的開環增益/相位裕度之間做平衡。"
+  ],
+  "pitfalls": [
+    "忽略運算放大器的有限增益帶寬積 (GBW) 會導致實際 Q 值偏高，產生通帶峰值。",
+    "使用標準值電阻/電容時未考慮製程公差，導致 f3db_khz 超出 9.5‑10.5 kHz 範圍。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立理想 VCVS 放大器模型，接上兩個 R、兩個 C 形成 Sallen‑Key 結構。執行 .ac sweep 1 Hz 至 1 MHz，使用 .meas 指令分別量測 3 dB 截止頻率、低頻增益、通帶峰值與 100 kHz 衰減，並在不同 PVT 角落重複驗證。",
+    "metrics": [
+      "f3db_khz",
+      "passband_gain_db",
+      "peaking_db",
+      "atten_100khz_db"
+    ]
+  },
+  "deliverables": [
+    "Schematic (ngspice netlist)",
+    "Parameter sweep script for R、C",
+    "Measurement report (CSV) for all corners",
+    "Design note summarizing trade‑off decisions"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "先以理想放大器驗證理論 Q=0.707 的阻抗比例，再在實際模型加入 GBW 限制調整。",
+    "利用電容匹配（C1=C2）簡化 Q 調整，只改變 R1、R2 比例以滿足增益與截止頻率。"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-009",
+  "warnings": [],
+  "validated": true
+}

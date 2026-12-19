@@ -1,0 +1,37 @@
+{
+  "name": "二階 Sallen-Key 巴特沃斯低通濾波器",
+  "process": "0.18 µm CMOS, 1.2 V supply, standard analog PDK models",
+  "brief": "area_um2: <= 5000；power_mw: <= 5；pin_count: <= 6",
+  "specs": [
+    {
+      "name": "f3db_khz",
+      "op": "between",
+      "target": [
+        9.5,
+        10.5
+      ],
+      "unit": "kHz"
+    },
+    {
+      "name": "passband_gain_db",
+      "op": "between",
+      "target": [
+        3.5,
+        4.5
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "peaking_db",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "dB"
+    },
+    {
+      "name": "atten_100khz_db",
+      "op": ">=",
+      "target": 38,
+      "unit": "dB"
+    }
+  ]
+}
