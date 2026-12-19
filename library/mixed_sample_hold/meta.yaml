@@ -1,0 +1,32 @@
+id: mixed_sample_hold
+domain: mixed
+format: sp
+title: 取樣保持電路（時脈控制開關 + 保持電容）
+keywords:
+- sample
+- hold
+- s/h
+- switch
+- adc
+- track
+- 取樣
+- 保持
+- droop
+- charge injection
+- settling
+summary: 示範以 PULSE 時脈控制 SW 開關、tran 量取樣誤差、保持期間掉電率與建立時間；tran 的 meas when 要用 rise=1/fall=1（不是 cross=first）。
+expect:
+  acq_error_mv:
+  - 0
+  - 0.01
+  droop_mv_per_us:
+  - 0.05
+  - 0.2
+  settle_ns:
+  - 1
+  - 50
+lessons:
+- 建立時間 ≈ Ron·Chold 的多個時間常數；要到 0.1% 約需 7τ
+- 保持期間掉電率 = 漏電流/Chold；此範例只含漏電阻，沒有電荷注入與時脈饋通（理想開關）
+- tran 步長要小於最快的時間常數（此例 Ron·C=1ns → 0.5ns 步長），否則 meas when 會漏掉交越點
+- meas when 的 rise=N/fall=N/cross=N 指第 N 次交越；tran 沒有 cross=first

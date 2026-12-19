@@ -485,3 +485,79 @@ def test_solver_keeps_best_attempt_and_shows_previous_file(tmp_path, monkeypatch
     r = sa.solve(llm, iss)
     assert not r["passed"] and r["best"]["attempt"] == 1          # 最佳版保留，不被後面退步的版本覆蓋
     assert "目前最好的一版" in llm.prompts[1] and "500n" in llm.prompts[1]
+
+
+def test_partial_meas_failure_keeps_valid_results(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    net = ("* t\n.param VDD_SCALE=1.0\n.temp 27\nVin in 0 DC 0 AC 1\nR1 in out 1.5915k\nC1 out 0 10n\n.ac dec 50 1 10meg\n.control\nrun\n"
+           "meas ac g0 find vdb(out) at=1\nmeas ac f3 when vdb(out)=-150 cross=last\nlet f3db_khz = f3/1000\n"
+           "echo \"RESULT g0_db = $&g0\"\necho \"RESULT f3db_khz = $&f3db_khz\"\nquit\n.endc\n.end\n")
+    runs = sa.run_scenarios({"solution.sp": net}, "sp")
+    assert all(r["ok"] for r in runs) and abs(runs[0]["results"]["g0_db"]) < 1e-3 and "f3db_khz" not in runs[0]["results"]
+    rows = sa.judge([{"name": "g0_db", "op": "between", "target": [-1, 1]}, {"name": "f3db_khz", "op": "between", "target": [9, 11]}], runs)
+    assert [r["status"] for r in rows] == ["PASS", "UNKNOWN"]
+    assert "UNKNOWN" in sa._feedback([], runs, rows)
+
+
+# ───────── 範例庫 ─────────
+def _libs():
+    from icflow import library
+    return library.load_all()
+
+
+def test_library_has_all_four_domains_and_valid_meta():
+    libs = _libs()
+    assert {m["domain"] for m in libs} >= {"analog", "digital", "mixed", "rf"} and len(libs) >= 10
+    for m in libs:
+        assert m["format"] in ("sp", "sv", "py") and m["expect"] and m["lessons"] and m["keywords"] and m["code"].strip()
+
+
+@need
+def test_every_library_example_passes_harness_and_expected_ranges(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    for m in _libs():
+        files = {f"design.{m['format']}": m["code"]}
+        assert sa.static_checks(files, m["format"], list(m["expect"])) == [], m["id"]
+        runs = sa.run_scenarios(files, m["format"])
+        assert runs and all(r["ok"] for r in runs), (m["id"], [r["log"][-300:] for r in runs if not r["ok"]])
+        for r in runs:
+            for name, (lo, hi) in m["expect"].items():
+                v = r["results"].get(name)
+                assert v is not None and lo <= v <= hi, (m["id"], r["scenario"], name, v, (lo, hi))
+
+
+@need
+def test_library_testbenches_catch_injected_bugs(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    libs = {m["id"]: m for m in _libs()}
+    uart = libs["digital_uart_tx"]["code"].replace("tx <= shreg[bitn + 1]", "tx <= shreg[bitn]")
+    r = sa.run_scenarios({"design.sv": uart}, "sv")[0]["results"]
+    assert r["data_errors"] > 0 and r["frame_errors"] > 0
+    fifo = libs["digital_sync_fifo"]["code"].replace("wire [AW:0] fill = wptr - rptr;", "wire signed [31:0] fill = wptr - rptr;")
+    r = sa.run_scenarios({"design.sv": fifo}, "sv")[0]["results"]
+    assert r["data_errors"] > 0 or r["flag_errors"] > 0
+
+
+def test_library_selection_by_domain_format_and_keywords(monkeypatch):
+    from icflow import library
+    mk = lambda d, f, t, names=(): {"domain": d, "solver_format": f, "title": t, "theme": "", "scenario": "", "specs": [{"name": n} for n in names]}
+    ids = lambda i: [m["id"] for m in library.select(i, 2)]
+    assert ids(mk("analog", "sp", "二階低通濾波器", ["f3db_khz"]))[0] == "analog_sallen_key_lpf"
+    assert ids(mk("rf", "sp", "Colpitts LC oscillator", ["osc_freq_mhz"]))[0] == "rf_lc_oscillator"
+    assert ids(mk("digital", "sv", "UART serial transmitter"))[0] == "digital_uart_tx"
+    assert ids(mk("mixed", "py", "ADC ENOB test"))[0] == "mixed_sar_adc_sndr"
+    assert all(m["format"] == "sv" for m in library.select(mk("digital", "sv", "x"), 5))
+    txt, used = library.reference_text(mk("rf", "sp", "oscillator"))
+    assert used and len(txt) < 9000 and "不可直接抄" in txt
+    monkeypatch.setenv("IC_LIBRARY", "0")
+    assert library.reference_text(mk("rf", "sp", "oscillator")) == ("", [])
+
+
+def test_solver_brief_contains_library_reference(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    import datetime as dt
+    iss = sa.selftest_issue("sp", dt.date(2026, 12, 17))
+    iss["title"] = "低通濾波器 filter"
+    llm = _Fixed([_sp()])
+    sa.solve(llm, iss, max_attempts=1)
+    assert "參考範例庫" in llm.prompts[0] and "analog_sallen_key_lpf" in llm.prompts[0]

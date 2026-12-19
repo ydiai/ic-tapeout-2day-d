@@ -99,3 +99,7 @@ Groq 額度（TPD／429）用完後，自動依序換下一家；沒設金鑰的
 - 各階段 token 預算（`config/design.yaml` budget）仍是跨供應商的總閘門；每家實際用量見 `state/providers.json` 與 log 的 `[llm]` 行。
 - 注意：不同模型的輸出品質／格式遵循度不同；RTL、題目與解答仍一律經工具驗證，不會因換模型而放寬判定。
 - 免費層額度與模型名稱常變動，上表為 2026-12 查到的資訊，請以各家官方頁面為準。
+
+
+## 範例庫（library/）
+`library/` 內有 10 個已驗證的 analog / digital / mixed / rf 參考設計（見 `library/README.md`）。解題時 solver_agent 會依領域、格式與關鍵字挑 1~2 個附在 prompt 作為寫法參考；`IC_LIBRARY=0` 可關閉。這些範例都被納入測試：必須通過驗收程式並落在預期範圍內，數位 testbench 還要能抓到注入的 bug。

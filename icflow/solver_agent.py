@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .common import ROOT, fence_files, have, sh, wjson
 from .ledger import BudgetExceeded
+from . import library
 from .ngspice import BAN as BAN_SP, MEAS, RES
 
 SOLUTIONS = ROOT / "solutions"
@@ -125,6 +126,9 @@ def ngspice_hint(log: str) -> str:
     errs = [e for e in dict.fromkeys(errs) if not e.startswith("Error on line")]
     if errs:
         out.append("ngspice 訊息：" + " | ".join(errs[:4]))
+    nv = re.findall(r"Note: (\w+): has no value", log)
+    if nv:
+        out.append(f"電源 {', '.join(dict.fromkeys(nv))} 沒有設定值（AC 分析的輸入源要寫成 `Vin in 0 DC 0 AC 1`）")
     if "measure limited to tran, dc, sp, or ac analysis" in log:
         out.append("沒有任何分析結果可供 meas：網表必須有 .ac/.tran 指令，且 .control 內要先 `run`，meas 要放在 run 之後")
     sm = re.findall(r"singular matrix:\s*check node (\S+)", log)
@@ -207,7 +211,10 @@ def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
                     t = "* acceptance title\n" + t
                 (d / main).write_text(t, encoding="utf-8")
                 rc, log = sh(["ngspice", "-b", main], d, timeout)
-                fatal = re.search(r"(?i)(fatal|error:|no such|unknown subckt|singular matrix|timestep too small)", log)
+                # meas 失敗只代表那一項量不到（其餘 RESULT 仍有效）；網表/收斂等真正的錯誤才讓整個情境作廢
+                core = "\n".join(l for l in log.splitlines() if not re.match(r"\s*(Error: measure|Error: RHS|Error: &|Error: no such vector|Warning from checkvalid|Error: \S+: no such variable)", l)
+                                  and "failed!" not in l)
+                fatal = re.search(r"(?i)(fatal|error:|no such|unknown subckt|singular matrix|timestep too small)", core)
             elif fmt == "sv":
                 srcs = [k for k in files if k.endswith(".sv")]
                 rc, log = sh(["iverilog", "-g2012", "-Wall", f"-Ptb.SEED={a}", "-o", "s.vvp", *srcs], d, 60)
@@ -252,8 +259,12 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict]) -> str:
     if bad:
         return "工具執行失敗/沒有 RESULT：" + "；".join(
             f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2])
-    return "規格未達（取最差情境）：" + "；".join(
+    txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
+    if any(r["status"] == "UNKNOWN" for r in rows) and runs:
+        h = ngspice_hint(runs[0]["log"])
+        txt += "；有項目量不到（UNKNOWN）：" + (h or runs[0]["log"][-400:])
+    return txt
 
 
 def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
@@ -266,6 +277,9 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
              f"硬限制：{'；'.join(issue['constraints'])}\n取捨：{'；'.join(issue['tradeoffs']) if isinstance(issue['tradeoffs'], list) else issue['tradeoffs']}\n"
              f"常見陷阱（請避開）：{'；'.join(issue['pitfalls'])}\n測試台構想：{issue['acceptance']['testbench_sketch']}\n"
              "必須輸出的指標與規格：\n" + "\n".join(f"- {s['name']} {s['op']} {s['target']} {s.get('unit', '')}（{s.get('cond', '')}）" for s in specs))
+    lib_txt, lib_ids = library.reference_text(issue)
+    if lib_txt:
+        brief += "\n\n" + lib_txt
     feedback, hist, best, best_score, prev = "", [], None, (-1, -1), {}
     for n in range(1, max_attempts + 1):
         try:
@@ -292,7 +306,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if ok:
             break
         feedback = _feedback(st, runs, rows)
-    return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist,
+    return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist, "library": lib_ids,
             "passed": bool(best and best["ok"]), "best": best, "scenarios": [s[0] for s in SCEN[fmt]]}
 
 
@@ -310,6 +324,8 @@ def save(res: dict, issue: dict) -> Path:
     for r in b["rows"]:
         L.append(f"| `{r['name']}` | {r['op']} | {r['target']} {r.get('unit', '')} | {r['worst'] if r['worst'] is not None else '—'} | "
                  f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']} |")
+    if res.get("library"):
+        L += ["", f"- 參考範例庫：{', '.join(res['library'])}（僅示範寫法，設計與數值由解答自行完成）"]
     L += ["", "## 嘗試紀錄"]
     for h in res["history"]:
         L.append(f"- 第 {h['attempt']} 輪：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
