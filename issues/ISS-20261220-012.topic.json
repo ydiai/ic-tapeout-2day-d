@@ -1,0 +1,37 @@
+{
+  "name": "Colpitts LC 振盪器設計挑戰",
+  "process": "65nm CMOS RF 製程，典型 BJT/Level‑1 MOSFET 模型，單層金屬互連，無特殊封裝限制。",
+  "brief": "area_um2: <= 5000；max_supply_voltage_v: 1.8；pin_count: <= 8",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW"
+    }
+  ]
+}

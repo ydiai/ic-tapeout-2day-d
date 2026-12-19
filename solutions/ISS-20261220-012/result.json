@@ -1,0 +1,127 @@
+{
+  "issue_id": "ISS-20261220-012",
+  "title": "Colpitts LC 振盪器設計挑戰",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": 62.8527,
+          "status": "FAIL"
+        },
+        {
+          "name": "startup_us",
+          "worst": 3.02345,
+          "status": "FAIL"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 0.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "power_mw",
+          "worst": 1.96039,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "static": [],
+      "specs": [
+        {
+          "name": "osc_freq_mhz",
+          "worst": 75.3206,
+          "status": "FAIL"
+        },
+        {
+          "name": "startup_us",
+          "worst": 0.512831,
+          "status": "PASS"
+        },
+        {
+          "name": "vamp_vpp",
+          "worst": 0.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "power_mw",
+          "worst": 4.59125,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "note": "額度不足：所有 LLM 供應商皆不可用／額度用完：gemini HTTP 400: [{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Please pass a valid API key\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n]；groq: 預估 7567 tokens 超過單次上限 7500，略過"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "worst": 75.3206,
+      "per_scenario": [
+        75.3206,
+        81.5267,
+        76.9425
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "worst": 0.512831,
+      "per_scenario": [
+        0.511604,
+        0.506205,
+        0.512831
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "worst": 4.59125,
+      "per_scenario": [
+        3.99086,
+        3.78954,
+        4.59125
+      ],
+      "status": "PASS"
+    }
+  ]
+}

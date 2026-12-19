@@ -1,0 +1,88 @@
+{
+  "title": "Colpitts LC 振盪器設計挑戰",
+  "domain": "rf",
+  "theme": "高 Q LC 振盪器的頻率精度與啟動/功耗取捨",
+  "scenario": "設計一個在 1.8 V 供電下的 Colpitts LC 振盪器，目標在 100 MHz 附近工作。此頻率需要高 Q 的 LC 網路以維持 98~102 MHz 的精度，同時必須在 3 µs 內啟動並限制平均功耗在 5 mW 以下。高 Q 會降低啟動增益，導致啟動時間延長；而提升增益又會降低 Q、增加功耗，形成嚴峻的取捨。",
+  "difficulty": 5,
+  "process_assumption": "65nm CMOS RF 製程，典型 BJT/Level‑1 MOSFET 模型，單層金屬互連，無特殊封裝限制。",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz",
+      "cond": "穩態振盪頻率（用 .meas 的週期量測換算）"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us",
+      "cond": "電源上電後振幅達穩態 90% 的時間"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V",
+      "cond": "穩態輸出峰對峰值"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW",
+      "cond": "電源 1.8 V 下的平均功耗"
+    }
+  ],
+  "corners": [
+    "typical_tt_25C",
+    "slow_ss_85C",
+    "fast_ff_-40C"
+  ],
+  "constraints": [
+    "area_um2: <= 5000",
+    "max_supply_voltage_v: 1.8",
+    "pin_count: <= 8"
+  ],
+  "tradeoffs": [
+    "要同時滿足 98~102 MHz 的高 Q 與 ≤3 µs 的啟動時間，必須在 LC 網路 Q 與主動元件增益之間取捨。提高 Q（降低損耗）有助於頻率精度與低功耗，但會減少啟動增益，使啟動時間超過規格。相反，提高偏置電流提升增益縮短啟動，但會提升功耗並降低 Q，可能使頻率偏離 102 MHz。設計者需在偏置電流、電感/電容品質因子與負載匹配間平衡。"
+  ],
+  "pitfalls": [
+    "忽略元件的溫度係數導致在 ff/-40°C 時頻率漂移超出規格。",
+    "過度提升偏置電流以加速啟動，結果功耗突破 5 mW 且 Q 下降，使振盪幅度不足 (<0.6 Vpp)。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "在 netlist 中加入 .tran 0 10u step 10n，使用 .meas 指令分別量測振盪週期、峰峰值、功率與啟動時間（從 0 到振幅達 90%）。在不同 PVT corner 下跑四次模擬，檢查所有 specs 是否滿足。",
+    "metrics": [
+      "osc_freq_mhz",
+      "startup_us",
+      "vamp_vpp",
+      "power_mw"
+    ]
+  },
+  "deliverables": [
+    "完整 ngspice netlist（含 BJT 或 Level‑1 MOSFET）",
+    "測試腳本與 .meas 語句",
+    "設計說明文件（元件選型、偏置計算、Q 估算）",
+    "模擬結果報告（每個 corner 的表格）"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "使用高 Q 的薄膜電感與低 ESR 陶瓷電容以提升 LC 網路品質。",
+    "在啟動階段加入小信號啟動電阻或瞬態偏置脈衝，可在不大幅提升靜態功耗的情況下加速振盪。"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-012",
+  "warnings": [],
+  "validated": true
+}
