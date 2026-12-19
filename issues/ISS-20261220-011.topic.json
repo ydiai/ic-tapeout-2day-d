@@ -1,0 +1,37 @@
+{
+  "name": "Colpitts LC 振盪器設計挑戰",
+  "process": "0.18 µm CMOS RF 製程，支援雙極性 BJT (內建模型) 或 Level‑1 NMOS，金屬層阻抗 <30 Ω，可使用外部高 Q 陶瓷 L/C (Q≈150)。",
+  "brief": "area_um2: <= 5000；pin_count: <= 10；max_supply_current_ma: <= 3",
+  "specs": [
+    {
+      "name": "osc_freq_mhz",
+      "op": "between",
+      "target": [
+        98,
+        102
+      ],
+      "unit": "MHz"
+    },
+    {
+      "name": "startup_us",
+      "op": "<=",
+      "target": 3,
+      "unit": "us"
+    },
+    {
+      "name": "vamp_vpp",
+      "op": "between",
+      "target": [
+        0.6,
+        1.2
+      ],
+      "unit": "V"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 5,
+      "unit": "mW"
+    }
+  ]
+}

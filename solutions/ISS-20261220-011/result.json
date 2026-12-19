@@ -1,0 +1,20 @@
+{
+  "issue_id": "ISS-20261220-011",
+  "title": "Colpitts LC 振盪器設計挑戰",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 1,
+  "history": [
+    {
+      "attempt": 1,
+      "note": "額度不足：solve 額度 100000 tokens 不足（已用 95208，本次預估 6571）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": []
+}
