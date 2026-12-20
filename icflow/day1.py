@@ -177,6 +177,54 @@ def verification(c, llm) -> Stage:
 
 # ----------------------------------------------------------------- 6 analog
 def analog(c, llm, mock: bool) -> Stage:
+    """真實模式：交給 solver_agent（已驗證的 ngspice 寫法 + 3 corner 驗收 + 範例庫 + 修正回饋）；mock 維持原本的管線自我測試。"""
+    if mock or not have("ngspice"):
+        return analog_mock(c, llm, mock)
+    from . import solver_agent, viz
+    s = Stage(6, "analog", "Analog（Schematic、SPICE Report）", 1)
+    issue = {"id": "STAGE6-CDAC", "title": "8-bit 二進位加權電容 DAC：MSB 大躍遷（0x7F→0x80）", "domain": "mixed", "theme": "cdac", "difficulty": 2,
+             "scenario": "SAR ADC 的 8-bit 電荷重分配電容 DAC（Cunit=10fF，開關 Ron=1k，Vref=1.0V 固定）。量測 MSB 大躍遷 0x7F→0x80 時頂板電壓的一個 LSB 步階與建立時間。",
+             "process_assumption": "理想元件（無 PDK 類比模型）", "solver_format": "sp",
+             "specs": [{"name": "lsb_mv", "op": "between", "target": [3.7, 4.1], "unit": "mV", "cond": "Vref/256 的理論值 3.906 mV"},
+                       {"name": "settle_ns", "op": "<=", "target": 20, "unit": "ns", "cond": "輸出進入 ±0.5LSB 且不再離開"}],
+             "constraints": ["Vref 固定 1.0V，不隨 VDD_SCALE 變動", "頂板浮接，必須有 reset 開關接地再放開", "不得 .include 外部檔"],
+             "tradeoffs": ["開關 Ron 越小建立越快"], "pitfalls": ["頂板沒有直流路徑→singular matrix", "沒有 .tran 或 run → ngspice 不會做任何模擬", "RESULT 寫死數字"],
+             "corners": ["TT", "SS_hot", "FF_cold"], "deliverables": ["cdac 網表"], "date": dt.date.today().isoformat(),
+             "acceptance": {"tool": "ngspice", "testbench_sketch": "tran：reset→0x7F→0x80，量兩個穩態值差與最後一次進入 ±0.5LSB 的時間", "metrics": ["lsb_mv", "settle_ns"]}}
+    try:
+        res = solver_agent.solve(llm, issue, max_attempts=2)
+    except SystemExit as e:
+        s.write("SPICE_Report.md", f"# SPICE Report\n\n未能執行：{e}")
+        return s.finish("SKIPPED", f"無法執行：{e}", "ngspice")
+    b = res.get("best")
+    if not b or not b["files"]:
+        why = "；".join((h.get("note") or "；".join(h.get("static") or [])) for h in res["history"]) or "未知"
+        s.write("SPICE_Report.md", f"# SPICE Report\n\n未能產生網表：{why}")
+        return s.finish("SKIPPED", "無網表：" + why[:200].replace("\n", " "), "ngspice")
+    name, code = next((k, v) for k, v in b["files"].items() if k.endswith(".sp"))
+    (WORK / "analog").mkdir(parents=True, exist_ok=True)
+    (WORK / "analog" / "cdac.sp").write_text(code, encoding="utf-8")
+    s.write("cdac_schematic_netlist.sp", code)
+    figs = viz.write_all(s.dir, code, "8-bit CDAC")
+    s.docs += [f for f in figs if f not in s.docs]
+    s.write("Schematic.md", "# Schematic（網表即 schematic；無 GUI 繪圖）\n\n完整網表見 `cdac_schematic_netlist.sp`；"
+            + ("`circuit.svg` 是依網表連線自動排版的連接圖（非正式電路符號），`response.svg` 為 TT 情境暫態波形。" if figs else "（未能產生連接圖）"))
+    rows = b["rows"]
+    allp = res["passed"]
+    s.write("SPICE_Report.md", "# SPICE Report（ngspice，內嵌理想元件；無 PDK 類比模型）\n\n"
+            f"- 驗收：{res['attempts']} 輪；情境 {', '.join(res['scenarios'])}；判定取各情境最差值\n"
+            + (f"- 參考範例庫：{', '.join(res['library'])}（僅示範寫法）\n" if res.get("library") else "") +
+            "\n| 量測 | 規格 | 最差值 | 各情境 | 判定 |\n|---|---|---|---|---|\n" +
+            "\n".join(f"| {x['name']} | {x['op']} {x['target']} {x.get('unit', '')} | {x['worst'] if x['worst'] is not None else '—'} | {x['per_scenario']} | {x['status']} |" for x in rows) +
+            "\n\n## 嘗試紀錄\n" + "\n".join(f"- 第 {h['attempt']} 輪：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else h.get("note") or
+                                                                             "；".join(f"{x['name']}={x['worst']}({x['status']})" for x in h["specs"])) for h in res["history"]) +
+            "\n\n## ngspice log（末段）\n```\n" + (b["runs"][0]["log"][-1500:] if b["runs"] else "（沒有執行）") +
+            "\n```\n\n> 判定由程式依 ngspice 輸出計算；理想開關與電容不隨溫度變，三個 corner 結果相同不代表真實電路有 PVT 餘裕。此為行為層級，不代表任何製程。")
+    s.metrics = {x["name"]: x["worst"] for x in rows}
+    return s.finish("PASS" if allp else "PARTIAL", "全部量測達標（3 corner）" if allp else "部分量測未達標/未取得；見報告", "ngspice（solver_agent）")
+
+
+def analog_mock(c, llm, mock: bool) -> Stage:
     s = Stage(6, "analog", "Analog（Schematic、SPICE Report）", 1)
     specs = ([{"name": "f3db_hz", "op": "between", "target": [900, 1100], "unit": "Hz"}] if mock else
              [{"name": "lsb_mv", "op": "between", "target": [3.7, 4.1], "unit": "mV"},

@@ -675,3 +675,21 @@ def test_stage_dir_is_cleaned_on_rerun(tmp_path, monkeypatch):
     s2.write("new.rpt", "z")
     keep = common.Stage(10, "signoff", "t", 2, clean=False)
     assert (keep.dir / "new.rpt").exists()
+
+
+def test_stage6_uses_solver_agent_with_library_cdac(tmp_path, monkeypatch):
+    from pathlib import Path
+    from icflow import common, day1, solver_agent
+    monkeypatch.setattr(common, "DELIV", tmp_path / "deliv")
+    monkeypatch.setattr(day1, "WORK", tmp_path / "work")
+    monkeypatch.setattr(solver_agent, "SOLUTIONS", tmp_path / "sol", raising=False)
+    lib = (Path(__file__).resolve().parent.parent / "library/mixed_cdac_msb/design.sp").read_text()
+
+    class FakeLLM:
+        def complete(self, system, user, max_tokens=0, tag=""):
+            return "```spice name=solution.sp\n" + lib + "```"
+    st = day1.analog({}, FakeLLM(), False)
+    assert st.status == "PASS", st.summary
+    rep = (st.dir / "SPICE_Report.md").read_text()
+    assert "lsb_mv" in rep and "PASS" in rep
+    assert (st.dir / "cdac_schematic_netlist.sp").exists() and (st.dir / "circuit.svg").exists()

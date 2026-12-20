@@ -1,0 +1,34 @@
+id: mixed_cdac_msb
+domain: mixed
+format: sp
+title: 8-bit 二進位加權電容 DAC（電荷重分配）MSB 大躍遷 0x7F→0x80 的 LSB 與建立時間
+keywords:
+- cdac
+- capacitor dac
+- dac
+- sar
+- adc
+- msb
+- lsb
+- binary weighted
+- charge redistribution
+- settle
+- 電容
+- 電容陣列
+- 加權
+- 建立時間
+- 大躍遷
+summary: 頂板先用開關接地 reset 再放開（浮接），底板各接 Vref 或地；碼 0x7F→0x80 時頂板電壓變化=1 LSB（Vref/256）。示範用 PWL 控制 voltage-controlled switch、量 LSB 與 ±0.5LSB 建立時間。
+expect:
+  lsb_mv:
+  - 3.8
+  - 4.0
+  settle_ns:
+  - 1
+  - 12
+lessons:
+- 頂板是浮接節點：必須先用開關接地 reset（Srst）再放開，否則 DC 解有 singular matrix；之後頂板電壓由電荷守恆決定，Vtop = Vref·code/256（含 10fF dummy 電容）
+- 開關用 `.model SWM SW (VT=0.5 VH=0.1 RON=1k ROFF=1e12)` 配 PWL 控制電壓；每個 bit 兩顆開關（接 Vref 與接地），控制訊號互補
+- LSB 取 0x7F 與 0x80 兩個穩態值的差（meas find at=）；Vref 是理想參考，不隨 VDD_SCALE 變動
+- 建立時間：`let dev = abs(v(top)-v2)`，用 `meas tran tset when dev=$&thr fall=last td=100n` 找最後一次進入 ±0.5 LSB 的時間，再減去切換時刻
+- 理想開關與電容不隨溫度變，所以三個 corner 結果相同；這不代表真實電路有 PVT 餘裕
