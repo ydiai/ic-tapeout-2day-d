@@ -1,0 +1,148 @@
+{
+  "issue_id": "ISS-20261220-019",
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [
+        "tb 需有 `parameter SEED = 1;`"
+      ],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "flag_errors",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "flag_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": 99.98,
+          "status": "PASS"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": 1.0,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "flag_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": 99.98,
+          "status": "PASS"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": 1.0,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "worst": 99.98,
+      "per_scenario": [
+        99.98,
+        99.98,
+        99.98
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "worst": 1.0,
+      "per_scenario": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "status": "PASS"
+    }
+  ]
+}

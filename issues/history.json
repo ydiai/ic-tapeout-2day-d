@@ -124,5 +124,12 @@
     "theme": "高效能 GPU 核心管線間之零延遲同步暫存緩衝器設計",
     "domain": "digital",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-019",
+    "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+    "theme": "高效能 GPU 核心管線暫存與流控介面",
+    "domain": "digital",
+    "date": "2026-12-20"
   }
 ]

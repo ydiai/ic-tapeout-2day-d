@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "FinFET 5nm 製程 (純邏輯 RTL 模擬驗證)",
+  "brief": "純同步單一 Clock 域設計；僅能使用可合成之 Verilog/SystemVerilog 結構；不得使用非同步重設競爭",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}
