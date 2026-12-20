@@ -29,17 +29,22 @@ LITERAL_RESULT = re.compile(r"RESULT\s+\w+\s*[=:]\s*[-+]?\d")
 LITERAL_SV = re.compile(r"RESULT[^\"]*\"\s*,\s*[-+]?\d")
 EXT = {"sp": ".sp", "sv": ".sv", "py": ".py"}
 
-SYSTEM = """你是資深 IC 設計工程師，要解一道設計難題 issue，並讓解答被工具驗收。只輸出一個 fenced code block（外加最多 5 行註解說明設計）。
+SYSTEM_HEAD = """你是資深 IC 設計工程師，要解一道設計難題 issue，並讓解答被工具驗收。只輸出一個 fenced code block（外加最多 5 行註解說明設計）。
 規則依 solver_format：
-- sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
+"""
+RULES = {"sp": """- sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
   電源電壓請乘 VDD_SCALE，且運算式必須放在大括號內，例如 `Vdd vdd 0 DC {1.8*VDD_SCALE}`，不可寫 `DC 1.8*VDD_SCALE`；純 VCVS/被動電路沒有電源也可以完全不用電源）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
-- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機（$urandom(SEED) 或 LFSR）；
+""", "sv": """- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機（$urandom(SEED) 或 LFSR）；
   結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
-- py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
-  因此驗收程式會在執行前把第一行 `SEED = 1` 替換成真實 seed；請以 `SEED = 1` 開頭並用 random.Random(SEED)。結果用 print(f"RESULT {name} = {value}") 印出（value 由計算得到）。
-所有 acceptance.metrics 都必須輸出，名稱完全一致（例如 spec 叫 f3db_khz，就必須印 `RESULT f3db_khz = ...`，不可縮寫成 f3db）。不得硬寫答案數字；真的用電路/演算法算出來。
 
-元件模型：BJT 寫 `.model QN NPN (IS=1e-15 BF=150 VAF=100)`（第三個字必須是 NPN/PNP，不是 bjt）；MOS 寫 NMOS/PMOS LEVEL=1。
+iverilog -g2012 的限制（常見語法錯誤來源）：不要用 class/queue/動態陣列/randomize()/SVA(assert property)/`iff` 事件控制/`++` 以外的複合指定在 l-value 位置的花式寫法；testbench 以簡單的 `initial` + `always #5 clk=~clk` + 任務(task)寫法為主；`logic`/`int`/`always_ff`/`always_comb`/`typedef enum` 可用。每個 `begin` 要有 `end`，宣告（reg/wire/integer）放在區塊開頭。
+""", "py": """- py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
+  因此驗收程式會在執行前把第一行 `SEED = 1` 替換成真實 seed；請以 `SEED = 1` 開頭並用 random.Random(SEED)。結果用 print(f"RESULT {name} = {value}") 印出（value 由計算得到）。
+"""}
+SYSTEM_TAIL = """所有 acceptance.metrics 都必須輸出，名稱完全一致（例如 spec 叫 f3db_khz，就必須印 `RESULT f3db_khz = ...`，不可縮寫成 f3db）。不得硬寫答案數字；真的用電路/演算法算出來。
+
+"""
+SP_CHEAT = """元件模型：BJT 寫 `.model QN NPN (IS=1e-15 BF=150 VAF=100)`（第三個字必須是 NPN/PNP，不是 bjt）；MOS 寫 NMOS/PMOS LEVEL=1。
 振盪器：若 vamp 為 0 則沒有振盪，其他起振/頻率指標一律是假值，先確保真的振盪。
 ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」，dB 用 vdb()、振幅用 vm()、相位用 vp()）：
   .ac dec 100 10 1meg   然後在 .control 內：run
@@ -82,8 +87,17 @@ ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」
     meas tran iavg avg i(Vdd) from=8u to=10u ; let power_mw = -iavg*1.8*1000               * 電源支路電流為負值，故取負號
   注意：.meas 的運算式只能是單一向量，不能寫 i(vdd)*v(vdd)、from=t1+0 這類算式；需要運算請先 meas 得到數字，再用 let 計算，要代入 meas 時用 $&變數。
   量測區間 from/to 必須落在 .tran 範圍內，且振盪器要已進入穩態；若 meas 報 out of interval，通常是電路根本沒振盪（理想模擬沒有雜訊，必須給起振擾動：
-  例如電感並聯一個短脈衝電流源 `Ikick 0 c PULSE(0 1m 0 1n 1n 5n 1)`，或 .ic 設初值）。LC 振盪器的反饋相位要正確（共基極/共集極 Colpitts 或差動交叉耦合），共射極再接電容分壓會是負反饋、不會起振。
+  例如電感並聯一個短脈衝電流源 `Ikick 0 c PULSE(0 1m 0 1n 1n 5n 1)`，或 .ic 設初值）。LC 振盪器的反饋相位要正確：Colpitts 可接成共基極（基極交流接地、集極-射極接 C1、射極-地接 C2、集極接電感），或使用差動交叉耦合；先確認 vamp 不是 0。
   運放可用 VCVS：E1 out 0 inp inn 1000（理想）；其增益/極點請自己用 R、C 設定。"""
+
+
+def system_for(fmt: str) -> str:
+    """只放該 format 需要的規則（ngspice 速查表只給 sp）；縮短 prompt，Groq 免費層單次上限 7500 tokens 才放得進去。"""
+    return SYSTEM_HEAD + RULES[fmt] + SYSTEM_TAIL + (SP_CHEAT if fmt == "sp" else "")
+
+
+SYSTEM = SYSTEM_HEAD + "".join(RULES.values()) + SYSTEM_TAIL + SP_CHEAT
+
 
 
 CTRL_WORDS = {"let", "run", "meas", "measure", "echo", "print", "plot", "set", "unset", "quit", "tran", "ac", "op", "dc", "noise", "reset",
@@ -265,13 +279,34 @@ def judge(specs: list[dict], runs: list[dict]) -> list[dict]:
     return rows
 
 
-def _feedback(static: list[str], runs: list[dict], rows: list[dict]) -> str:
+def src_hint(log: str, files: dict | None) -> str:
+    """把 iverilog / python 錯誤訊息裡的行號對回原始碼那一行，讓 LLM 看到「哪一行」而不是只有行號。"""
+    if not files:
+        return ""
+    hits = re.findall(r"(\S+\.(?:sv|v)):(\d+):\s*([^\n]*)", log) + [(m[0], m[1], "") for m in re.findall(r'File "([^"]+\.py)", line (\d+)', log)]
+    out, seen = [], set()
+    for fn, ln, msg in hits:
+        key = (fn.split("/")[-1], int(ln))
+        src = files.get(key[0])
+        if key in seen or src is None:
+            continue
+        seen.add(key)
+        lines = src.splitlines()
+        if 1 <= key[1] <= len(lines):
+            out.append(f"{key[0]} 第 {key[1]} 行：`{lines[key[1] - 1].strip()[:140]}`" + (f"（{msg.strip()[:80]}）" if msg.strip() else ""))
+        if len(out) >= 4:
+            break
+    return "出錯的原始碼：" + "；".join(out) + "。請改寫這些行（iverilog -g2012 不支援的語法請換成簡單寫法）" if out else ""
+
+
+def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict | None = None) -> str:
     if static:
         return "靜態檢查未過：" + "；".join(static)
     bad = [r for r in runs if not r["ok"]]
     if bad:
         return "工具執行失敗/沒有 RESULT：" + "；".join(
-            f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2])
+            f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2]) + (
+            "；" + src_hint(bad[0]["log"], files) if src_hint(bad[0]["log"], files) else "")
     txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
     if runs:
@@ -300,17 +335,21 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
              f"硬限制：{'；'.join(issue['constraints'])}\n取捨：{'；'.join(issue['tradeoffs']) if isinstance(issue['tradeoffs'], list) else issue['tradeoffs']}\n"
              f"常見陷阱（請避開）：{'；'.join(issue['pitfalls'])}\n測試台構想：{issue['acceptance']['testbench_sketch']}\n"
              "必須輸出的指標與規格：\n" + "\n".join(f"- {s['name']} {s['op']} {s['target']} {s.get('unit', '')}（{s.get('cond', '')}）" for s in specs))
+    base_brief = brief
     lib_txt, lib_ids = library.reference_text(issue)
     if lib_txt:
         brief += "\n\n" + lib_txt
     feedback, hist, best, best_score, prev = "", [], None, (-1, -1), {}
     for n in range(1, max_attempts + 1):
         try:
+            if n == 2:      # 重試時 prompt 已多了「上一版檔案 + 回饋」；範例縮成 1 個、3500 字，讓 prompt 仍放得進 Groq 免費層的單次上限
+                small, _ = library.reference_text(issue, k=1, max_chars=3500)
+                brief = base_brief + ("\n\n" + small if small else "")
             prev_txt = ""
             if prev:
                 prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上只改必要的地方，不要整份重寫；保留已經 PASS 的部分）\n" +
                             "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in prev.items()))
-            txt = llm.complete(SYSTEM, brief + prev_txt + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
+            txt = llm.complete(system_for(fmt), brief + prev_txt + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
                                max_tokens=2600, tag=f"solve#{n}")
         except BudgetExceeded as e:
             hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
@@ -328,7 +367,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         hist.append({"attempt": n, "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
-        feedback = _feedback(st, runs, rows)
+        feedback = _feedback(st, runs, rows, files)
     return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist, "library": lib_ids,
             "passed": bool(best and best["ok"]), "best": best, "scenarios": [s[0] for s in SCEN[fmt]]}
 

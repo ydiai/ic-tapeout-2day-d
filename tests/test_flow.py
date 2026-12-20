@@ -693,3 +693,16 @@ def test_stage6_uses_solver_agent_with_library_cdac(tmp_path, monkeypatch):
     rep = (st.dir / "SPICE_Report.md").read_text()
     assert "lsb_mv" in rep and "PASS" in rep
     assert (st.dir / "cdac_schematic_netlist.sp").exists() and (st.dir / "circuit.svg").exists()
+
+
+def test_src_hint_maps_iverilog_lines_and_prompt_is_format_specific():
+    from icflow import solver_agent as sa
+    files = {"solution.sv": "module m;\n  logic a;\n  assign a ++ = 1;\nendmodule\n"}
+    log = "solution.sv:3: syntax error\nsolution.sv:3: error: Malformed statement\n"
+    h = sa.src_hint(log, files)
+    assert "第 3 行" in h and "assign a ++" in h
+    fb = sa._feedback([], [{"ok": False, "scenario": "seed1", "log": log}], [], files)
+    assert "assign a ++" in fb
+    assert "meas ac" not in sa.system_for("sv") and "meas ac" in sa.system_for("sp")
+    assert len(sa.system_for("sv")) < len(sa.SYSTEM) // 2
+    assert "不會起振" not in sa.SYSTEM
