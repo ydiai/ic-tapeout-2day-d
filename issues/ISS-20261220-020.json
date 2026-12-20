@@ -1,0 +1,80 @@
+{
+  "title": "10-bit 100MS/s Non-Binary SAR ADC with Redundancy & Foreground CDAC Calibration",
+  "domain": "mixed",
+  "theme": "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch",
+  "scenario": "在先進製程 AI 晶片的晶片內溫感與電源壓降遙測系統中，需要一顆 10-bit 100MS/s 的高速 SAR ADC。由於先進節點下金屬電容 (MOM) 匹配極差且比較器熱雜訊大，傳統二進位架構在未校正下 ENOB 嚴重劣化。設計需在 SystemVerilog 建立包含 CDAC 隨機權重誤差、動態比較器雜訊之行為級模型，並實作冗餘位元 (Redundancy) 與前台數位權重校正演算法，以在嚴苛雜訊與失配下達成目標精度。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 5nm 1.0V/0.8V mixed-signal logic",
+  "specs": [
+    {
+      "name": "sndr_db",
+      "op": ">=",
+      "target": 56.0,
+      "unit": "dB",
+      "cond": "Fin=48.828125MHz @ Fs=100MS/s, CDAC unit cap sigma=1.5%, comp noise sigma=0.5LSB, post-cal"
+    },
+    {
+      "name": "enob_bit",
+      "op": ">=",
+      "target": 9.0,
+      "unit": "bit",
+      "cond": "Derived from SNDR = (SNDR - 1.76) / 6.02"
+    },
+    {
+      "name": "sfdr_dbc",
+      "op": ">=",
+      "target": 65.0,
+      "unit": "dBc",
+      "cond": "Fin=48.828125MHz, 4096-point FFT, up to Nyquist"
+    },
+    {
+      "name": "cal_cycles_num",
+      "op": "<=",
+      "target": 2048,
+      "unit": "cycles",
+      "cond": "Foreground calibration convergence time at 100MS/s"
+    }
+  ],
+  "corners": [
+    "Nominal: Temp 25C, Unit cap sigma=1.0%, Comp noise=0.3LSB",
+    "Worst-Mismatch: Temp 85C, Unit cap sigma=2.0%, Comp noise=0.5LSB",
+    "High-Noise: Temp 125C, Unit cap sigma=1.5%, Comp noise=0.8LSB"
+  ],
+  "constraints": [
+    "SAR 週期限制：總共最多 12 次比較週期 (含冗餘位元) 完成單次轉換",
+    "純 SystemVerilog 行為模型，不得引用商業 SPICE 核心"
+  ],
+  "tradeoffs": [
+    "增加冗餘位元可放寬 CDAC 建立時間與容忍失配，但會減少每個 bit 判決的可用時間並增加校正複雜度",
+    "前台校正平均次數越多可降低雜訊對權重擷取的影響，但會拉長 calibration cycles"
+  ],
+  "pitfalls": [
+    "非二進位權重映射回 10-bit 線性輸出時產生整數截斷誤差，導致底噪抬升或 DNL 破表",
+    "比較器雜訊直接污染前台失配量測，導致校正參數收斂至局部錯誤值"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "以 SV 生成帶有高斯隨機擾動的 CDAC 權重與即時雜訊比較器。先執行前台權重擷取流程，接著灌入同調取樣 (Coherent Sampling) 之單音正弦波 4096 點，將 ADC 輸出碼以 Verilog 寫入檔案，由內建或輔助測試腳本執行 4096 點 FFT 計算 SNDR、ENOB 及 SFDR。",
+    "metrics": [
+      "sndr_db",
+      "enob_bit",
+      "sfdr_dbc",
+      "cal_cycles_num"
+    ]
+  },
+  "deliverables": [
+    "sar_adc_top.sv (包含 CDAC, 雜訊比較器, SAR 邏輯, 數位前台校正與重建引擎)",
+    "tb_sar_adc.sv (測試平台，產生類比激勵信號、注入失配種子與輸出頻譜驗證)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 8,
+  "hints": [
+    "使用非二進位基底 (例如 radix < 2，如 1.85) 分配權重以提供重疊覆蓋範圍以吸收 mismatch。",
+    "校正權重提取時，利用累加多次殘差量測平均來濾除比較器的熱雜訊。"
+  ],
+  "source": "auto",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-020",
+  "warnings": [],
+  "validated": true
+}

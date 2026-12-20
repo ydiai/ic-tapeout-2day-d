@@ -1,0 +1,136 @@
+{
+  "issue_id": "ISS-20261220-020",
+  "title": "10-bit 100MS/s Non-Binary SAR ADC with Redundancy & Foreground CDAC Calibration",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "enob_bit",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sfdr_dbc",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cal_cycles_num",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "enob_bit",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sfdr_dbc",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cal_cycles_num",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "enob_bit",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sfdr_dbc",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cal_cycles_num",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "sndr_db",
+      "op": ">=",
+      "target": 56.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "enob_bit",
+      "op": ">=",
+      "target": 9.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "sfdr_dbc",
+      "op": ">=",
+      "target": 65.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "cal_cycles_num",
+      "op": "<=",
+      "target": 2048,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}

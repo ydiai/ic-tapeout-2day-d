@@ -131,5 +131,12 @@
     "theme": "高效能 GPU 核心管線暫存與流控介面",
     "domain": "digital",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-020",
+    "title": "10-bit 100MS/s Non-Binary SAR ADC with Redundancy & Foreground CDAC Calibration",
+    "theme": "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch",
+    "domain": "mixed",
+    "date": "2026-12-20"
   }
 ]
