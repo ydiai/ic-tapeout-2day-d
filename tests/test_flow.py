@@ -297,6 +297,7 @@ def test_fallback_order_groq_tpd_then_gemini(monkeypatch, tmp_path):
 
 def test_fallback_full_chain_to_mistral(monkeypatch, tmp_path):
     import json as j
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-x")
     L, llm, calls, j = _fb(monkeypatch, tmp_path, {
         "groq": [(429, {}, "tokens per day (TPD) exceeded")],
         "gemini": [(429, {}, "RESOURCE_EXHAUSTED: quota exceeded per day")],
@@ -472,7 +473,9 @@ def test_default_provider_order_gemini_first(monkeypatch):
     class Led:
         def check(self, e): pass
         def charge(self, n): pass
-    assert [p.name for p in L.FallbackLLM(Led()).providers] == ["gemini", "groq", "openrouter", "mistral"]
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    assert [p.uid for p in L.FallbackLLM(Led()).providers] == ["gemini:gemini-3.8-flash", "gemini:gemini-3.6-flash", "groq", "openrouter", "mistral"]
+    assert L.PROVIDERS["gemini"]["gap"][1] >= 12      # 免費層 RPM=5 → 每次呼叫至少間隔 12 秒
 
 
 def test_solver_keeps_best_attempt_and_shows_previous_file(tmp_path, monkeypatch):
@@ -706,3 +709,50 @@ def test_src_hint_maps_iverilog_lines_and_prompt_is_format_specific():
     assert "meas ac" not in sa.system_for("sv") and "meas ac" in sa.system_for("sp")
     assert len(sa.system_for("sv")) < len(sa.SYSTEM) // 2
     assert "不會起振" not in sa.SYSTEM
+
+
+def test_gemini_dead_flag_follows_pacific_day(monkeypatch, tmp_path):
+    from icflow import llm as L
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "providers.json")
+    class Led:
+        def check(self, e): pass
+        def charge(self, n): pass
+    for k in ("GEMINI_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.setenv(k, "x")
+    f = L.FallbackLLM(Led(), "gemini,groq")
+    f.state["dead"]["gemini"] = {"why": "quota", "day": f.day_key("gemini")}
+    f.state["dead"]["groq"] = "legacy string"
+    assert f._is_dead("gemini") == "quota" and f._is_dead("groq")
+    f.state["dead"]["gemini"] = {"why": "quota", "day": "2000-01-01"}
+    assert f._is_dead("gemini") == ""
+
+
+def test_gemini_rotates_to_next_model_when_one_model_quota_exhausted(monkeypatch, tmp_path):
+    import json as j
+    monkeypatch.setenv("GEMINI_MODEL", "m-a,m-b")
+    monkeypatch.setenv("GEMINI_MIN_INTERVAL", "0")
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"gemini": [(429, {}, "RESOURCE_EXHAUSTED: You exceeded your current quota, requests per day"), _ok(j, "from b")]},
+                           order="gemini,groq")
+    assert llm.complete("s", "u", 100, "t") == "from b"
+    assert llm.last_provider == "gemini"
+    assert "gemini:m-a" in llm.state["dead"] and "gemini:m-b" not in llm.state["dead"]
+    assert llm.providers[1].model == "m-b"
+
+
+def test_gemini_free_tier_unavailable_message_is_explicit(monkeypatch, tmp_path):
+    body = '{"error":{"code":403,"message":"The Gemini API free tier is not available for this project. Please set up billing","status":"PERMISSION_DENIED"}}'
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"gemini": [(403, {}, body)], "groq": [_ok(__import__("json"), "from groq")]}, order="gemini,groq")
+    monkeypatch.setenv("GEMINI_MODEL", "only-one")
+    assert llm.complete("s", "u", 100, "t") == "from groq"
+    why = next(v["why"] for k, v in llm.state["dead"].items() if k.startswith("gemini"))
+    assert "專案被限制" in why and "計費" in why
+    assert "API key 無效" in L.explain_auth_failure("gemini", 400, "please pass a valid api key")
+
+
+def test_project_level_403_marks_all_gemini_models_dead(monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_MODEL", "m-a,m-b")
+    body = '{"error":{"message":"The Gemini API free tier is not available for this project."}}'
+    L, llm, calls, j = _fb(monkeypatch, tmp_path, {"gemini": [(403, {}, body)], "groq": [_ok(__import__("json"), "g")]}, order="gemini,groq")
+    assert llm.complete("s", "u", 100, "t") == "g"
+    assert [c[0] for c in calls] == ["gemini", "groq"]
+    assert {"gemini:m-a", "gemini:m-b"} <= set(llm.state["dead"])

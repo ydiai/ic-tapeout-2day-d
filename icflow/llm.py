@@ -133,7 +133,7 @@ PROVIDERS = {
     "groq": dict(url="https://api.groq.com/openai/v1/chat/completions", key="GROQ_API_KEY",
                  model=("IC_MODEL", "openai/gpt-oss-120b"), gap=("IC_MIN_INTERVAL", 20.0), max_est=7500),
     "gemini": dict(url="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key="GEMINI_API_KEY",
-                   model=("GEMINI_MODEL", "gemini-3.8-flash"), gap=("GEMINI_MIN_INTERVAL", 6.0), max_est=None),
+                   model=("GEMINI_MODEL", "gemini-3.8-flash,gemini-3.6-flash"), gap=("GEMINI_MIN_INTERVAL", 13.0), max_est=None),
     "openrouter": dict(url="https://openrouter.ai/api/v1/chat/completions", key="OPENROUTER_API_KEY",
                        model=("OPENROUTER_MODEL", "openrouter/free"), gap=("OPENROUTER_MIN_INTERVAL", 3.5), max_est=None,
                        daily_requests=("OPENROUTER_DAILY_REQUESTS", 45)),   # :free 帳號每日 50 次，留 5 次餘裕
@@ -183,12 +183,23 @@ _DAILY_HINTS = ("tokens per day", "per day", "daily", "free-models-per-day", "qu
                 "insufficient", "billing", "credit", "exceeded your current")
 
 
+def explain_auth_failure(name: str, status: int, low: str) -> str:
+    """把 401/403 講清楚是哪一種，報告裡看到就知道該做什麼（而不是以為是額度用完）。"""
+    if name == "gemini" and ("free tier is not available" in low or "denied access" in low or "restricted" in low):
+        return ("gemini 專案被限制：Google 判定此專案不可使用免費層（403）。處理：在 AI Studio 對該專案設定計費（Tier 1，注意費用與預算上限），"
+                "或改用另一個可用免費層的專案的 key，或改用 OpenRouter / Mistral 備援")
+    if status == 400 or "api key" in low:
+        return f"{name} API key 無效或為空（{status}）：請重新貼上 Secret（前後不可有空白/換行）"
+    return f"{name} 金鑰無權限（{status}）：請確認 key、專案權限與帳務狀態"
+
+
 class Provider:
-    def __init__(self, name: str):
+    def __init__(self, name: str, model: str | None = None):
         c = PROVIDERS[name]
         self.name, self.url = name, c["url"]
         self.key = os.environ.get(c["key"], "").strip()
-        self.model = os.environ.get(c["model"][0], "").strip() or c["model"][1]
+        self.model = model or (os.environ.get(c["model"][0], "").strip() or c["model"][1]).split(",")[0].strip()
+        self.uid = name if name != "gemini" else f"gemini:{self.model}"      # Gemini 免費額度「每個模型各自計算」，所以每個模型各自記耗盡
         self.gap = float(os.environ.get(c["gap"][0], "") or c["gap"][1])
         self.max_est = c["max_est"]
         d = c.get("daily_requests")
@@ -238,7 +249,9 @@ class Provider:
                 return text, tok
             last = f"{self.name} HTTP {status}: {body[:200]}"
             if status in (401, 403) or (status == 400 and "api key" in low and "valid" in low):
-                raise ProviderExhausted(f"{self.name} 金鑰無效或無權限（{status}）")
+                raise ProviderExhausted(explain_auth_failure(self.name, status, low))
+            if status == 404:
+                raise ProviderExhausted(f"{self.name}/{self.model} 找不到此模型（404）；請檢查 GEMINI_MODEL 名稱")
             if status == 402:
                 raise ProviderExhausted(f"{self.name} 額度/帳務不足（402）")
             if status == 429:
@@ -264,21 +277,46 @@ class FallbackLLM:
         bad = [n for n in names if n not in PROVIDERS]
         if bad:
             raise SystemExit(f"未知的 provider：{bad}（可用：{list(PROVIDERS)}）")
-        self.providers = [p for p in (Provider(n) for n in names) if p.configured]
+        self.providers = []
+        for n in names:
+            if n == "gemini":       # GEMINI_MODEL 可用逗號列出多個模型：每個模型有自己的 RPD，一個用完換下一個
+                models = [m.strip() for m in (os.environ.get("GEMINI_MODEL", "").strip() or PROVIDERS["gemini"]["model"][1]).split(",") if m.strip()]
+                self.providers += [Provider("gemini", m) for m in models]
+            else:
+                self.providers.append(Provider(n))
+        self.providers = [p for p in self.providers if p.configured]
         if not self.providers:
             raise SystemExit("沒有任何可用的 API 金鑰：請設 GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / MISTRAL_API_KEY 之一（或加 --mock）")
         self.state = self._load()
         self.last_provider = ""
-        print("[llm] 供應商順序：" + " → ".join(p.name for p in self.providers), file=sys.stderr)
+        print("[llm] 供應商順序：" + " → ".join(p.uid for p in self.providers), file=sys.stderr)
 
     @staticmethod
     def _today() -> str:
         return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d")
 
+    @staticmethod
+    def day_key(name: str) -> str:
+        """各家額度的「一天」定義不同：Gemini 免費額度在太平洋時間午夜重置（台灣約 16:00/15:00），其餘用 UTC 日。"""
+        if name.split(":")[0] == "gemini":
+            try:
+                from zoneinfo import ZoneInfo
+                return _dt.datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
+            except Exception:  # noqa: BLE001
+                return (_dt.datetime.now(_dt.timezone.utc) - _dt.timedelta(hours=8)).strftime("%Y-%m-%d")
+        return _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%d")
+
+    def _is_dead(self, name: str) -> str:
+        d = self.state["dead"].get(name)
+        if isinstance(d, dict):
+            return d["why"] if d.get("day") == self.day_key(name) else ""
+        return d or ""          # 舊格式（純字串）：沿用「UTC 當天有效」
+
     def _load(self) -> dict:
         s = rw_json(STATE_FILE, {}) or {}
         if s.get("date") != self._today():
-            s = {"date": self._today(), "dead": {}, "calls": {}, "tokens": {}}
+            keep = {k: v for k, v in (s.get("dead") or {}).items() if isinstance(v, dict) and v.get("day") == self.day_key(k)}   # 例如 gemini 的太平洋日尚未換日
+            s = {"date": self._today(), "dead": keep, "calls": {}, "tokens": {}}
         for k in ("dead", "calls", "tokens"):
             s.setdefault(k, {})
         return s
@@ -291,8 +329,9 @@ class FallbackLLM:
         self.ledger.check(est)
         errors: list[str] = []
         for p in self.providers:
-            if p.name in self.state["dead"]:
-                errors.append(f"{p.name}: 今日已耗盡（{self.state['dead'][p.name]}）")
+            why = self._is_dead(p.uid)
+            if why:
+                errors.append(f"{p.uid}: 今日已耗盡（{why}）")
                 continue
             if p.max_est and est > p.max_est:
                 errors.append(f"{p.name}: 預估 {est} tokens 超過單次上限 {p.max_est}，略過")
@@ -300,7 +339,9 @@ class FallbackLLM:
             try:
                 text, tok = p.call(system, user, max_tokens, self.state)
             except ProviderExhausted as e:
-                self.state["dead"][p.name] = str(e)[:160]
+                scope = [q for q in self.providers if q.name == p.name] if ("專案被限制" in str(e) or "API key 無效" in str(e) or "金鑰無權限" in str(e)) else [p]
+                for q in scope:           # 專案/金鑰層級的問題：同一家的所有模型一起標記，不要每個模型各浪費一次呼叫
+                    self.state["dead"][q.uid] = {"why": str(e)[:160], "day": self.day_key(q.uid)}
                 self._save()
                 errors.append(str(e))
                 print(f"[llm] {tag}: {e} → 換下一家", file=sys.stderr)
@@ -311,7 +352,7 @@ class FallbackLLM:
                 self._save()
                 continue
             tok = tok or est
-            self.state["tokens"][p.name] = self.state["tokens"].get(p.name, 0) + tok
+            self.state["tokens"][p.uid] = self.state["tokens"].get(p.uid, 0) + tok
             self._save()
             self.ledger.charge(tok)
             self.last_provider = p.name
