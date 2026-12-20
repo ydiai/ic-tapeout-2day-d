@@ -145,5 +145,12 @@
     "theme": "on-die LDO / IVR for GPU core rail",
     "domain": "analog",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-022",
+    "title": "2.4 GHz CMOS LNA High-Gain Low-Noise Optimization",
+    "theme": "RF Front-End Amplifier Design",
+    "domain": "rf",
+    "date": "2026-12-20"
   }
 ]

@@ -1,0 +1,25 @@
+{
+  "name": "2.4 GHz CMOS LNA High-Gain Low-Noise Optimization",
+  "process": "TSMC 65nm RF CMOS Process (VDD = 1.2V)",
+  "brief": "Core Supply Current Id <= 5 mA (VDD = 1.2V)；Inductor Q-factor fixed at 15 for realistic integrated inductors；Die area for matching network <= 0.15 mm^2",
+  "specs": [
+    {
+      "name": "gain_db",
+      "op": ">=",
+      "target": 15,
+      "unit": "dB"
+    },
+    {
+      "name": "nf_db",
+      "op": "<=",
+      "target": 2,
+      "unit": "dB"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -10,
+      "unit": "dB"
+    }
+  ]
+}

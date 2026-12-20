@@ -1,0 +1,87 @@
+{
+  "title": "2.4 GHz CMOS LNA High-Gain Low-Noise Optimization",
+  "domain": "rf",
+  "theme": "RF Front-End Amplifier Design",
+  "scenario": "本設計為 AI 加速器板級無線同步與低時延時脈接收器前級之 2.4 GHz CMOS 低雜訊放大器 (LNA)。\n在維持輸入阻抗匹配 (S11 <= -10 dB) 的同時，必須達到 15 dB 的高增益與低於 2 dB 的極低雜訊指數 (NF)。\n設計難點在於 MOSFET 閘極與源極退化電感匹配網路中，Gain、NF 與 S11 三者間存在強烈的物理取捨，且受限於功耗與晶片面積。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 65nm RF CMOS Process (VDD = 1.2V)",
+  "specs": [
+    {
+      "name": "freq_ghz",
+      "op": ">=",
+      "target": 2.4,
+      "unit": "GHz",
+      "cond": "Center operating frequency"
+    },
+    {
+      "name": "r_in_ohm",
+      "op": ">=",
+      "target": 50,
+      "unit": "Ω",
+      "cond": "Source impedance"
+    },
+    {
+      "name": "gain_db",
+      "op": ">=",
+      "target": 15,
+      "unit": "dB",
+      "cond": "S21 at 2.4 GHz, TT/25°C"
+    },
+    {
+      "name": "nf_db",
+      "op": "<=",
+      "target": 2,
+      "unit": "dB",
+      "cond": "Noise Figure at 2.4 GHz, TT/25°C"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -10,
+      "unit": "dB",
+      "cond": "Input return loss at 2.4 GHz"
+    }
+  ],
+  "corners": [
+    "TT / 1.2V / 25°C",
+    "FF / 1.32V / -40°C",
+    "SS / 1.08V / 125°C"
+  ],
+  "constraints": [
+    "Core Supply Current Id <= 5 mA (VDD = 1.2V)",
+    "Inductor Q-factor fixed at 15 for realistic integrated inductors",
+    "Die area for matching network <= 0.15 mm^2"
+  ],
+  "tradeoffs": [
+    "S11 vs NF: 最佳阻抗匹配點 (Zin = 50 ohm) 通常不等於最佳雜訊阻抗點 (Zopt)，調高源極退化電感雖改善 S11 但可能劣化 NF。",
+    "Gain vs NF/Power: 提高偏置電流可增加 cross-conductance (gm) 以提升增益並降低 NF，但會違反功耗限制；降低偏置則導致 Gain 無法達標。"
+  ],
+  "pitfalls": [
+    "忽略電感 Q 值造成的寄生電阻，導致模擬時增益過度高估且雜訊指數過度低估。",
+    "未檢查高頻穩定度因子 (K-factor)，使放大器在帶外發生自激振盪 (Oscillation)。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "對 LNA 輸入與輸出埠進行 S 參數分析 (.ac) 及雜訊分析 (.noise)。量測 2.4GHz 下的 S21 (Gain)、S11 以及 Noise Figure (NF)。",
+    "metrics": [
+      "gain_db",
+      "nf_db",
+      "s11_db"
+    ]
+  },
+  "deliverables": [
+    "lna_2p4g.sp (包含完整的電路架構、電感電容元件與偏置電路)",
+    "設計報告 (包含 K-factor 穩定性分析與 S11/NF/Gain 的取捨圖表)"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 16,
+  "hints": [
+    "建議使用 Common-Source with Inductive Source Degeneration 架構來同時達成 50 ohm 匹配與低雜訊。",
+    "可使用 Cascode 電晶體來提高輸出阻抗並降低 Miller 效應，以提升增益與隔離度 (S12)。"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-022",
+  "warnings": [],
+  "validated": true
+}
