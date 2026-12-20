@@ -73,12 +73,23 @@ def gds_files(rd: Path) -> list[Path]:
     return sorted(rd.glob("**/final/gds/*.gds")) or sorted(rd.glob("**/final/klayout_gds/*.gds"))
 
 
+SKIP_NAMES = ("state_in", "state_out", "config.json", "process_stats", "runtime.txt", "resolved.json", "warnings.log")
+# 以步驟資料夾名稱分類（OpenLane 步驟資料夾形如 54-openroad-stapostpnr、62-magic-drc、68-netgen-lvs）
+STEP_KEYS = {"floorplan": ("floorplan",), "STA": ("stapostpnr", "stamidpnr", "stoprepnr", "sta-"), "DRC": ("magic-drc", "klayout-drc"),
+             "LVS": ("netgen-lvs",), "IR": ("irdropreport",), "pnr": ("globalplacement", "global-placement", "globalrouting", "detailedrouting", "cts", "resizer", "repairdesign")}
+
+
 def find_reports(rd: Path, *substr: str, limit: int = 6, max_bytes: int = 400_000) -> list[Path]:
+    """只挑真正的報告（.rpt/.log/.md/.txt，優先 reports/ 子資料夾），排除 state_in/config.json 這類狀態檔。"""
     out = []
     for p in sorted(rd.rglob("*")):
-        low = str(p.relative_to(rd)).lower()
-        if p.is_file() and p.suffix in (".rpt", ".log", ".json", ".txt", ".md") and any(s in low for s in substr) and p.stat().st_size <= max_bytes:
-            out.append(p)
+        rel = str(p.relative_to(rd)).lower()
+        if not p.is_file() or p.suffix not in (".rpt", ".log", ".txt", ".md") or p.stat().st_size > max_bytes:
+            continue
+        if any(x in rel for x in SKIP_NAMES) or not any(sub in rel for sub in substr):
+            continue
+        out.append(p)
+    out.sort(key=lambda q: (0 if q.suffix == ".rpt" else 1, str(q)))
     return out[:limit]
 
 

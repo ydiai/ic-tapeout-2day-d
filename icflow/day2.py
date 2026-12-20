@@ -51,8 +51,8 @@ def physical(c, mock: bool) -> tuple[Stage, Path | None]:
     m = ol.flat_metrics(rd)
     wjson(DELIV / "09_physical_design" / "metrics.json", m)
     s.docs.append("metrics.json")
-    fp = ol.find_reports(rd, "floorplan")
-    pnr = ol.find_reports(rd, "placement", "global-routing", "detailed-routing", "cts", "resizer", limit=10)
+    fp = ol.find_reports(rd, *ol.STEP_KEYS["floorplan"])
+    pnr = ol.find_reports(rd, *ol.STEP_KEYS["pnr"], limit=10)
     for i, p in enumerate(fp):
         shutil.copy(p, s.dir / f"floorplan_{i}_{p.name}"); s.docs.append(f"floorplan_{i}_{p.name}")
     for i, p in enumerate(pnr):
@@ -102,13 +102,14 @@ def signoff(c, rd: Path | None) -> Stage:
         return s.finish("SKIPPED", "沒有 OpenLane run", "—")
     m = ol.flat_metrics(rd)
     rows = checks(m, c["design"]["vdd"])
-    for fname, subs in (("STA", ("sta", "timing")), ("DRC", ("drc",)), ("LVS", ("lvs", "netgen")), ("IR", ("irdrop", "ir-drop", "ir_drop"))):
+    for fname, subs in (("STA", ol.STEP_KEYS["STA"]), ("DRC", ol.STEP_KEYS["DRC"]), ("LVS", ol.STEP_KEYS["LVS"]), ("IR", ol.STEP_KEYS["IR"])):
         for i, p in enumerate(ol.find_reports(rd, *subs, limit=3)):
             shutil.copy(p, s.dir / f"{fname}_{i}_{p.name}"); s.docs.append(f"{fname}_{i}_{p.name}")
     s.write("Signoff_Report.md", "# Sign-off Report（STA / DRC / LVS / IR / EM）\n\n"
             "| 項目 | 數值 | 說明 | 判定 |\n|---|---|---|---|\n" +
             "\n".join(f"| {r['item']} | {r['value'] if r['value'] is not None else '—'} | {r['detail']} | {STATUS_ICON.get(r['status'], '')} {r['status']} |" for r in rows) +
-            "\n\n> 判定只看 OpenLane `final/metrics.json` 的數字；key 不存在 → UNKNOWN（不算 PASS）。原始報告已附在同資料夾。\n\n"
+            "\n\n> 判定只看 OpenLane `final/metrics.json` 的數字；key 不存在 → UNKNOWN（不算 PASS）。原始報告已附在同資料夾。\n"
+            "> ⚠️ 限制：IR drop 未提供電源腳位置（VSRC_LOC_FILES），數值僅供參考；時序使用 OpenLane 的通用 SDC；未做等價性檢查（EQY）。\n\n"
             "## 相關 metrics\n```\n" + "\n".join(f"{k} = {v}" for k, v in sorted(ol.keys(m, r'(timing__|drc|lvs|ir__|antenna|xor)').items())) + "\n```")
     wjson(WORK / "signoff_rows.json", rows)
     bad = [r for r in rows if r["status"] == "FAIL"]

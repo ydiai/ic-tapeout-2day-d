@@ -640,3 +640,13 @@ def test_openlane_dockerized_gets_pty_wrapper(monkeypatch):
     assert w[:2] == ["script", "-qefc"] and "--dockerized" in w[2] and w[3] == "/dev/null"
     plain = ["python3", "-m", "openlane", "--run-tag", "day2", "config.json"]
     assert ol.wrap_tty(plain) == plain
+
+
+def test_find_reports_skips_state_files(tmp_path):
+    from icflow import openlane_run as ol
+    for n in ("54-openroad-stapostpnr/reports/summary.rpt", "54-openroad-stapostpnr/state_in.json", "03-verilator-lint/process_stats.json",
+              "62-magic-drc/reports/drc_violations.magic.rpt", "62-magic-drc/config.json", "62-magic-drc/runtime.txt"):
+        f = tmp_path / n; f.parent.mkdir(parents=True, exist_ok=True); f.write_text("x")
+    sta = [p.name for p in ol.find_reports(tmp_path, *ol.STEP_KEYS["STA"])]
+    drc = [p.name for p in ol.find_reports(tmp_path, *ol.STEP_KEYS["DRC"])]
+    assert sta == ["summary.rpt"] and drc == ["drc_violations.magic.rpt"]
