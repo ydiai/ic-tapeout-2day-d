@@ -1,0 +1,81 @@
+{
+  "title": "12-bit High-Speed Current-Steering DAC for AI Accelerator Interconnect",
+  "domain": "mixed",
+  "theme": "Current-Steering DAC Design",
+  "scenario": "在 Next-Gen GPU / AI 加速器的高速傳輸介面中，需要一個高解析度、高驅動能力的 12-bit Current-Steering DAC 用於通道等化 (Tx EQ) 與信號生成。由於全階電流高達 20mA 且需在 2GHz 時脈下運作，開關產生的 charge injection 與 clock feedthrough 會嚴重破壞動態效能。設計者必須在 12-bit 匹配精度、20mA 輸出電流、功耗與動態 linearity 之間取得極致平衡。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 16nm FinFET / 1.2V Analog VDD, 0.8V Digital VDD",
+  "specs": [
+    {
+      "name": "resolution_bits",
+      "op": ">=",
+      "target": 12,
+      "unit": "bit",
+      "cond": "DC / Static condition"
+    },
+    {
+      "name": "full_scale_current_ma",
+      "op": ">=",
+      "target": 20,
+      "unit": "mA",
+      "cond": "All input code = 0xFFF, RL = 50 ohm"
+    },
+    {
+      "name": "sfdr_db",
+      "op": ">=",
+      "target": 65,
+      "unit": "dB",
+      "cond": "Fin = 100MHz, Fs = 2GHz, VDD = 1.2V"
+    },
+    {
+      "name": "power_dissipation_mw",
+      "op": "<=",
+      "target": 35,
+      "unit": "mW",
+      "cond": "Fs = 2GHz, Full-scale 20mA output"
+    }
+  ],
+  "corners": [
+    "TT / 1.2V / 27C",
+    "SS / 1.08V / 125C",
+    "FF / 1.32V / -40C"
+  ],
+  "constraints": [
+    "靜態與動態總功耗限制在 35mW 以內",
+    "差動負載電阻 RL = 50 ohm (單端 25 ohm)",
+    "輸出單端電壓擺幅不得超出 0V ~ 1.2V 範圍"
+  ],
+  "tradeoffs": [
+    "全階電流高達 20mA 時，單純靜態功耗 P = 20mA * 1.2V = 24mW，留給動態開關驅動電路的功耗預算僅剩 11mW，嚴重拉扯高頻 SFDR (>65dB) 的達成度",
+    "為了達到 12-bit INL/DNL 匹配，Current Cell 面積必須放大以降低 Pelgrom mismatch，但大面積會增加寄生電容，降低 2GHz 時的動態 SFDR"
+  ],
+  "pitfalls": [
+    "現有功耗限制 (35mW) 相對於 20mA 全階電流過於苛刻，若驅動器 (Latch/Driver) 交叉點 (Cross-point) 沒調好，開關導通瞬間會產生巨大的電流 spike，造成高頻 SFDR 嚴重衰減",
+    "忽略 Layout 樹狀時脈佈線與解碼器 (Decoder) 到電流源開關的時間不均勻 (skew)，導致高 code 切換時出現巨大的 Dynamic Glitch"
+  ],
+  "acceptance": {
+    "tool": "python",
+    "testbench_sketch": "使用 Python 建立行為級與電路級混合模型（包含電流源 mismatch、開關 charge injection 與 50 ohm 負載）。注入 100MHz 正弦波數位訊號並以 2GHz 取樣，計算 4096 點 FFT 取出基頻與最大諧波能量算出 SFDR，同時計算全階電流與總功耗。",
+    "metrics": [
+      "resolution_bits",
+      "full_scale_current_ma",
+      "sfdr_db",
+      "power_dissipation_mw"
+    ]
+  },
+  "deliverables": [
+    "可執行之 Python/ngspice 模擬與驗證腳本",
+    "12-bit DAC 架構與電流陣列分割 (Segmentation Ratio) 設計報告"
+  ],
+  "solver_format": "py",
+  "est_effort_h": 8,
+  "hints": [
+    "建議採用 6-bit Thermometer + 6-bit Binary 的混合解碼架構以平衡面積與 Glitch energy",
+    "開關驅動器 (Driver) 可加入 Timing Alignment Latch，確保差動開關對 (Differential Switch Pair) 在最適交點切換"
+  ],
+  "source": "user",
+  "date": "2026-12-21",
+  "id": "ISS-20261221-024",
+  "warnings": [],
+  "validated": true
+}

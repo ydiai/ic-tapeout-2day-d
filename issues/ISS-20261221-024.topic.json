@@ -1,0 +1,31 @@
+{
+  "name": "12-bit High-Speed Current-Steering DAC for AI Accelerator Interconnect",
+  "process": "TSMC 16nm FinFET / 1.2V Analog VDD, 0.8V Digital VDD",
+  "brief": "靜態與動態總功耗限制在 35mW 以內；差動負載電阻 RL = 50 ohm (單端 25 ohm)；輸出單端電壓擺幅不得超出 0V ~ 1.2V 範圍",
+  "specs": [
+    {
+      "name": "resolution_bits",
+      "op": ">=",
+      "target": 12,
+      "unit": "bit"
+    },
+    {
+      "name": "full_scale_current_ma",
+      "op": ">=",
+      "target": 20,
+      "unit": "mA"
+    },
+    {
+      "name": "sfdr_db",
+      "op": ">=",
+      "target": 65,
+      "unit": "dB"
+    },
+    {
+      "name": "power_dissipation_mw",
+      "op": "<=",
+      "target": 35,
+      "unit": "mW"
+    }
+  ]
+}

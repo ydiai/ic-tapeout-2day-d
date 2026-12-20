@@ -159,5 +159,12 @@
     "theme": "High-Resolution High-Current DAC Cell Design",
     "domain": "analog",
     "date": "2026-12-21"
+  },
+  {
+    "id": "ISS-20261221-024",
+    "title": "12-bit High-Speed Current-Steering DAC for AI Accelerator Interconnect",
+    "theme": "Current-Steering DAC Design",
+    "domain": "mixed",
+    "date": "2026-12-21"
   }
 ]

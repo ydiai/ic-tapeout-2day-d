@@ -1,0 +1,20 @@
+{
+  "issue_id": "ISS-20261221-024",
+  "title": "12-bit High-Speed Current-Steering DAC for AI Accelerator Interconnect",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 1,
+  "history": [
+    {
+      "attempt": 1,
+      "note": "額度不足：solve 今日（UTC 2026-12-20）額度 100000 tokens 不足（已用 99594，本次預估 4722）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": []
+}
