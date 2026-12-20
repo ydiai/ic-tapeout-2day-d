@@ -104,19 +104,13 @@
 | `timing__setup__ws__corner:nom_tt_025C_1v80` | 14.849299099531386 |
 
 ## 附帶的原始報告
-- `floorplan_0_config.json`
-- `floorplan_1_openroad-floorplan.log`
-- `floorplan_2_openroad-floorplan.process_stats.json`
-- `floorplan_3_or_metrics_out.json`
-- `floorplan_4_runtime.txt`
-- `floorplan_5_state_in.json`
-- `pnr_0_config.json`
-- `pnr_1_runtime.txt`
-- `pnr_2_state_in.json`
-- `pnr_3_state_out.json`
-- `pnr_4_config.json`
-- `pnr_5_runtime.txt`
-- `pnr_6_state_in.json`
-- `pnr_7_state_out.json`
-- `pnr_8_config.json`
-- `pnr_9_openroad-globalplacementskipio.log`
+- `floorplan_0_openroad-floorplan.log`
+- `pnr_0_cts.rpt`
+- `pnr_1_antenna.rpt`
+- `pnr_2_openroad-globalplacementskipio.log`
+- `pnr_3_openroad-globalplacement.log`
+- `pnr_4_openroad-repairdesignpostgpl.log`
+- `pnr_5_openroad-cts.log`
+- `pnr_6_openroad-resizertimingpostcts.log`
+- `pnr_7_openroad-globalrouting.log`
+- `pnr_8_openroad-detailedrouting.log`

@@ -1,0 +1,124 @@
+Reading OpenROAD database at '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/24-openroad-ioplacement/sar_ctrl.odb'…
+Reading library file at '/home/runner/.volare/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib'…
+Reading design constraints file at '/nix/store/ss2cw3sxbrwwx9jl0rrppbw4kgcmgi2n-python3-3.11.9-env/lib/python3.11/site-packages/openlane/scripts/base.sdc'…
+[INFO] Using clock clk…
+[INFO] Setting output delay to: 4
+[INFO] Setting input delay to: 4
+[INFO] Setting load to: 0.033442
+[INFO] Setting clock uncertainty to: 0.25
+[INFO] Setting clock transition to: 0.1499999999999999944488848768742172978818416595458984375
+[INFO] Setting timing derate to: 5%
+[INFO] Setting RC values…
+[INFO] Setting signal min routing layer to: met1 and clock min routing layer to met1. 
+[INFO] Setting signal max routing layer to: met5 and clock max routing layer to met5. 
++ global_placement -density 0.476667 -timing_driven -routability_driven -pad_right 0 -pad_left 0 -init_wirelength_coef 0.25
+[INFO GPL-0002] DBU: 1000
+[INFO GPL-0003] SiteSize: (  0.460  2.720 ) um
+[INFO GPL-0004] CoreBBox: (  5.520 10.880 ) ( 60.720 65.280 ) um
+[INFO GPL-0006] NumInstances:               156
+[INFO GPL-0007] NumPlaceInstances:           72
+[INFO GPL-0008] NumFixedInstances:           84
+[INFO GPL-0009] NumDummyInstances:            0
+[INFO GPL-0010] NumNets:                     76
+[INFO GPL-0011] NumPins:                    322
+[INFO GPL-0012] DieBBox:  (  0.000  0.000 ) ( 66.485 77.205 ) um
+[INFO GPL-0013] CoreBBox: (  5.520 10.880 ) ( 60.720 65.280 ) um
+[INFO GPL-0016] CoreArea:              3002.880 um^2
+[INFO GPL-0017] NonPlaceInstsArea:      205.197 um^2
+[INFO GPL-0018] PlaceInstsArea:        1076.032 um^2
+[INFO GPL-0019] Util:                    38.462 %
+[INFO GPL-0020] StdInstsArea:          1076.032 um^2
+[INFO GPL-0021] MacroInstsArea:           0.000 um^2
+[InitialPlace]  Iter: 1 CG residual: 0.00000012 HPWL: 1988499
+[InitialPlace]  Iter: 2 CG residual: 0.00000007 HPWL: 1612623
+[InitialPlace]  Iter: 3 CG residual: 0.00000006 HPWL: 1614701
+[InitialPlace]  Iter: 4 CG residual: 0.00000011 HPWL: 1603820
+[InitialPlace]  Iter: 5 CG residual: 0.00000005 HPWL: 1595065
+[INFO GPL-0031] FillerInit:NumGCells:        89
+[INFO GPL-0032] FillerInit:NumGNets:         76
+[INFO GPL-0033] FillerInit:NumGPins:        322
+[INFO GPL-0023] TargetDensity:            0.477
+[INFO GPL-0024] AvrgPlaceInstArea:       14.945 um^2
+[INFO GPL-0025] IdealBinArea:            31.353 um^2
+[INFO GPL-0026] IdealBinCnt:                 95
+[INFO GPL-0027] TotalBinArea:          3002.880 um^2
+[INFO GPL-0028] BinCnt:         8      8
+[INFO GPL-0029] BinSize: (  6.900  6.800 )
+[INFO GPL-0030] NumBins: 64
+[NesterovSolve] Iter:    1 overflow: 0.581 HPWL: 1079770
+[INFO GPL-0100] Timing-driven: executing resizer for reweighting nets.
+[INFO GPL-0101] Timing-driven: worst slack 1.49e-08
+[INFO GPL-0103] Timing-driven: weighted 6 nets.
+[NesterovSolve] Snapshot saved at iter = 0
+[INFO GPL-0100] Timing-driven: executing resizer for reweighting nets.
+[INFO GPL-0101] Timing-driven: worst slack 1.5e-08
+[INFO GPL-0103] Timing-driven: weighted 7 nets.
+[NesterovSolve] Iter:   10 overflow: 0.460 HPWL: 1164254
+[NesterovSolve] Iter:   20 overflow: 0.454 HPWL: 1153309
+[NesterovSolve] Iter:   30 overflow: 0.450 HPWL: 1154728
+[NesterovSolve] Iter:   40 overflow: 0.451 HPWL: 1155107
+[NesterovSolve] Iter:   50 overflow: 0.451 HPWL: 1155063
+[NesterovSolve] Iter:   60 overflow: 0.451 HPWL: 1155105
+[NesterovSolve] Iter:   70 overflow: 0.450 HPWL: 1155054
+[NesterovSolve] Iter:   80 overflow: 0.450 HPWL: 1155104
+[NesterovSolve] Iter:   90 overflow: 0.450 HPWL: 1155156
+[NesterovSolve] Iter:  100 overflow: 0.450 HPWL: 1155202
+[NesterovSolve] Iter:  110 overflow: 0.449 HPWL: 1155341
+[NesterovSolve] Iter:  120 overflow: 0.448 HPWL: 1155531
+[NesterovSolve] Iter:  130 overflow: 0.447 HPWL: 1155795
+[NesterovSolve] Iter:  140 overflow: 0.444 HPWL: 1156159
+[NesterovSolve] Iter:  150 overflow: 0.440 HPWL: 1156846
+[NesterovSolve] Iter:  160 overflow: 0.436 HPWL: 1158452
+[NesterovSolve] Iter:  170 overflow: 0.429 HPWL: 1160873
+[NesterovSolve] Iter:  180 overflow: 0.418 HPWL: 1164362
+[NesterovSolve] Iter:  190 overflow: 0.404 HPWL: 1168906
+[NesterovSolve] Iter:  200 overflow: 0.384 HPWL: 1175098
+[NesterovSolve] Iter:  210 overflow: 0.350 HPWL: 1182619
+[NesterovSolve] Iter:  220 overflow: 0.317 HPWL: 1188053
+[INFO GPL-0075] Routability numCall: 1 inflationIterCnt: 1 bloatIterCnt: 0
+[INFO GPL-0036] TileBBox: (    0    0 ) ( 6900 6900 ) DBU
+[INFO GPL-0038] TileCnt:       9   11
+[INFO GPL-0040] NumTiles: 99
+[INFO GPL-0081] TotalRouteOverflow: 0
+[INFO GPL-0082] OverflowTileCnt: 0
+[INFO GPL-0083] 0.5%RC: 0.7866529226303101
+[INFO GPL-0084] 1.0%RC: 0.7866529226303101
+[INFO GPL-0085] 2.0%RC: 0.7651638984680176
+[INFO GPL-0086] 5.0%RC: 0.6931963920593261
+[INFO GPL-0087] FinalRC: 0.7866529
+[INFO GPL-0077] FinalRC lower than targetRC(1.01), routability not needed.
+[NesterovSolve] Iter:  230 overflow: 0.295 HPWL: 1200667
+[INFO GPL-0100] Timing-driven: executing resizer for reweighting nets.
+[INFO GPL-0101] Timing-driven: worst slack 1.5e-08
+[INFO GPL-0103] Timing-driven: weighted 7 nets.
+[NesterovSolve] Iter:  240 overflow: 0.279 HPWL: 1225631
+[NesterovSolve] Iter:  250 overflow: 0.258 HPWL: 1242850
+[NesterovSolve] Iter:  260 overflow: 0.231 HPWL: 1257153
+[NesterovSolve] Iter:  270 overflow: 0.204 HPWL: 1274204
+[INFO GPL-0100] Timing-driven: executing resizer for reweighting nets.
+[INFO GPL-0101] Timing-driven: worst slack 1.5e-08
+[INFO GPL-0103] Timing-driven: weighted 7 nets.
+[NesterovSolve] Iter:  280 overflow: 0.164 HPWL: 1290223
+[INFO GPL-0100] Timing-driven: executing resizer for reweighting nets.
+[INFO GPL-0101] Timing-driven: worst slack 1.5e-08
+[INFO GPL-0103] Timing-driven: weighted 7 nets.
+[NesterovSolve] Iter:  290 overflow: 0.142 HPWL: 1309024
+[NesterovSolve] Iter:  300 overflow: 0.122 HPWL: 1325459
+[NesterovSolve] Iter:  310 overflow: 0.108 HPWL: 1337949
+[NesterovSolve] Finished with Overflow: 0.099500
+[INFO] Setting RC values…
+Setting global connections for newly added cells…
+[INFO] Setting global connections...
+Updating metrics…
+Cell type report:                       Count       Area
+  Fill cell                                40     150.14
+  Tap cell                                 44      55.05
+  Inverter                                  3      11.26
+  Sequential cell                          23     604.33
+  Multi-Input combinational cell           46     460.44
+  Total                                   156    1281.23
+Writing OpenROAD database to '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/27-openroad-globalplacement/sar_ctrl.odb'…
+Writing netlist to '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/27-openroad-globalplacement/sar_ctrl.nl.v'…
+Writing powered netlist to '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/27-openroad-globalplacement/sar_ctrl.pnl.v'…
+Writing layout to '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/27-openroad-globalplacement/sar_ctrl.def'…
+Writing timing constraints to '/home/runner/work/ic-tapeout-2day-d/ic-tapeout-2day-d/work/openlane/runs/day2/27-openroad-globalplacement/sar_ctrl.sdc'…

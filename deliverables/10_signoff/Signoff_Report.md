@@ -13,6 +13,7 @@
 | EM 分析 | — | OpenLane 無 EM sign-off |  N/A |
 
 > 判定只看 OpenLane `final/metrics.json` 的數字；key 不存在 → UNKNOWN（不算 PASS）。原始報告已附在同資料夾。
+> ⚠️ 限制：IR drop 未提供電源腳位置（VSRC_LOC_FILES），數值僅供參考；時序使用 OpenLane 的通用 SDC；未做等價性檢查（EQY）。
 
 ## 相關 metrics
 ```
