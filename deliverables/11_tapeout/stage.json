@@ -5,10 +5,13 @@
   "day": 2,
   "status": "PASS",
   "tool": "OpenLane + 程式 checklist",
-  "summary": "GDSII 599 KB；checklist FAIL=0 UNKNOWN=0",
+  "summary": "GDSII 599 KB；checklist FAIL=0 UNKNOWN=0；交付包 30 個檔案",
   "docs": [
     "sar_ctrl.gds",
-    "Tape-out_Checklist.md"
+    "Tape-out_Checklist.md",
+    "package/MANIFEST.md",
+    "package/Release_Note.md",
+    "package/rtl/rtl.f"
   ],
   "metrics": {
     "gds_bytes": 613798,

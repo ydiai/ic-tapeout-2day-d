@@ -94,7 +94,7 @@ Number of nets:           128
 #macroValidViaAp       = 0
 #macroNoAp             = 0
 [INFO DRT-0166] Complete pin access.
-[INFO DRT-0267] cpu time = 00:00:07, elapsed time = 00:00:01, memory = 138.65 (MB), peak = 138.05 (MB)
+[INFO DRT-0267] cpu time = 00:00:06, elapsed time = 00:00:01, memory = 138.73 (MB), peak = 138.22 (MB)
 
 [INFO DRT-0157] Number of guides:     848
 
@@ -148,25 +148,25 @@ Number of nets:           128
 [INFO DRT-0184] Done with 418 vertical wires in 1 frboxes and 238 horizontal wires in 1 frboxes.
 [INFO DRT-0186] Done with 25 vertical wires in 1 frboxes and 59 horizontal wires in 1 frboxes.
 [INFO DRT-0182] Complete track assignment.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 141.07 (MB), peak = 140.61 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 140.53 (MB), peak = 140.09 (MB)
 [INFO DRT-0187] Start routing data preparation.
-[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 141.07 (MB), peak = 140.61 (MB)
+[INFO DRT-0267] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 140.60 (MB), peak = 140.22 (MB)
 [INFO DRT-0194] Start detail routing.
 [INFO DRT-0195] Start 0th optimization iteration.
     Completing 10% with 0 violations.
-    elapsed time = 00:00:00, memory = 148.80 (MB).
+    elapsed time = 00:00:00, memory = 149.09 (MB).
     Completing 20% with 10 violations.
-    elapsed time = 00:00:00, memory = 151.44 (MB).
+    elapsed time = 00:00:01, memory = 151.92 (MB).
     Completing 30% with 11 violations.
-    elapsed time = 00:00:00, memory = 156.21 (MB).
+    elapsed time = 00:00:01, memory = 156.83 (MB).
     Completing 40% with 12 violations.
-    elapsed time = 00:00:01, memory = 156.21 (MB).
+    elapsed time = 00:00:01, memory = 157.80 (MB).
 [INFO DRT-0199]   Number of violations = 14.
 Viol/Layer         li1   met1   met2   met3
 Metal Spacing        2      2      2      1
 Min Hole             0      1      0      0
 Short                0      6      0      0
-[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:01, memory = 508.79 (MB), peak = 508.42 (MB)
+[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:01, memory = 516.27 (MB), peak = 515.78 (MB)
 Total wire length = 2274 um.
 Total wire length on LAYER li1 = 0 um.
 Total wire length on LAYER met1 = 1104 um.
@@ -190,17 +190,17 @@ Up-via summary (total 816):
 
 [INFO DRT-0195] Start 1st optimization iteration.
     Completing 10% with 14 violations.
-    elapsed time = 00:00:00, memory = 516.27 (MB).
+    elapsed time = 00:00:00, memory = 523.68 (MB).
     Completing 20% with 13 violations.
-    elapsed time = 00:00:00, memory = 521.69 (MB).
+    elapsed time = 00:00:00, memory = 531.33 (MB).
     Completing 30% with 9 violations.
-    elapsed time = 00:00:00, memory = 521.69 (MB).
+    elapsed time = 00:00:00, memory = 531.33 (MB).
     Completing 40% with 3 violations.
-    elapsed time = 00:00:00, memory = 521.69 (MB).
+    elapsed time = 00:00:00, memory = 531.33 (MB).
 [INFO DRT-0199]   Number of violations = 1.
 Viol/Layer        met2
 Metal Spacing        1
-[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:00, memory = 521.82 (MB), peak = 521.55 (MB)
+[INFO DRT-0267] cpu time = 00:00:03, elapsed time = 00:00:00, memory = 531.45 (MB), peak = 530.90 (MB)
 Total wire length = 2293 um.
 Total wire length on LAYER li1 = 0 um.
 Total wire length on LAYER met1 = 1106 um.
@@ -224,21 +224,21 @@ Up-via summary (total 820):
 
 [INFO DRT-0195] Start 2nd optimization iteration.
     Completing 10% with 1 violations.
-    elapsed time = 00:00:00, memory = 521.82 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 20% with 1 violations.
-    elapsed time = 00:00:00, memory = 521.82 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 30% with 1 violations.
-    elapsed time = 00:00:00, memory = 521.82 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 40% with 1 violations.
-    elapsed time = 00:00:00, memory = 521.82 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 50% with 1 violations.
-    elapsed time = 00:00:00, memory = 521.82 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 60% with 1 violations.
-    elapsed time = 00:00:00, memory = 536.06 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
 [INFO DRT-0199]   Number of violations = 1.
 Viol/Layer        met2
 Metal Spacing        1
-[INFO DRT-0267] cpu time = 00:00:01, elapsed time = 00:00:00, memory = 481.93 (MB), peak = 550.30 (MB)
+[INFO DRT-0267] cpu time = 00:00:01, elapsed time = 00:00:00, memory = 531.45 (MB), peak = 530.90 (MB)
 Total wire length = 2293 um.
 Total wire length on LAYER li1 = 0 um.
 Total wire length on LAYER met1 = 1106 um.
@@ -262,15 +262,15 @@ Up-via summary (total 820):
 
 [INFO DRT-0195] Start 3rd optimization iteration.
     Completing 10% with 1 violations.
-    elapsed time = 00:00:00, memory = 481.93 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 20% with 0 violations.
-    elapsed time = 00:00:00, memory = 481.93 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 30% with 0 violations.
-    elapsed time = 00:00:00, memory = 481.93 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
     Completing 40% with 0 violations.
-    elapsed time = 00:00:00, memory = 481.93 (MB).
+    elapsed time = 00:00:00, memory = 531.45 (MB).
 [INFO DRT-0199]   Number of violations = 0.
-[INFO DRT-0267] cpu time = 00:00:01, elapsed time = 00:00:00, memory = 535.94 (MB), peak = 550.30 (MB)
+[INFO DRT-0267] cpu time = 00:00:01, elapsed time = 00:00:00, memory = 531.45 (MB), peak = 530.90 (MB)
 Total wire length = 2289 um.
 Total wire length on LAYER li1 = 0 um.
 Total wire length on LAYER met1 = 1102 um.
@@ -314,7 +314,7 @@ Up-via summary (total 820):
                    820
 
 
-[INFO DRT-0267] cpu time = 00:00:09, elapsed time = 00:00:03, memory = 535.94 (MB), peak = 550.30 (MB)
+[INFO DRT-0267] cpu time = 00:00:09, elapsed time = 00:00:03, memory = 531.45 (MB), peak = 530.90 (MB)
 
 [INFO DRT-0180] Post processing.
 Setting global connections for newly added cells…
