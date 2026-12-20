@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .common import ROOT, fence_files, have, sh, wjson
 from .ledger import BudgetExceeded
-from . import library
+from . import library, golden
 from .ngspice import BAN as BAN_SP, MEAS, RES
 
 SOLUTIONS = ROOT / "solutions"
@@ -360,7 +360,12 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         runs = [] if st else run_scenarios(files, fmt)
         rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
         ok = not st and all(r["status"] == "PASS" for r in rows)
-        cur = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n}
+        gold = None
+        if ok and fmt == "sv":      # 獨立驗收：agent 自評 PASS 之後，再用 harness 自己的 testbench 驗一次（FIFO 類；不適用則略過）
+            gold = golden.check(files)
+            if gold["applicable"] and not gold["ok"]:
+                ok = False
+        cur = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n, "golden": gold}
         score = (sum(r["status"] == "PASS" for r in rows) if runs and not st else 0, n)     # 以 PASS 數為準，同分取較新的
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
@@ -369,8 +374,12 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
+        if gold and gold["applicable"] and not gold["ok"]:
+            feedback += ("\n\n獨立驗收（harness 自己的 testbench，與你自己寫的 tb 無關）未通過：" + "；".join(gold["errors"][:6]) +
+                         "。它以參考模型逐週期檢查：滿/空旗標需剛好在 D 筆/0 筆、滿了寫入與空了讀取必須被忽略、中途 reset 後回到空且不得吐出舊資料、"
+                         "連續讀寫每週期各傳 1 筆。請修正 DUT（不是改 tb）。")
     return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist, "library": lib_ids,
-            "passed": bool(best and best["ok"]), "best": best, "scenarios": [s[0] for s in SCEN[fmt]]}
+            "passed": bool(best and best["ok"]), "best": best, "golden": (best or {}).get("golden"), "scenarios": [s[0] for s in SCEN[fmt]]}
 
 
 def save(res: dict, issue: dict) -> Path:
@@ -397,6 +406,17 @@ def save(res: dict, issue: dict) -> Path:
     if figs:
         L += ["", "## 電路與響應圖", *[f"- `{x}`（瀏覽器直接開啟）" for x in figs],
               "- circuit.svg 為依網表連線自動排版的連接圖；response.svg 為 TT 情境 ngspice 重跑曲線"]
+    g = b.get("golden")
+    if g is not None:
+        L += ["", "## 獨立驗收（harness 的 golden testbench）"]
+        if not g["applicable"]:
+            L += [f"- 未套用：{g['why']}（此題只有 agent 自己寫的 testbench 把關）"]
+        else:
+            L += [f"- 結論：{'✅ 通過' if g['ok'] else '❌ 未通過'}｜DUT 模組 `{g['info']['module']}`，深度 {g['info']['D']}、位寬 {g['info']['W']}｜讀取模式：{g.get('mode', '—')}",
+                  "- 檢查：逐週期資料/旗標比對（參考模型不信任 DUT 旗標）、容量邊界、滿寫/空讀被忽略、中途 reset、連續讀寫吞吐（3 組 seed）"]
+            L += [f"  - {x}" for x in g.get("errors", [])]
+            if g["ok"] and g.get("runs"):
+                L += [f"- 吞吐（連續讀寫 2000 週期）：{g['runs'][0].get('golden_stream_pct')}%；模擬 {g['runs'][0].get('golden_cycles')} 週期 × {len(g['runs'])} seed"]
     L += ["", "## 嘗試紀錄"]
     for h in res["history"]:
         L.append(f"- 第 {h['attempt']} 輪" + (f"（LLM：{h['llm']}）" if h.get("llm") else "") + "：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else

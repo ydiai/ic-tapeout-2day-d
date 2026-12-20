@@ -766,3 +766,43 @@ def test_report_shows_which_llm_answered(tmp_path, monkeypatch):
     issue = sa.selftest_issue("sp", datetime.date(2026, 12, 20))
     res = sa.solve(Tagged(["no code block"]), issue, max_attempts=1)
     assert res["history"][0].get("llm") == "mistral/mistral-small-latest"
+
+
+# ---------------------------------------------------------------- golden FIFO testbench
+def _sol_sv():
+    return (SRC / "library/digital_sync_fifo/design.sv").read_text(encoding="utf-8")
+
+
+@need
+def test_golden_passes_both_fifo_styles():
+    from icflow import golden
+    r = golden.check({"design.sv": _sol_sv()}, seeds=(1,))
+    assert r["applicable"] and r["ok"], r.get("errors")
+    assert "暫存讀出" in r["mode"]
+    fw = _sol_sv().replace("output reg [W-1:0] rdata", "output [W-1:0] rdata").replace(
+        "if (rd_en && !empty) begin rdata <= mem[rptr[AW-1:0]]; rptr <= rptr + 1; end", "if (rd_en && !empty) begin rptr <= rptr + 1; end"
+    ).replace("rdata <= 0; ", "").replace("  always @(posedge clk or negedge rst_n)", "  assign rdata = mem[rptr[AW-1:0]];\n  always @(posedge clk or negedge rst_n)", 1)
+    r = golden.check({"design.sv": fw}, seeds=(1,))
+    assert r["ok"] and "FWFT" in r["mode"], r.get("errors")
+
+
+@need
+@pytest.mark.parametrize("old,new", [
+    ("assign full  = (fill == D);", "assign full  = (fill == D-1);"),
+    ("if (wr_en && !full)", "if (wr_en)"),
+    ("if (rd_en && !empty)", "if (rd_en)"),
+    ("rdata <= mem[rptr[AW-1:0]]; rptr <= rptr + 1;", "rdata <= mem[rptr[AW-1:0]]; rptr <= rptr + 2;"),
+    ("begin wptr <= 0; rptr <= 0; rdata <= 0; end", "begin rdata <= 0; end"),          # reset 不清指標
+])
+def test_golden_catches_mutants(old, new):
+    from icflow import golden
+    s = _sol_sv()
+    assert old in s
+    r = golden.check({"design.sv": s.replace(old, new, 1)}, seeds=(1,))
+    assert r["applicable"] and not r["ok"], old
+
+
+def test_golden_not_applicable_for_non_fifo():
+    from icflow import golden
+    r = golden.check({"x.sv": "module adder(input a, input b, output y); assign y=a&b; endmodule"})
+    assert not r["applicable"] and r["ok"]
