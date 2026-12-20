@@ -289,6 +289,7 @@ class FallbackLLM:
             raise SystemExit("沒有任何可用的 API 金鑰：請設 GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / MISTRAL_API_KEY 之一（或加 --mock）")
         self.state = self._load()
         self.last_provider = ""
+        self.last_model = ""
         print("[llm] 供應商順序：" + " → ".join(p.uid for p in self.providers), file=sys.stderr)
 
     @staticmethod
@@ -356,6 +357,7 @@ class FallbackLLM:
             self._save()
             self.ledger.charge(tok)
             self.last_provider = p.name
+            self.last_model = p.model
             print(f"[llm] {tag}: {p.name}/{p.model} 完成（{tok} tokens）", file=sys.stderr)
             return text
         raise BudgetExceeded("所有 LLM 供應商皆不可用／額度用完：" + "；".join(errors))

@@ -364,7 +364,8 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         score = (sum(r["status"] == "PASS" for r in rows) if runs and not st else 0, n)     # 以 PASS 數為準，同分取較新的
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
-        hist.append({"attempt": n, "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
+        hist.append({"attempt": n, "llm": (f"{getattr(llm, 'last_provider', '')}/{getattr(llm, 'last_model', '')}" if getattr(llm, "last_provider", "") else ""),
+                     "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
@@ -398,7 +399,7 @@ def save(res: dict, issue: dict) -> Path:
               "- circuit.svg 為依網表連線自動排版的連接圖；response.svg 為 TT 情境 ngspice 重跑曲線"]
     L += ["", "## 嘗試紀錄"]
     for h in res["history"]:
-        L.append(f"- 第 {h['attempt']} 輪：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
+        L.append(f"- 第 {h['attempt']} 輪" + (f"（LLM：{h['llm']}）" if h.get("llm") else "") + "：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
                                               h.get("note") or "；".join(f"{s['name']}={s['worst']}({s['status']})" for s in h["specs"])))
     if b["static"]:
         L += ["", "## 最後一輪的靜態檢查問題", *[f"- {x}" for x in b["static"]]]

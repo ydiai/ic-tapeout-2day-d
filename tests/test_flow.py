@@ -756,3 +756,13 @@ def test_project_level_403_marks_all_gemini_models_dead(monkeypatch, tmp_path):
     assert llm.complete("s", "u", 100, "t") == "g"
     assert [c[0] for c in calls] == ["gemini", "groq"]
     assert {"gemini:m-a", "gemini:m-b"} <= set(llm.state["dead"])
+
+
+def test_report_shows_which_llm_answered(tmp_path, monkeypatch):
+    sa = _sa(tmp_path, monkeypatch)
+    class Tagged(_Fixed):
+        last_provider, last_model = "mistral", "mistral-small-latest"
+    import datetime
+    issue = sa.selftest_issue("sp", datetime.date(2026, 12, 20))
+    res = sa.solve(Tagged(["no code block"]), issue, max_attempts=1)
+    assert res["history"][0].get("llm") == "mistral/mistral-small-latest"
