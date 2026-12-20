@@ -1,6 +1,7 @@
 """Day 2：DFT → Physical Design → Sign-off → Tape-out → Silicon（驗證計畫 + 良率模型）。"""
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import shutil
@@ -141,8 +142,44 @@ def tapeout(c, rd: Path | None) -> tuple[Stage, Path | None]:
         s.metrics = {"gds_bytes": gds.stat().st_size, "bbox_um": wh}
     if not gds:
         return s.finish("SKIPPED" if rd is None else "FAIL", "沒有 GDSII", "—"), None
+    pkg = _package(c, s, rd, rows, meta)
     return s.finish("FAIL" if bad else ("PARTIAL" if unk else "PASS"),
-                    f"GDSII {gds.stat().st_size / 1024:.0f} KB；checklist FAIL={len(bad)} UNKNOWN={len(unk)}", "OpenLane + 程式 checklist"), gds
+                    f"GDSII {gds.stat().st_size / 1024:.0f} KB；checklist FAIL={len(bad)} UNKNOWN={len(unk)}；交付包 {len(pkg)} 個檔案", "OpenLane + 程式 checklist"), gds
+
+
+def _package(c, s: Stage, rd: Path, rows: list, meta: dict) -> list[dict]:
+    """交付包：GDS/LEF/LIB/DEF/SPEF/SDF/netlist/SDC + RTL + rtl.f + MANIFEST + Release Note。內容全部來自實際檔案或程式判定。"""
+    pk = s.dir / "package"
+    shutil.rmtree(pk, ignore_errors=True)
+    files = ol.collect_package(rd, pk)
+    rtl = WORK / "rtl" / f"{c['design']['name']}.v"
+    if rtl.exists():
+        (pk / "rtl").mkdir(parents=True, exist_ok=True)
+        shutil.copy(rtl, pk / "rtl" / rtl.name)
+        (pk / "rtl" / "rtl.f").write_text(f"{rtl.name}\n", encoding="utf-8")
+        files.append({"path": f"rtl/{rtl.name}", "bytes": rtl.stat().st_size, "sha256": hashlib.sha256(rtl.read_bytes()).hexdigest()})
+        files.append({"path": "rtl/rtl.f", "bytes": (pk / "rtl" / "rtl.f").stat().st_size, "sha256": hashlib.sha256((pk / "rtl" / "rtl.f").read_bytes()).hexdigest()})
+    kinds = sorted({f["path"].split("/")[0] for f in files})
+    man = ["# MANIFEST（交付包檔案清單）", "", f"- 設計：{c['design']['name']}（{c['design']['title']}），PDK {c['design']['pdk']}", f"- 檔案數：{len(files)}；類別：{', '.join(kinds) or '無'}", "",
+           "| 檔案 | bytes | sha256 |", "|---|---|---|"] + [f"| `{f['path']}` | {f['bytes']} | `{f['sha256'][:16]}…` |" for f in files]
+    (pk / "MANIFEST.md").write_text("\n".join(man) + "\n", encoding="utf-8")
+    stages = {st["num"]: st for st in __import__("icflow.common", fromlist=["load_stages"]).load_stages()}
+    stat = lambda n: f"{stages[n]['status']}" if n in stages else "未知"
+    rn = ["# Release Note", "", f"- 設計：{c['design']['title']}（`{c['design']['name']}`）", f"- 目標：{c['design']['pdk']}，clock {c['design']['clock_period_ns']} ns，VDD {c['design']['vdd']} V",
+          "- 版本：v0.1（展示流程產出；非晶圓廠正式 tape-out）", "", "## Sign-off 摘要（工具判定）", "| 項目 | 數值 | 判定 |", "|---|---|---|"]
+    rn += [f"| {r['item']} | {r['value'] if r['value'] is not None else '—'} | {r['status']} |" for r in rows]
+    rn += ["", "## 各階段狀態", *(f"- 階段 {n}：{stat(n)}" for n in range(1, 11)),
+           "", "## 已知限制（交付前必讀）",
+           f"- RTL：{'使用參考 RTL（LLM 版本未通過黃金 TB）' if meta.get('used_reference_rtl') else 'LLM 撰寫版本，已通過黃金 TB'}",
+           "- DFT：僅隨機圖樣故障模擬，沒有真正的 scan 插入與 ATPG pattern，無 ATE 測試檔",
+           "- 時序約束：使用 OpenLane 通用 SDC，非客製約束；IR drop 未提供電源腳位置，僅供參考；未做等價性檢查",
+           "- 未包含：Datasheet、封裝與 bonding 資料、foundry tape-out 表單、seal ring/IO pad、MPW 整合",
+           "- Silicon 階段只有驗證計畫與假設 D0 的良率模型，沒有任何實測資料"]
+    (pk / "Release_Note.md").write_text("\n".join(rn) + "\n", encoding="utf-8")
+    for n in ("package/MANIFEST.md", "package/Release_Note.md", "package/rtl/rtl.f"):
+        if (s.dir / n).exists() and n not in s.docs:
+            s.docs.append(n)
+    return files
 
 
 # ---------------------------------------------------------------- 12 silicon

@@ -56,9 +56,12 @@ def fence_files(text: str) -> dict:
 
 class Stage:
     """每個階段的結果與文件。"""
-    def __init__(self, num: int, slug: str, title: str, day: int):
+    def __init__(self, num: int, slug: str, title: str, day: int, clean: bool = True):
         self.num, self.slug, self.title, self.day = num, slug, title, day
         self.dir = DELIV / f"{num:02d}_{slug}"
+        if clean and self.dir.exists():      # 重跑時清掉上一次的檔案，避免新舊報告混在一起（deliverables 會被 commit，會一直累積）
+            for old in self.dir.iterdir():
+                shutil.rmtree(old) if old.is_dir() else old.unlink()
         self.dir.mkdir(parents=True, exist_ok=True)
         self.status, self.tool, self.summary, self.docs, self.metrics, self.notes = "PASS", "", "", [], {}, []
 
@@ -109,6 +112,6 @@ def guard(num: int, slug: str, title: str, day: int, fn, *a, **k):
     try:
         return fn(*a, **k)
     except Exception:  # noqa: BLE001
-        st = Stage(num, slug, title, day)
+        st = Stage(num, slug, title, day, clean=False)     # 保留失敗前已寫出的部分檔案
         st.write("error.txt", traceback.format_exc())
         return st.finish("FAIL", "階段執行時發生例外（見 error.txt）", "—")

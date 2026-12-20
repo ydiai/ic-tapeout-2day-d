@@ -1,6 +1,7 @@
 """OpenLane 2 執行與結果收集。只信任 metrics.json 的數字；找不到的 key 一律標 UNKNOWN，不會當作 PASS。"""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -91,6 +92,35 @@ def find_reports(rd: Path, *substr: str, limit: int = 6, max_bytes: int = 400_00
         out.append(p)
     out.sort(key=lambda q: (0 if q.suffix == ".rpt" else 1, str(q)))
     return out[:limit]
+
+
+# OpenLane 2 的 final/ 輸出：副檔名 → 交付子資料夾（corner 子資料夾會變成檔名前綴）
+PACKAGE_KINDS = {"gds": ("gds", ".gds"), "klayout_gds": ("gds", ".gds"), "lef": ("lef", ".lef"), "lib": ("lib", ".lib"), "def": ("def", ".def"),
+                 "spef": ("spef", ".spef"), "sdf": ("sdf", ".sdf"), "pnl": ("netlist_powered", ".v"), "nl": ("netlist", ".v"), "sdc": ("sdc", ".sdc")}
+
+
+def collect_package(rd: Path, dest: Path, max_bytes: int = 8_000_000) -> list[dict]:
+    """把 OpenLane final/ 的交付檔複製成業界慣用的資料夾結構，回傳清單（含 sha256）。只複製實際存在的檔案。"""
+    out, seen = [], set()
+    finals = sorted(rd.glob("**/final")) if rd else []
+    if not finals:
+        return out
+    fin = finals[0]
+    for sub, (folder, ext) in PACKAGE_KINDS.items():
+        for f in sorted((fin / sub).rglob("*")) if (fin / sub).exists() else []:
+            if not f.is_file() or f.suffix != ext or f.stat().st_size > max_bytes:
+                continue
+            rel = f.relative_to(fin / sub)
+            name = "__".join(rel.parts)                    # 例：nom_tt_025C_1v80/sar_ctrl.spef → nom_tt_025C_1v80__sar_ctrl.spef
+            key = (folder, name)
+            if key in seen:
+                continue
+            seen.add(key)
+            tgt = dest / folder / name
+            tgt.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(f, tgt)
+            out.append({"path": f"{folder}/{name}", "bytes": tgt.stat().st_size, "sha256": hashlib.sha256(tgt.read_bytes()).hexdigest()})
+    return out
 
 
 def gds_bbox_um(p: Path) -> tuple[float, float] | None:

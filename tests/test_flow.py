@@ -650,3 +650,28 @@ def test_find_reports_skips_state_files(tmp_path):
     sta = [p.name for p in ol.find_reports(tmp_path, *ol.STEP_KEYS["STA"])]
     drc = [p.name for p in ol.find_reports(tmp_path, *ol.STEP_KEYS["DRC"])]
     assert sta == ["summary.rpt"] and drc == ["drc_violations.magic.rpt"]
+
+
+def test_collect_package_structure_and_hashes(tmp_path):
+    from icflow import openlane_run as ol
+    rd = tmp_path / "runs" / "day2"
+    for n in ("gds/d.gds", "lef/d.lef", "lib/nom_tt_025C_1v80/d__nom_tt_025C_1v80.lib", "spef/nom_tt_025C_1v80/d.spef", "sdf/nom_tt_025C_1v80/d.sdf",
+              "pnl/d.pnl.v", "nl/d.nl.v", "sdc/d.sdc", "def/d.def", "json_h/d.h.json"):
+        f = rd / "final" / n; f.parent.mkdir(parents=True, exist_ok=True); f.write_text("x" + n)
+    out = ol.collect_package(rd, tmp_path / "pk")
+    paths = {o["path"] for o in out}
+    assert {"gds/d.gds", "lef/d.lef", "def/d.def", "sdc/d.sdc", "netlist/d.nl.v", "netlist_powered/d.pnl.v"} <= paths
+    assert any(p.startswith("spef/") and "nom_tt_025C_1v80__d.spef" in p for p in paths)
+    assert not any("json" in p for p in paths) and all(len(o["sha256"]) == 64 for o in out)
+    assert ol.collect_package(None, tmp_path / "x") == []
+
+
+def test_stage_dir_is_cleaned_on_rerun(tmp_path, monkeypatch):
+    from icflow import common
+    monkeypatch.setattr(common, "DELIV", tmp_path / "deliv")
+    s1 = common.Stage(10, "signoff", "t", 2); s1.write("old_state_in.json", "x"); (s1.dir / "sub").mkdir(); (s1.dir / "sub" / "a").write_text("y")
+    s2 = common.Stage(10, "signoff", "t", 2)
+    assert list(s2.dir.iterdir()) == []
+    s2.write("new.rpt", "z")
+    keep = common.Stage(10, "signoff", "t", 2, clean=False)
+    assert (keep.dir / "new.rpt").exists()
