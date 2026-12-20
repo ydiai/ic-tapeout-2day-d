@@ -152,5 +152,12 @@
     "theme": "RF Front-End Amplifier Design",
     "domain": "rf",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261221-023",
+    "title": "High-Speed 12-bit Current-Steering DAC for Advanced SerDes/RF-Sampling",
+    "theme": "High-Resolution High-Current DAC Cell Design",
+    "domain": "analog",
+    "date": "2026-12-21"
   }
 ]

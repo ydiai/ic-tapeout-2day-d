@@ -1,0 +1,82 @@
+{
+  "title": "High-Speed 12-bit Current-Steering DAC for Advanced SerDes/RF-Sampling",
+  "domain": "analog",
+  "theme": "High-Resolution High-Current DAC Cell Design",
+  "scenario": "在 Next-Gen GPU 的高頻混合訊號介面中，需要一個高解析度且高輸出驅動能力的 12-bit Current-Steering DAC。全載電流達到 20 mA，同時要求在高更新率下維持極低失真與優良的動態範圍（SFDR）。在大電流驅動下，電流源陣列的 mismatch、有限輸出阻抗以及開關偏壓對導通/關閉時間的非對稱性，將使靜態與動態線性度極難同時達標。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 16nm CMOS (or equivalent FinFET node) with 1.2V Analog VDD",
+  "specs": [
+    {
+      "name": "resolution_bits",
+      "op": ">=",
+      "target": 12,
+      "unit": "bit",
+      "cond": "DC / Static test"
+    },
+    {
+      "name": "full_scale_current_ma",
+      "op": ">=",
+      "target": 20,
+      "unit": "mA",
+      "cond": "All input code = 0xFFF, VOUT = 0.5V"
+    },
+    {
+      "name": "inl_lsb",
+      "op": "<=",
+      "target": 1.0,
+      "unit": "LSB",
+      "cond": "12-bit sweep at DC, end-point fit"
+    },
+    {
+      "name": "sfdr_dbc",
+      "op": ">=",
+      "target": 65,
+      "unit": "dBc",
+      "cond": "FS = 1 GS/s, Fin = 100 MHz, 50 Ohm load"
+    }
+  ],
+  "corners": [
+    "TT / 1.2V / 25C",
+    "SS / 1.08V / 125C",
+    "FF / 1.32V / -40C"
+  ],
+  "constraints": [
+    "Analog Supply (VDD): 1.2V +/- 10%",
+    "Output Load: 50 Ohm single-ended / 100 Ohm differential",
+    "Area: < 0.05 mm^2"
+  ],
+  "tradeoffs": [
+    "Full-scale 電流 (20 mA) 與電晶體尺寸 (W/L) 取捨：為降低 mismatch (提高 INL/DNL)，電流源電晶體需加大面積，但這會大幅增加開關節點的寄生電容，進而惡化高頻 SFDR。",
+    "大電流驅動時偏壓跨壓 (Vdsat) 受限於 1.2V 低電源電壓，造成電流源輸出阻抗降低，進一步惡化信號相關的靜態與動態線性度。"
+  ],
+  "pitfalls": [
+    "電流源陣列 Layout 佈局未採用 Q2N (Quadrature Symmetric) 或複雜的 Segmented / Demultiplexing 佈局，導致跨晶片溫度與電壓梯度引發嚴重 INL 效能落差。",
+    "Switch driver 的驅動時序與交點 (Cross-point) 控制不佳，導通與關閉電流路徑暫態不對稱，產生過大 Glitch Energy，造成動態 SFDR 嚴重衰減。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "使用網表建立 12-bit current-steering DAC 架構。施加斜坡 (Ramp) 輸入碼計算 end-point INL/DNL；施加正弦波數位碼並執行 TRAN 模擬，對輸出端電壓作 FFT 萃取 100MHz 訊號與最大諧波強度計算 SFDR。",
+    "metrics": [
+      "resolution_bits",
+      "full_scale_current_ma",
+      "inl_lsb",
+      "sfdr_dbc"
+    ]
+  },
+  "deliverables": [
+    "Spice 電路圖網表 (dac_12b.sp)",
+    "包含 12-bit 電流陣列、譯碼器與 Switch Driver 的偏壓與架構說明文件",
+    "ngspice 模擬與 PVT 驗證報告"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 40,
+  "hints": [
+    "建議採用 6-bit Thermometer + 6-bit Binary 的分段 (Segmented) 架構以平衡複雜度與 Glitch Energy。",
+    "使用 Cascode 電流源結構提高輸出阻抗，並注意控制 Switch Driver 輸出訊號的高電位交點 (Cross-point voltage)，確保 Switch 電晶體不會同時關閉。"
+  ],
+  "source": "user",
+  "date": "2026-12-21",
+  "id": "ISS-20261221-023",
+  "warnings": [],
+  "validated": true
+}

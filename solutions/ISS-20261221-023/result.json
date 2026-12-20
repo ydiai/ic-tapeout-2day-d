@@ -1,0 +1,20 @@
+{
+  "issue_id": "ISS-20261221-023",
+  "title": "High-Speed 12-bit Current-Steering DAC for Advanced SerDes/RF-Sampling",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 1,
+  "history": [
+    {
+      "attempt": 1,
+      "note": "額度不足：solve 今日（UTC 2026-12-20）額度 100000 tokens 不足（已用 99594，本次預估 5968）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": []
+}

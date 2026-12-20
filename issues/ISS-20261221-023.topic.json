@@ -1,0 +1,31 @@
+{
+  "name": "High-Speed 12-bit Current-Steering DAC for Advanced SerDes/RF-Sampling",
+  "process": "TSMC 16nm CMOS (or equivalent FinFET node) with 1.2V Analog VDD",
+  "brief": "Analog Supply (VDD): 1.2V +/- 10%；Output Load: 50 Ohm single-ended / 100 Ohm differential；Area: < 0.05 mm^2",
+  "specs": [
+    {
+      "name": "resolution_bits",
+      "op": ">=",
+      "target": 12,
+      "unit": "bit"
+    },
+    {
+      "name": "full_scale_current_ma",
+      "op": ">=",
+      "target": 20,
+      "unit": "mA"
+    },
+    {
+      "name": "inl_lsb",
+      "op": "<=",
+      "target": 1.0,
+      "unit": "LSB"
+    },
+    {
+      "name": "sfdr_dbc",
+      "op": ">=",
+      "target": 65,
+      "unit": "dBc"
+    }
+  ]
+}
