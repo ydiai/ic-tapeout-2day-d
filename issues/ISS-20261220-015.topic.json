@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "FinFET 5nm 典型標準元件庫，時脈頻率 2.0 GHz (週期 0.5ns)",
+  "brief": "FIFO 深度至少為 16 筆，寬度至少 32-bit；不可使用非同步內部時脈或鎖存器 (Latch)，全同步暫存器設計；嚴格遵循標準 Ready/Valid 或 Req/Ack 背壓通訊協定",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}

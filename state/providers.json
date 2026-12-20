@@ -1,8 +1,11 @@
 {
   "date": "2026-12-20",
-  "dead": {},
+  "dead": {
+    "gemini": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det"
+  },
   "calls": {},
   "tokens": {
-    "gemini": 8401
+    "gemini": 10298,
+    "groq": 6246
   }
 }

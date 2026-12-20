@@ -1,0 +1,95 @@
+{
+  "issue_id": "ISS-20261220-015",
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "static": [],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "flag_errors",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "note": "額度不足：所有 LLM 供應商皆不可用／額度用完：gemini: 今日已耗盡（gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det）；groq: 預估 10986 tokens 超過單次上限 7500，略過"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

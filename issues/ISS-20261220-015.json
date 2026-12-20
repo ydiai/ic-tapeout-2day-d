@@ -1,0 +1,80 @@
+{
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "domain": "digital",
+  "theme": "GPU 內部張量核心串列管線同步 FIFO 緩衝器設計",
+  "scenario": "在 2GHz+ 高效能 GPU 張量核心資料分發網絡中，各運算單元依賴超低延遲同步 FIFO 作為短暫管線解耦緩衝器。此模組需在背靠背滿載讀寫下維持零氣泡與近 100% 吞吐率，同時滿足單週期讀取延遲要求。難點在於要在高時脈目標下兼顧零延遲或單週期讀取的關鍵路徑時序，並完全避免 full/empty 邊界條件下的競爭與假旗標。",
+  "difficulty": 3,
+  "process_assumption": "FinFET 5nm 典型標準元件庫，時脈頻率 2.0 GHz (週期 0.5ns)",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "寫入與讀出的資料序列必須完全一致"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "full/empty 旗標與參考模型逐週期比對"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%",
+      "cond": "連續寫讀穩態時每週期完成一次傳輸的比例"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles",
+      "cond": "讀取請求到資料有效的週期數"
+    }
+  ],
+  "corners": [
+    "SS / 0.75V / 125C (極限慢速與滿載背壓)",
+    "TT / 0.85V / 25C (典型隨機讀寫負載)",
+    "FF / 0.95V / -40C (快速邊界與突發滿/空轉換)"
+  ],
+  "constraints": [
+    "FIFO 深度至少為 16 筆，寬度至少 32-bit",
+    "不可使用非同步內部時脈或鎖存器 (Latch)，全同步暫存器設計",
+    "嚴格遵循標準 Ready/Valid 或 Req/Ack 背壓通訊協定"
+  ],
+  "tradeoffs": [
+    "若要達成 read_latency_cycles <= 1 同時維持 >= 98% 吞吐量，輸出端需採用直通架構 (FWFT/Bypass) 或打一拍暫存輸出 (Skid Buffer)；但直通架構容易將 RAM 讀取延遲串接到下游組合邏輯，惡化 Setup Time，增加 2GHz 時序收斂難度。"
+  ],
+  "pitfalls": [
+    "在 FIFO 為空且同週期執行寫入與讀取時，組合邏輯直通未處理好導致輸出 X 態或旗標抖動錯誤",
+    "在 FIFO 已滿但下游同時讀取釋放空間時，反壓信號太晚解除造成氣泡 (Throughput 下降)"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "以 SystemVerilog 搭建動態隨機背壓測試平台。前段由隨機資料產生器送入 100,000 筆封包，後段以動態機率產生讀取請求；透過參考佇列比對資料內容計算 data_errors，同步比對黃金模型旗標計算 flag_errors，並於連續 2000 個穩態週期內統計成功傳輸週期比例計算 throughput_pct，最後監控讀取旗標起落測量 read_latency_cycles。",
+    "metrics": [
+      "data_errors",
+      "flag_errors",
+      "throughput_pct",
+      "read_latency_cycles"
+    ]
+  },
+  "deliverables": [
+    "同步 FIFO 模組設計 (sync_fifo.sv)",
+    "整合黃金參考模型之驗證平台 (tb_sync_fifo.sv)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 4,
+  "hints": [
+    "考慮使用 Skid Buffer (滑移緩衝器) 隔絕輸出關鍵路徑，同時達成 1 週期延遲與 100% 吞吐率",
+    "指標計數器可使用額外一個 MSB 位元來精確區分 Full 與 Empty 狀態"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-015",
+  "warnings": [],
+  "validated": true
+}
