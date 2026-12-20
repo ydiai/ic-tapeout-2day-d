@@ -103,5 +103,12 @@
     "theme": "GPU 內部張量核心串列管線同步 FIFO 緩衝器設計",
     "domain": "digital",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-016",
+    "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+    "theme": "高效能同步 FIFO 設計與驗證",
+    "domain": "digital",
+    "date": "2026-12-20"
   }
 ]

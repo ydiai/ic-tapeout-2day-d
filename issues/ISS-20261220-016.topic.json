@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "28nm CMOS 標準單元，典型電壓 1.0V，時脈 1.2GHz 同步時鐘",
+  "brief": "area_um2: <= 5000；max_power_mw: <= 150；pin_count: <= 64",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}

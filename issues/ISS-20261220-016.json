@@ -1,0 +1,82 @@
+{
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "domain": "digital",
+  "theme": "高效能同步 FIFO 設計與驗證",
+  "scenario": "在 GPU/AI 加速器的片上互連中，需要一個可配置寬度與深度的同步 FIFO 以支援跨時鐘域的資料流。FIFO 必須在高頻寫入與讀出壓力下保持資料完整性、旗標正確性與低延遲，這對資源分配與時序設計提出極大挑戰。",
+  "difficulty": 4,
+  "process_assumption": "28nm CMOS 標準單元，典型電壓 1.0V，時脈 1.2GHz 同步時鐘",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "寫入與讀出的資料序列必須完全一致"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "full/empty 旗標與參考模型逐週期比對"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%",
+      "cond": "連續寫讀穩態時每週期完成一次傳輸的比例"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles",
+      "cond": "讀取請求到資料有效的週期數"
+    }
+  ],
+  "corners": [
+    "TT, 25°C, 1.0V",
+    "FF, 85°C, 0.9V",
+    "SS, -40°C, 1.1V"
+  ],
+  "constraints": [
+    "area_um2: <= 5000",
+    "max_power_mw: <= 150",
+    "pin_count: <= 64"
+  ],
+  "tradeoffs": [
+    "要同時滿足 98% 以上的吞吐量與 ≤1 周期的讀取延遲，必須在寫入端使用深度較大的緩衝區，然而深度增大會佔用更多面積與功耗，與面積/功耗硬限制產生衝突。full/empty 旗標的零誤差要求與高吞吐量在背壓測試下會導致旗標產生毛刺，需要在時序裕度與旗標去抖上做取捨。"
+  ],
+  "pitfalls": [
+    "旗標毛刺：在寫滿或讀空瞬間，full/empty 旗標可能因時序不對稱產生瞬間錯誤，導致 flag_errors。",
+    "寫入/讀出不對稱的時序裕度：過度壓縮讀取延遲會使寫入端產生資料覆寫或溢位，違反 data_errors。"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "建立一個參數化的 FIFO 模組，隨機產生寫入與讀出使能序列，並在背壓模式下連續寫入滿深度後立即讀出。每個時鐘週期比對寫入資料與讀出資料，累計 data_errors 與 flag_errors。統計在 1M 週期內的成功傳輸次數以計算 throughput_pct，測量讀取請求到資料有效的週期數以驗證 read_latency_cycles。",
+    "metrics": [
+      "data_errors",
+      "flag_errors",
+      "throughput_pct",
+      "read_latency_cycles"
+    ]
+  },
+  "deliverables": [
+    "parameterizable SystemVerilog FIFO module",
+    "iverilog compatible testbench",
+    "驗證報告 (CSV) 包含所有 spec 的測量結果",
+    "簡短的設計說明文件"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 12,
+  "hints": [
+    "使用雙埠 RAM 實作資料存儲，可同時支援寫入與讀出。",
+    "在旗標產生邏輯加入同步器與去抖電路，以降低毛刺風險。"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-016",
+  "warnings": [],
+  "validated": true
+}
