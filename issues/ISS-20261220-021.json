@@ -1,0 +1,82 @@
+{
+  "title": "Fast-Transient On-DieCap-Free LDO for Multi-GHz GPU Core Power Rail",
+  "domain": "analog",
+  "theme": "on-die LDO / IVR for GPU core rail",
+  "scenario": "在先進 GPU 核心中，計算單元在 clock-gating 切換時會產生高達 100mA/ns 的極端負載階躍。為了省去大面積 on-die decoupling capacitor，LDO 必須具備極高頻寬與超快瞬態響應。然而，高頻寬通常意味著高靜態電流與較差的低頻/高頻 PSRR 取捨，且必須在無外接大電容（無極點補償）情況下保持多 Corner 穩定。",
+  "difficulty": 5,
+  "process_assumption": "TSMC 16nm/7nm Class Predictive SPICE Models (0.8V Core, Low-Vt Device)",
+  "specs": [
+    {
+      "name": "v_undershoot_mv",
+      "op": "<=",
+      "target": 35.0,
+      "unit": "mV",
+      "cond": "0 to 200mA load step within 2ns (100mA/ns), VDD=0.85V, VOUT=0.75V"
+    },
+    {
+      "name": "iq_ua",
+      "op": "<=",
+      "target": 300.0,
+      "unit": "uA",
+      "cond": "ILoad = 1mA, TT/25C/VDD=0.85V"
+    },
+    {
+      "name": "psrr_10mhz_db",
+      "op": ">=",
+      "target": 18.0,
+      "unit": "dB",
+      "cond": "ILoad = 50mA, ripple = 20mVpp @ 10MHz"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": ">=",
+      "target": 55.0,
+      "unit": "degree",
+      "cond": "STB / Middlebrook loop gain analysis, ILoad from 1mA to 200mA across PVT"
+    }
+  ],
+  "corners": [
+    "TT_0p85V_25C (Nominal)",
+    "FF_0p93V_m40C (Fast Corner / High VDD)",
+    "SS_0p77V_125C (Slow Corner / Low VDD)"
+  ],
+  "constraints": [
+    "On-die decoupling capacitance <= 50pF total",
+    "Maximum Pass transistor area <= 1500 um^2",
+    "Input VDD = 0.85V +/- 10%, Output VOUT = 0.75V (Dropout = 100mV)"
+  ],
+  "tradeoffs": [
+    "低靜態電流 (iq_ua) vs 超快 transient 響應 (v_undershoot_mv)：推動大 Pass Gate 電容需要大驅動電流。",
+    "高頻 PSRR (psrr_10mhz_db) vs 迴路穩定度 (phase_margin_deg)：無大輸出電容時，主極點在內部，負載變化會導致極點巨幅移動。"
+  ],
+  "pitfalls": [
+    "在輕載 (1mA) 時，Pass Gate 進入亞臨界或強反轉邊界，導致輸出極點移至極低頻，造成 Phase Margin 惡化產生自激振盪。",
+    "過度依賴大尺寸 Pass Gate 降低 dropout，卻因 gate capacitance 過大導致誤差放大器無法在 2ns 內快速充放電， transient undershoot 爆表。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "建立 SPICE 測試檔：1. .tran 分析：注入 2ns 內 0 至 200mA 電流源，量測 VOUT 最低點算 undershoot；2. .ac 分析：在 VDD 串接 AC=1V 測 10MHz 之 VOUT/VDD 得 PSRR；3. 斷開迴路注入小訊號 AC 或用 Tian/Middlebrook 方法量測極輕載與重載下的 Loop Gain 與 Phase Margin；4. .op 分析量測控制端靜態電流。",
+    "metrics": [
+      "v_undershoot_mv",
+      "iq_ua",
+      "psrr_10mhz_db",
+      "phase_margin_deg"
+    ]
+  },
+  "deliverables": [
+    "ldo_top.sp (包含完整的電路架構與元件尺寸)",
+    "tb_ldo.sp (包含 transient, AC, PSRR, loop stability 驗證資枓)",
+    "設計報告 (說明頻率補償機制與各 Corner 模擬數據)"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 16,
+  "hints": [
+    "建議採用 Push-Pull 結構的 Transient-Dipping / Fast-Path 輔助迴路來加速大訊號響應，同時維持小訊號迴路的靜態低功耗。",
+    "可使用 Active Frequency Compensation 或 Replica Biasing 隨負載電流動態調整主極點位置。"
+  ],
+  "source": "auto",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-021",
+  "warnings": [],
+  "validated": true
+}

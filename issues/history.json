@@ -138,5 +138,12 @@
     "theme": "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch",
     "domain": "mixed",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-021",
+    "title": "Fast-Transient On-DieCap-Free LDO for Multi-GHz GPU Core Power Rail",
+    "theme": "on-die LDO / IVR for GPU core rail",
+    "domain": "analog",
+    "date": "2026-12-20"
   }
 ]

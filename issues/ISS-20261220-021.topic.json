@@ -1,0 +1,31 @@
+{
+  "name": "Fast-Transient On-DieCap-Free LDO for Multi-GHz GPU Core Power Rail",
+  "process": "TSMC 16nm/7nm Class Predictive SPICE Models (0.8V Core, Low-Vt Device)",
+  "brief": "On-die decoupling capacitance <= 50pF total；Maximum Pass transistor area <= 1500 um^2；Input VDD = 0.85V +/- 10%, Output VOUT = 0.75V (Dropout = 100mV)",
+  "specs": [
+    {
+      "name": "v_undershoot_mv",
+      "op": "<=",
+      "target": 35.0,
+      "unit": "mV"
+    },
+    {
+      "name": "iq_ua",
+      "op": "<=",
+      "target": 300.0,
+      "unit": "uA"
+    },
+    {
+      "name": "psrr_10mhz_db",
+      "op": ">=",
+      "target": 18.0,
+      "unit": "dB"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": ">=",
+      "target": 55.0,
+      "unit": "degree"
+    }
+  ]
+}

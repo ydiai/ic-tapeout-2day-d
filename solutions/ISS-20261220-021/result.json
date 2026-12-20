@@ -1,0 +1,136 @@
+{
+  "issue_id": "ISS-20261220-021",
+  "title": "Fast-Transient On-DieCap-Free LDO for Multi-GHz GPU Core Power Rail",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "v_undershoot_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_10mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "`let phase_margin_deg = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到"
+      ],
+      "specs": [
+        {
+          "name": "v_undershoot_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_10mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "v_undershoot_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_10mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "v_undershoot_mv",
+      "op": "<=",
+      "target": 35.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iq_ua",
+      "op": "<=",
+      "target": 300.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "psrr_10mhz_db",
+      "op": ">=",
+      "target": 18.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": ">=",
+      "target": 55.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}
