@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "TSMC N5-like Standard Cell Library (for timing context)",
+  "brief": "必須純 RTL 實作，不可調用特定晶圓廠巨集記憶體；可相容 iverilog 模擬環境，支援同步 reset",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}

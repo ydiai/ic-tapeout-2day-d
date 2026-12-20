@@ -89,5 +89,12 @@
     "theme": "Local Clock Generation for AI Accelerator Interconnect",
     "domain": "rf",
     "date": "2026-12-20"
+  },
+  {
+    "id": "ISS-20261220-014",
+    "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+    "theme": "On-chip High-Throughput Buffering",
+    "domain": "digital",
+    "date": "2026-12-20"
   }
 ]

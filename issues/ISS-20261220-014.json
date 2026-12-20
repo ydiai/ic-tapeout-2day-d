@@ -1,0 +1,79 @@
+{
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "domain": "digital",
+  "theme": "On-chip High-Throughput Buffering",
+  "scenario": "在 AI 加速晶片中，張量核心與片上網路 (NoC) 路由器之間需要極高頻寬的同步彈性緩衝區。該 FIFO 必須在 1.5GHz 運作頻率下支撐極高吞吐率，避免運算單元因氣泡 (bubble) 停頓。挑戰在於必須以單週期延遲提供資料，同時在背靠背 (back-to-back) 讀寫交錯與近滿/近空狀態下，精確無誤地更新旗標並防止資料溢位或欠位。",
+  "difficulty": 3,
+  "process_assumption": "TSMC N5-like Standard Cell Library (for timing context)",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "寫入與讀出的資料序列必須完全一致"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "full/empty 旗標與參考模型逐週期比對"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%",
+      "cond": "連續寫讀穩態時每週期完成一次傳輸的比例"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles",
+      "cond": "讀取請求到資料有效的週期數"
+    }
+  ],
+  "corners": [
+    "Nominal: TT / 0.75V / 25C",
+    "Slow-Slow: SS / 0.675V / 125C",
+    "Fast-Fast: FF / 0.825V / -40C"
+  ],
+  "constraints": [
+    "必須純 RTL 實作，不可調用特定晶圓廠巨集記憶體",
+    "可相容 iverilog 模擬環境，支援同步 reset"
+  ],
+  "tradeoffs": [
+    "若要達成 read_latency_cycles <= 1，通常採用 FWFT (First-Word Fall-Through) 或是暫存器輸出，但這會讓 empty/full 判斷的組合邏輯路徑變長；反之，若為了吞吐率與時序切 pipeline，則會增加讀取延遲 (latency > 1 cycles)。"
+  ],
+  "pitfalls": [
+    "在 FIFO 滿時同時發生讀寫請求，指標與計數器邏輯未考慮同時操作導致 full 旗標提早或延遲解除",
+    "FWFT 輸出級狀態機在背壓 (backpressure) 連續斷續切換時遺失單筆資料或重複讀取"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "建構自驗證 Testbench，先以固定頻率連續寫入填滿並讀空，再進行至少 10,000 拍的隨機讀寫與持續 back-to-back 壓力測試。以 Scoreboard 比對輸出資料完整性並統計穩態有效傳輸比例，同時比對黃金參考模型旗標狀態與量測讀取延遲週期數。",
+    "metrics": [
+      "data_errors",
+      "flag_errors",
+      "throughput_pct",
+      "read_latency_cycles"
+    ]
+  },
+  "deliverables": [
+    "fifo_sync.sv (DUT 實作程式碼)",
+    "fifo_sync_tb.sv (整合驗證平台含統計輸出)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 6,
+  "hints": [
+    "考慮使用額外的一級 Skid Buffer (Output Register Slice) 來同時滿足單週期延遲與 100% 吞吐率",
+    "計數器管理需明確區分 wr_en && !rd_en、!wr_en && rd_en 與 wr_en && rd_en 三種情境"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-014",
+  "warnings": [],
+  "validated": true
+}
