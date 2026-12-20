@@ -1,0 +1,81 @@
+{
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "domain": "digital",
+  "theme": "高效能 GPU 核心管線間之零延遲同步暫存緩衝器設計",
+  "scenario": "在 2GHz+ 的 GPU Tensor Core 與向量暫存檔案 (VRF) 互連路徑中，管線需要一個高吞吐量同步 FIFO 作為滑動視窗緩衝。\n為避免運算單元起泡 (bubble)，讀取延遲必須壓在 1 週期內 (支援 FWFT 模式)，同時在隨機背壓下維持近飽和吞吐率。\n挑戰在於全速連續讀寫 (back-to-back) 時，指標繞回判定 full/empty 旗標的組合邏輯延遲極容易形成關鍵路徑，且易發生計數與旗標不一致。",
+  "difficulty": 3,
+  "process_assumption": "TSMC N5 類標準元件庫 (可合成 RTL 層次，以 2GHz 建立時間考量)",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "寫入與讀出的資料序列必須完全一致"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "full/empty 旗標與參考模型逐週期比對"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%",
+      "cond": "連續寫讀穩態時每週期完成一次傳輸的比例"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles",
+      "cond": "讀取請求到資料有效的週期數"
+    }
+  ],
+  "corners": [
+    "Typical (Vdd=0.75V, Temp=25C)",
+    "SSG (Vdd=0.675V, Temp=125C, 關鍵路徑壓迫)",
+    "FFG (Vdd=0.825V, Temp=-40C, 競爭冒險確認)"
+  ],
+  "constraints": [
+    "完全同步單一主時脈域 (clk)",
+    "禁止使用雙埠 SRAM 黑盒子，需用正反器陣列實作以支援 0-1 週期首字前傳",
+    "可由 iverilog 直接編譯執行，不得依賴專有製程庫語法"
+  ],
+  "tradeoffs": [
+    "若採用純暫存器輸出 (read_latency=1 cycle)，在 empty 狀態轉為有資料時，通常需要 1 週期延遲才能輸出，這會造成吞吐量掉到 98% 以下；若實作 FWFT (First-Word Fall-Through) 達成 0~1 cycle 延遲，輸出資料 multiplexer 與 empty 旗標會形成長組合路徑，增加 full/empty 在背靠背滿載時產生 flag_errors 的風險。"
+  ],
+  "pitfalls": [
+    "在 FIFO 滿時同時發生 wr_en 與 rd_en，指標計數器與 full 旗標解算不同步導致 overflow 或旗標假警報",
+    "實作 FWFT 前傳緩衝時，下游 ready 訊號反壓瞬間前級資料溢出覆蓋未讀取資料"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "以 SystemVerilog 搭建自檢測環境。包含一個 Queue 黃金模型，注入 10000 筆帶隨機 ready/valid 的亂數資料，以及連續 2000 週期的背靠背讀寫壓力測試。即時監控斷言每週期比對 FIFO 輸出與旗標，統計總傳輸成功率與首字延遲週期數。",
+    "metrics": [
+      "data_errors",
+      "flag_errors",
+      "throughput_pct",
+      "read_latency_cycles"
+    ]
+  },
+  "deliverables": [
+    "可合成之 sync_fifo.sv 原始碼",
+    "整合驗證環境與自我比對之 tb_sync_fifo.sv",
+    "iverilog 模擬波形與量測日誌檔"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 12,
+  "hints": [
+    "建議使用一級 output skid buffer (前傳暫存器) 實現 1 cycle 延遲同時切斷滿載反壓關鍵路徑",
+    "判斷 full/empty 建議使用擴展位元的二進位指標比較，或將計數器獨立更新以避免邊界混淆"
+  ],
+  "source": "user",
+  "date": "2026-12-20",
+  "id": "ISS-20261220-018",
+  "warnings": [],
+  "validated": true
+}

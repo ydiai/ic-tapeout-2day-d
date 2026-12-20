@@ -1,0 +1,119 @@
+{
+  "issue_id": "ISS-20261220-018",
+  "title": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "flag_errors",
+          "worst": 918.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": 100.0,
+          "status": "PASS"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": 1.0,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "specs": [
+        {
+          "name": "data_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "flag_errors",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "throughput_pct",
+          "worst": 100.0,
+          "status": "PASS"
+        },
+        {
+          "name": "read_latency_cycles",
+          "worst": 0.0,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "worst": 100.0,
+      "per_scenario": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    }
+  ]
+}

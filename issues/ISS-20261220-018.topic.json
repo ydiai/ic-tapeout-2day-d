@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "TSMC N5 類標準元件庫 (可合成 RTL 層次，以 2GHz 建立時間考量)",
+  "brief": "完全同步單一主時脈域 (clk)；禁止使用雙埠 SRAM 黑盒子，需用正反器陣列實作以支援 0-1 週期首字前傳；可由 iverilog 直接編譯執行，不得依賴專有製程庫語法",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}
