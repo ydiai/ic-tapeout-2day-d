@@ -6,6 +6,7 @@
   "calls": {},
   "tokens": {
     "gemini": 10298,
-    "groq": 32547
+    "groq": 32547,
+    "gemini:gemini-3.8-flash": 6645
   }
 }

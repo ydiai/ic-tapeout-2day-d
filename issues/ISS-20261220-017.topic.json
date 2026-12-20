@@ -1,0 +1,31 @@
+{
+  "name": "同步 FIFO 含 full/empty 旗標與背壓測試",
+  "process": "TSMC 5nm 邏輯製程 (目標主頻 2.0 GHz)",
+  "brief": "可合成純暫存器陣列 (SRAM 不適用於 <=1 週期延遲與淺深度)；無組合邏輯回授迴圈 (Combinational loop-free on ready/valid 握手)",
+  "specs": [
+    {
+      "name": "data_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "flag_errors",
+      "op": "<=",
+      "target": 0,
+      "unit": "count"
+    },
+    {
+      "name": "throughput_pct",
+      "op": ">=",
+      "target": 98,
+      "unit": "%"
+    },
+    {
+      "name": "read_latency_cycles",
+      "op": "<=",
+      "target": 1,
+      "unit": "cycles"
+    }
+  ]
+}
