@@ -1,0 +1,33 @@
+id: analog_sallen_key_lpf
+domain: analog
+format: sp
+title: 二階 Sallen-Key 巴特沃斯低通（理想 VCVS 放大器）
+keywords:
+- filter
+- low-pass
+- sallen
+- butterworth
+- lpf
+- 濾波
+- f3db
+- cutoff
+- active
+summary: 示範 .ac 掃頻與 meas 取 3 dB 頻率/通帶增益/峰值/衰減；等值 R、C 與 K=1.586 得到無峰值響應。
+expect:
+  f3db_khz:
+  - 3.9
+  - 4.1
+  passband_gain_db:
+  - 3.9
+  - 4.1
+  peaking_db:
+  - -0.1
+  - 0.1
+  atten_10x_db:
+  - 39
+  - 41
+lessons:
+- fc = 1/(2π·R·C)（R1=R2=R、C1=C2=C）；Butterworth 需 K = 3 - sqrt(2) ≈ 1.586，通帶增益 20log10(K) ≈ 4 dB
+- K 偏大會產生峰值，K≥3 會振盪
+- 兩個極點才有 40 dB/decade 的衰減；只有一個 RC 只有 20 dB/decade
+- 同一電路在三個 corner 結果相同，因為只用理想元件；要有 corner 差異需用有溫度/製程相依的模型

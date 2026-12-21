@@ -1,0 +1,31 @@
+id: mixed_sar_adc_sndr
+domain: mixed
+format: py
+title: 10 位元 SAR ADC 行為模型（電容失配 + 比較器雜訊）SNDR/ENOB/SFDR
+keywords:
+- adc
+- sar
+- sndr
+- enob
+- sfdr
+- fft
+- quantization
+- mixed-signal
+- 轉換器
+- 數位轉換
+summary: 示範純 Python（無 numpy）的相干取樣 FFT：計算 SNDR、ENOB、SFDR；第一行 SEED=1 會被驗收程式替換。
+expect:
+  sndr_db:
+  - 55
+  - 63
+  enob_bits:
+  - 9
+  - 10.2
+  sfdr_db:
+  - 65
+  - 90
+lessons:
+- 相干取樣：取樣週期數與點數互質（127/1024），訊號才會落在單一頻點、不需加窗
+- ENOB = (SNDR - 1.76)/6.02；理想 N 位元量化的 SNDR = 6.02N+1.76
+- 電容失配產生諧波（SFDR 下降），比較器雜訊墊高雜訊底（SNDR 下降）
+- 只能用標準庫：FFT 以遞迴 radix-2 實作

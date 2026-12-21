@@ -1,0 +1,34 @@
+id: rf_lc_oscillator
+domain: rf
+format: sp
+title: 交叉耦合 NMOS LC 振盪器（約 200 MHz）起振與穩態量測
+keywords:
+- oscillator
+- vco
+- lc
+- cross-coupled
+- startup
+- frequency
+- phase
+- 振盪
+- 起振
+- 本振
+- colpitts
+- tank
+summary: 示範可實際起振的差動 LC 振盪器：電流脈衝踢一下起振、.ic 設初值、用 tran 的 rise=N 交越量週期、量振幅與功耗。
+expect:
+  osc_freq_mhz:
+  - 185
+  - 200
+  vamp_vpp:
+  - 2
+  - 3
+  power_mw:
+  - 1.5
+  - 2.0
+lessons:
+- 理想模擬沒有雜訊，必須給起振擾動（Ikick）與 .ic，否則停在直流點；差動交叉耦合結構是正回授；單顆電晶體的 Colpitts 也能起振，但要接成共基極（基極交流接地）或正確的共射極電容分壓，範例見 rf_colpitts_bjt
+- 起振條件：gm·R_p > 1（R_p 為並聯損耗電阻，此例 1k）；振幅由尾電流 × R_p 決定
+- 頻率量測：取第 300 與第 340 次上升交越的時間差，再算 40 個週期的平均；量測視窗要在穩態（此例 1.5µs 之後）
+- level-1 模型沒有崩潰與電容非線性，所以振幅可超過 VDD；真實設計要檢查耐壓
+- 功耗用 avg i(Vdd) 與 avg v(vdd) 計算，隨 VDD_SCALE 變動

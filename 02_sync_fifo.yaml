@@ -1,0 +1,9 @@
+# 題目 2（數位，中等）：同步 FIFO（寬度與深度自訂但要滿足規格），含 full/empty 旗標。
+# 解答需自帶 testbench（SystemVerilog，iverilog 執行），以隨機寫讀與背靠背壓力測試量測下列項目。
+domain: digital
+title_hint: "同步 FIFO 含 full/empty 旗標與背壓測試"
+specs:
+  - {name: data_errors, op: "<=", target: 0, unit: count, cond: "寫入與讀出的資料序列必須完全一致"}
+  - {name: flag_errors, op: "<=", target: 0, unit: count, cond: "full/empty 旗標與參考模型逐週期比對"}
+  - {name: throughput_pct, op: ">=", target: 98, unit: "%", cond: "連續寫讀穩態時每週期完成一次傳輸的比例"}
+  - {name: read_latency_cycles, op: "<=", target: 1, unit: cycles, cond: "讀取請求到資料有效的週期數"}

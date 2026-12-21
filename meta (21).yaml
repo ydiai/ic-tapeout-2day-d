@@ -1,0 +1,31 @@
+id: digital_uart_tx
+domain: digital
+format: sv
+title: UART 傳送器（8N1、valid/ready、可設 CLKS_PER_BIT）+ 接收監視器 testbench
+keywords:
+- uart
+- serial
+- tx
+- 8n1
+- baud
+- protocol
+- frame
+- 串列
+- 通訊
+- handshake
+summary: 示範以監視器在每個位元中點取樣重建位元組，檢查資料、起始/停止位元（frame）與位元邊界週期（bit period）。
+expect:
+  data_errors:
+  - 0
+  - 0
+  frame_errors:
+  - 0
+  - 0
+  bit_period_errors:
+  - 0
+  - 0
+lessons:
+- 資料位元 LSB 先送；shift register 的索引錯一位會讓 data 與 frame 同時大量出錯（可用變異測試確認 testbench 有能力抓到）
+- bit period 檢查：每個 tx 邊緣相對於起始位元邊緣必須是 CPB 的整數倍
+- 隨機閒置間隔用來測 IDLE→SEND 轉換
+- 參數化（CPB）並在 testbench 內同一個 localparam，避免 DUT 與監視器不一致

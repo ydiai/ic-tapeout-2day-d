@@ -1,0 +1,30 @@
+id: analog_ldo_behavioral
+domain: analog
+format: sp
+title: 低壓降穩壓器（行為式誤差放大器 + PMOS 通道）
+keywords:
+- ldo
+- regulator
+- dropout
+- load
+- line regulation
+- 穩壓
+- 負載
+- transient
+- 電源
+summary: 示範 .tran 的負載步階：量穩態輸出、下衝（droop）與負載調整率；回授極性要正確。
+expect:
+  vout_v:
+  - 1.19
+  - 1.24
+  droop_mv:
+  - 0
+  - 10
+  load_reg_mv:
+  - 0
+  - 10
+lessons:
+- PMOS 通道的閘極要由 (fb - ref) 驅動：輸出變低 → 閘極電壓下降 → 更導通；極性接反輸出會掉到 0
+- Vout = Vref·(1+R1/R2)；有限增益 A 使輸出有 1/(1+A·β) 的誤差
+- Cout 與負載步階決定 droop；加大 Cout 或提高迴路頻寬可改善
+- 量測視窗要避開負載邊緣的暫態（meas ... from/to 取穩定區）
