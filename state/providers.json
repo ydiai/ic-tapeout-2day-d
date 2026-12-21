@@ -4,11 +4,19 @@
     "gemini:gemini-3.8-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
       "day": "2026-12-20"
+    },
+    "gemini:gemini-3.6-flash": {
+      "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
+      "day": "2026-12-20"
+    },
+    "mistral": {
+      "why": "mistral 額度/帳務不足（402）",
+      "day": "2026-12-21"
     }
   },
   "calls": {},
   "tokens": {
-    "groq": 1927,
-    "gemini:gemini-3.6-flash": 21751
+    "groq": 6544,
+    "gemini:gemini-3.6-flash": 34308
   }
 }

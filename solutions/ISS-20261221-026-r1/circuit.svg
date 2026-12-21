@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 540" width="850" font-family="sans-serif" font-size="12">
+<rect width="850" height="540" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">2.4 GHz Down-Conversion Gilbert Cell Active Mixer Design</text>
+<text x="10" y="532" fill="#666" font-size="10">連接圖：依網表連線自動排版（元件為色塊，非正式電路符號）；虛線接地＝GND</text>
+<line x1="510" y1="420" x2="510" y2="480" stroke="#333"/>
+<line x1="510" y1="492" x2="510" y2="508" stroke="#999" stroke-dasharray="4"/><text x="504" y="522" fill="#666">GND</text>
+<rect x="484" y="468" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="510" y="479" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd</text>
+<text x="510" y="490" text-anchor="middle" font-size="9" fill="#333">DC {1.8*VDD_SCALE}</text>
+<line x1="110" y1="90" x2="110" y2="150" stroke="#333"/>
+<line x1="110" y1="162" x2="110" y2="178" stroke="#999" stroke-dasharray="4"/><text x="104" y="192" fill="#666">GND</text>
+<rect x="84" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="110" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vin_rf</text>
+<text x="110" y="160" text-anchor="middle" font-size="9" fill="#333">DC 0</text>
+<line x1="110" y1="90" x2="210.0" y2="200.0" stroke="#333"/>
+<line x1="310" y1="310" x2="210.0" y2="200.0" stroke="#333"/>
+<rect x="184.0" y="188.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="210.0" y="199.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rsrc_rf</text>
+<text x="210.0" y="210.0" text-anchor="middle" font-size="9" fill="#333">50</text>
+<line x1="510" y1="310" x2="510" y2="370" stroke="#333"/>
+<line x1="510" y1="382" x2="510" y2="398" stroke="#999" stroke-dasharray="4"/><text x="504" y="412" fill="#666">GND</text>
+<rect x="484" y="358" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="510" y="369" text-anchor="middle" font-weight="bold" fill="#16a34a">Vlo</text>
+<text x="510" y="380" text-anchor="middle" font-size="9" fill="#333">DC 0</text>
+<line x1="510" y1="200" x2="510" y2="260" stroke="#333"/>
+<line x1="510" y1="272" x2="510" y2="288" stroke="#999" stroke-dasharray="4"/><text x="504" y="302" fill="#666">GND</text>
+<rect x="484" y="248" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="510" y="259" text-anchor="middle" font-weight="bold" fill="#16a34a">Vlo_n</text>
+<text x="510" y="270" text-anchor="middle" font-size="9" fill="#333">DC 0</text>
+<line x1="510" y1="310" x2="610.0" y2="200.0" stroke="#333"/>
+<line x1="710" y1="90" x2="610.0" y2="200.0" stroke="#333"/>
+<rect x="584.0" y="188.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="610.0" y="199.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rsrc_lo</text>
+<text x="610.0" y="210.0" text-anchor="middle" font-size="9" fill="#333">50</text>
+<line x1="510" y1="200" x2="610.0" y2="145.0" stroke="#333"/>
+<line x1="710" y1="90" x2="610.0" y2="145.0" stroke="#333"/>
+<rect x="584.0" y="133.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="610.0" y="144.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rsrc_lo</text>
+<text x="610.0" y="155.0" text-anchor="middle" font-size="9" fill="#333">50</text>
+<line x1="310" y1="420" x2="410.0" y2="420.0" stroke="#333"/>
+<line x1="510" y1="420" x2="410.0" y2="420.0" stroke="#333"/>
+<line x1="410.0" y1="432.0" x2="410.0" y2="448.0" stroke="#999" stroke-dasharray="4"/><text x="404.0" y="462.0" fill="#666">GND</text>
+<rect x="384.0" y="408.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="410.0" y="419.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Mtail</text>
+<text x="410.0" y="430.0" text-anchor="middle" font-size="9" fill="#333">0 NMOS</text>
+<line x1="310" y1="200" x2="243.33333333333334" y2="236.66666666666666" stroke="#333"/>
+<line x1="310" y1="420" x2="243.33333333333334" y2="236.66666666666666" stroke="#333"/>
+<line x1="110" y1="90" x2="243.33333333333334" y2="236.66666666666666" stroke="#333"/>
+<line x1="243.33333333333334" y1="248.66666666666666" x2="243.33333333333334" y2="264.66666666666663" stroke="#999" stroke-dasharray="4"/><text x="237.33333333333334" y="278.66666666666663" fill="#666">GND</text>
+<rect x="217.33333333333334" y="224.66666666666666" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="243.33333333333334" y="235.66666666666666" text-anchor="middle" font-weight="bold" fill="#dc2626">M1</text>
+<text x="243.33333333333334" y="246.66666666666666" text-anchor="middle" font-size="9" fill="#333">0 NMOS</text>
+<line x1="310" y1="90" x2="243.33333333333334" y2="272.0" stroke="#333"/>
+<line x1="310" y1="420" x2="243.33333333333334" y2="272.0" stroke="#333"/>
+<line x1="110" y1="90" x2="243.33333333333334" y2="272.0" stroke="#333"/>
+<line x1="243.33333333333334" y1="284.0" x2="243.33333333333334" y2="300.0" stroke="#999" stroke-dasharray="4"/><text x="237.33333333333334" y="314.0" fill="#666">GND</text>
+<rect x="217.33333333333334" y="260.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="243.33333333333334" y="271.0" text-anchor="middle" font-weight="bold" fill="#dc2626">M2</text>
+<text x="243.33333333333334" y="282.0" text-anchor="middle" font-size="9" fill="#333">0 NMOS</text>
+<line x1="310" y1="200" x2="376.6666666666667" y2="236.66666666666666" stroke="#333"/>
+<line x1="510" y1="310" x2="376.6666666666667" y2="236.66666666666666" stroke="#333"/>
+<line x1="310" y1="200" x2="376.6666666666667" y2="236.66666666666666" stroke="#333"/>
+<line x1="376.6666666666667" y1="248.66666666666666" x2="376.6666666666667" y2="264.66666666666663" stroke="#999" stroke-dasharray="4"/><text x="370.6666666666667" y="278.66666666666663" fill="#666">GND</text>
+<rect x="350.6666666666667" y="224.66666666666666" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="376.6666666666667" y="235.66666666666666" text-anchor="middle" font-weight="bold" fill="#dc2626">M3</text>
+<text x="376.6666666666667" y="246.66666666666666" text-anchor="middle" font-size="9" fill="#333">NMOS LEVEL=1</text>
+<line x1="310" y1="90" x2="376.6666666666667" y2="126.66666666666667" stroke="#333"/>
+<line x1="510" y1="200" x2="376.6666666666667" y2="126.66666666666667" stroke="#333"/>
+<line x1="310" y1="90" x2="376.6666666666667" y2="126.66666666666667" stroke="#333"/>
+<line x1="376.6666666666667" y1="138.66666666666669" x2="376.6666666666667" y2="154.66666666666669" stroke="#999" stroke-dasharray="4"/><text x="370.6666666666667" y="168.66666666666669" fill="#666">GND</text>
+<rect x="350.6666666666667" y="114.66666666666667" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="376.6666666666667" y="125.66666666666667" text-anchor="middle" font-weight="bold" fill="#dc2626">M4</text>
+<text x="376.6666666666667" y="136.66666666666669" text-anchor="middle" font-size="9" fill="#333">NMOS LEVEL=1</text>
+<line x1="310" y1="200" x2="310" y2="260" stroke="#333"/>
+<line x1="310" y1="272" x2="310" y2="288" stroke="#999" stroke-dasharray="4"/><text x="304" y="302" fill="#666">GND</text>
+<rect x="284" y="248" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310" y="259" text-anchor="middle" font-weight="bold" fill="#d97706">RLp</text>
+<text x="310" y="270" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="310" y1="90" x2="310" y2="150" stroke="#333"/>
+<line x1="310" y1="162" x2="310" y2="178" stroke="#999" stroke-dasharray="4"/><text x="304" y="192" fill="#666">GND</text>
+<rect x="284" y="138" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310" y="149" text-anchor="middle" font-weight="bold" fill="#d97706">RLn</text>
+<text x="310" y="160" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="510" y1="90" x2="376.6666666666667" y2="162.66666666666669" stroke="#333"/>
+<line x1="310" y1="200" x2="376.6666666666667" y2="162.66666666666669" stroke="#333"/>
+<line x1="310" y1="90" x2="376.6666666666667" y2="162.66666666666669" stroke="#333"/>
+<line x1="376.6666666666667" y1="174.66666666666669" x2="376.6666666666667" y2="190.66666666666669" stroke="#999" stroke-dasharray="4"/><text x="370.6666666666667" y="204.66666666666669" fill="#666">GND</text>
+<rect x="350.6666666666667" y="150.66666666666669" width="52" height="24" rx="4" fill="#db2777" fill-opacity="0.15" stroke="#db2777"/>
+<text x="376.6666666666667" y="161.66666666666669" text-anchor="middle" font-weight="bold" fill="#db2777">Eif</text>
+<text x="376.6666666666667" y="172.66666666666669" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="510" y1="90" x2="510" y2="150" stroke="#333"/>
+<line x1="510" y1="162" x2="510" y2="178" stroke="#999" stroke-dasharray="4"/><text x="504" y="192" fill="#666">GND</text>
+<rect x="484" y="138" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="510" y="149" text-anchor="middle" font-weight="bold" fill="#d97706">Rload_if</text>
+<text x="510" y="160" text-anchor="middle" font-size="9" fill="#333">50</text>
+<circle cx="510" cy="90" r="5" fill="#111"/><text x="518" y="82" fill="#111" font-weight="bold">if</text>
+<circle cx="510" cy="200" r="5" fill="#111"/><text x="518" y="192" fill="#111" font-weight="bold">lo_n</text>
+<circle cx="510" cy="310" r="5" fill="#111"/><text x="518" y="302" fill="#111" font-weight="bold">lo_p</text>
+<circle cx="510" cy="420" r="5" fill="#111"/><text x="518" y="412" fill="#111" font-weight="bold">vdd</text>
+<circle cx="110" cy="90" r="5" fill="#111"/><text x="118" y="82" fill="#111" font-weight="bold">rf</text>
+<circle cx="310" cy="90" r="5" fill="#111"/><text x="318" y="82" fill="#111" font-weight="bold">outn</text>
+<circle cx="310" cy="200" r="5" fill="#111"/><text x="318" y="192" fill="#111" font-weight="bold">outp</text>
+<circle cx="310" cy="310" r="5" fill="#111"/><text x="318" y="302" fill="#111" font-weight="bold">rs</text>
+<circle cx="310" cy="420" r="5" fill="#111"/><text x="318" y="412" fill="#111" font-weight="bold">tail</text>
+<circle cx="710" cy="90" r="5" fill="#111"/><text x="718" y="82" fill="#111" font-weight="bold">rlo</text>
+</svg>
