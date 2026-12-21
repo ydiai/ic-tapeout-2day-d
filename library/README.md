@@ -31,3 +31,12 @@
 1. 建立 `library/<id>/design.<sp|sv|py>`，遵守驗收程式的規則（sp：各一行 `.param VDD_SCALE=1.0` 與 `.temp 27`；sv：`parameter SEED`；py：第一行 `SEED = 1`）。
 2. 建立 `meta.yaml`：`id, domain, format, title, keywords, summary, expect（量測名稱→[下限, 上限]）, lessons`。
 3. 執行 `pytest`，確認它通過驗收並落在 expect 範圍內。
+
+
+## 獨立 golden 驗收（harness 自己的 testbench）
+涵蓋：同步 FIFO、UART TX、計數器、arbiter（`icflow/golden.py`）。agent 自評 PASS 後再由 harness 驗一次；不適用則報告寫「未套用」。
+
+
+## RTLLM 外部基準（第三方題目）
+`python -m icflow rtllm --rtllm-dir <RTLLM clone> [--only counter_12,Memory] [--limit 5] [--attempts 2]`，或 GitHub Actions「RTLLM 外部基準評測」。
+題庫（MIT）只在執行時 clone，不放進本 repo；50 題中約 40 題的參考解在 iverilog 下可通過，其餘排除並列出原因。報告：`evals/rtllm/report.md`。

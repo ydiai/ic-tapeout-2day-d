@@ -7,28 +7,60 @@ import re
 import shutil
 from pathlib import Path
 
-from . import faultsim, openlane_run as ol
+from . import faultsim, scan_atpg, openlane_run as ol
 from .common import DELIV, STATUS_ICON, WORK, Stage, cfg, guard, have, rw_json, wjson
 
 
 # ------------------------------------------------------------------- 8 DFT
 def dft(c) -> Stage:
     s = Stage(8, "dft", "DFT（Scan / ATPG Report）", 2)
+    rtlp = WORK / "rtl" / "sar_ctrl.v"
+    if rtlp.exists() and have("yosys") and have("iverilog"):
+        try:
+            r = scan_atpg.run(rtlp, c["design"]["name"], WORK / "scan")
+        except Exception as e:          # 不讓 DFT 例外拖垮整個 Day 2；退回舊的近似法
+            r = {"ok": False, "why": f"scan/ATPG 例外：{type(e).__name__}: {e}"}
+        if r.get("ok"):
+            ss = r["scan_sim"]
+            good = (ss.get("scan_mismatches", 1) == 0 and ss.get("scan_flush_errors", 1) == 0 and ss.get("scan_patterns_applied") == r["patterns"]
+                    and r["sat"] and r["aborted"] == 0 and r["test_cov"] >= 98.0)
+            s.write("Scan_ATPG_Report.md", "# Scan / ATPG Report（真實 scan 插入 + SAT 確定性 ATPG + 掃描模式模擬）\n\n"
+                    f"- 結論：{'✅ 通過' if good else '❌ 未達標'}（判準：scan 模擬 0 mismatch、flush test 0 錯、SAT 無 aborted、test coverage ≥ 98%）\n\n"
+                    "## 1. Scan 插入\n"
+                    f"- 在合成後的通用閘級 netlist 上，對每個 flip-flop 的 D 前加 2:1 MUX（`scan_en` 選 `scan_in`/前一級 Q），串成 **1 條 scan chain，長度 {r['chain']}**\n"
+                    "- 新增埠：`scan_en`、`scan_in`、`scan_out`；輸出 `" + c["design"]["name"] + "_scan.v`\n\n"
+                    "## 2. ATPG（全掃描、net 層級 stuck-at）\n"
+                    f"- 故障總數 {r['faults']}；偵測 {r['detected']}；不可測（SAT 證明冗餘）{r['untestable']}；中止 {r['aborted']}\n"
+                    f"- **Fault coverage {r['fault_cov']}%｜Test coverage {r['test_cov']}%**（Test coverage ＝ 偵測 /（總數 − 不可測））\n"
+                    f"- 圖樣：64 筆隨機（先刪掉容易的故障，純隨機覆蓋 {r['rand_cov']}%）+ {r['sat_patterns']} 筆 SAT 確定性圖樣 ＝ {r['patterns']} 筆；可控制輸入 {r['pis']} 個 PI + {r['chain']} 個 flop\n"
+                    f"- 估計掃描測試週期 ≈ {(r['patterns'] + 1) * (r['chain'] + 1) + r['chain']}（(P+1)(L+1)+L）\n"
+                    + (("- 不可測故障：" + "、".join(r["untestable_list"]) + "\n") if r["untestable_list"] else "") +
+                    "\n## 3. 掃描模式模擬（iverilog，對**插入 scan 之後**的 netlist）\n"
+                    f"- Flush test（交替圖樣 shift 2L 週期，scan_out 須為 scan_in 延遲 L 週期）：錯誤 {ss.get('scan_flush_errors')}\n"
+                    f"- 逐一施加 {ss.get('scan_patterns_applied')} 個圖樣（shift-in → 施加 PI 量 PO → capture → shift-out 比對）：mismatch **{ss.get('scan_mismatches')}**\n\n"
+                    "## 範圍與限制（務必閱讀）\n"
+                    "- 用的是 Yosys 通用閘庫與一般 DFF + MUX，**不是 sky130 scan flop（sdfxtp）**；OpenLane 版圖（stage 9~11）使用的是**無 scan 版本**\n"
+                    "- net（stem）層級 stuck-at；沒有 branch fault、transition/at-speed、IDDQ、scan compression、BIST\n"
+                    "- 假設 reset 於測試時為非作用、clk 不進組合邏輯；時脈域/多 chain/lock-up latch 不在範圍\n"
+                    "- SAT 為完備演算法：UNSAT 即真的不可測，因此 test coverage 的分母是證明過的\n")
+            for f in (WORK / "scan" / f"{c['design']['name']}_scan.v", WORK / "scan" / "scan_tb.sv", WORK / "scan" / "atpg_patterns.txt"):
+                s.copy(f)
+            s.metrics = {k: r[k] for k in ("faults", "detected", "untestable", "fault_cov", "test_cov", "patterns", "chain")} | {"scan_mismatches": r["scan_sim"].get("scan_mismatches")}
+            return s.finish("PASS" if good else ("PARTIAL" if not r["sat"] else "FAIL"),
+                            f"scan chain {r['chain']} flop；ATPG test coverage {r['test_cov']}%（{r['patterns']} 圖樣）；掃描模式模擬 mismatch {r['scan_sim'].get('scan_mismatches')}"
+                            "；（通用閘級，版圖為無 scan 版）", "Yosys + PySAT + iverilog")
+        why = r.get("why", "")
+    else:
+        why = "沒有 Day 1 的 RTL 或缺 yosys/iverilog"
     nl = WORK / "netlist.json"
     if not nl.exists():
-        return s.finish("SKIPPED", "沒有 Day 1 的閘級 netlist（先跑 Day 1）", "—")
+        return s.finish("SKIPPED", f"{why}；也沒有閘級 netlist（先跑 Day 1）", "—")
     r = faultsim.analyze(nl, c["design"]["name"])
-    s.write("Scan_ATPG_Report.md", "# Scan / ATPG Report（近似：隨機圖樣 stuck-at 故障模擬）\n\n"
-            "> **範圍聲明**：全掃描假設，flop 的 Q 當偽輸入、D/EN 當偽輸出；**沒有真正的 scan 插入、沒有 deterministic ATPG**"
-            "（開源流程無成熟 ATPG）。數字代表「隨機圖樣可測試性趨勢」，不等於商用 ATPG 的 test coverage。\n\n"
-            f"- 故障總數（stuck-at-0/1，排除 clk/reset）：{r['faults']}；偵測：{r['detected']}；**覆蓋率 {r['coverage_pct']}%**\n"
-            f"- flip-flop：{r['flops']} → 建議 1 條 scan chain，長度 {r['flops']}\n"
-            f"- 圖樣數趨於平緩約 {r['patterns_for_plateau']}；估計 scan 測試週期 ≈ {r['scan_test_cycles_est']}（(P+1)(L+1)+L）\n\n"
-            "## 覆蓋率曲線\n| 隨機圖樣數 | 覆蓋率 |\n|---|---|\n" + "\n".join(f"| {k} | {p}% |" for k, p in r["curve"]) +
-            f"\n\n## 未偵測故障（{r['undetected_count']}）\n" + ("\n".join(f"- {n} sa{v}" for n, v in r["undetected"]) or "（無）") +
-            "\n\n## 建議的 scan 插入方式（待 sky130 scan flop 對映）\n- 以 `sky130_fd_sc_hd__sdfxtp` 類 scan flop 取代，SE/SI 串成單一 chain；OpenLane 目前流程未內建此步驟。")
-    s.metrics = {k: r[k] for k in ("faults", "detected", "coverage_pct", "flops", "scan_test_cycles_est")}
-    return s.finish("PARTIAL", f"隨機圖樣 stuck-at 覆蓋 {r['coverage_pct']}%（{r['faults']} 故障）；無真 ATPG/scan 插入", "faultsim（自製）")
+    s.write("Scan_ATPG_Report.md", "# Scan / ATPG Report（退回近似：隨機圖樣 stuck-at 故障模擬）\n\n"
+            f"> 真實 scan/ATPG 未能執行：{why}\n> 以下為全掃描假設的隨機圖樣近似，沒有 scan 插入、沒有 deterministic ATPG。\n\n"
+            f"- 故障總數：{r['faults']}；偵測：{r['detected']}；覆蓋率 {r['coverage_pct']}%；flip-flop：{r['flops']}\n")
+    s.metrics = {k: r[k] for k in ("faults", "detected", "coverage_pct", "flops")}
+    return s.finish("PARTIAL", f"退回近似：隨機圖樣覆蓋 {r['coverage_pct']}%（{why}）", "faultsim（自製）")
 
 
 # --------------------------------------------------------- 9 physical design

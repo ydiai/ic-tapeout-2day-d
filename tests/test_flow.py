@@ -103,7 +103,7 @@ print("B", st.status, llm.n, st.metrics["used_reference_rtl"])
 ''' % str(SRC)
     r = subprocess.run([sys.executable, "-c", code], env={**os.environ, "IC_ROOT": str(tmp_path)}, capture_output=True, text=True)
     assert "A PASS 2 False" in r.stdout, r.stdout + r.stderr          # 第二輪修好
-    assert "B PARTIAL 3 True" in r.stdout, r.stdout + r.stderr        # 三輪都壞 → 參考 RTL，且明確標 PARTIAL
+    assert "B PARTIAL 4 True" in r.stdout, r.stdout + r.stderr        # 四輪都壞 → 參考 RTL，且明確標 PARTIAL
 
 
 # ---------------------------------------------------------------- issue_generator_agent
@@ -806,3 +806,137 @@ def test_golden_not_applicable_for_non_fifo():
     from icflow import golden
     r = golden.check({"x.sv": "module adder(input a, input b, output y); assign y=a&b; endmodule"})
     assert not r["applicable"] and r["ok"]
+
+
+# ---------------------------------------------------------------- 真 scan 插入 + SAT ATPG
+@need
+def test_scan_atpg_reference_rtl(tmp_path):
+    pytest.importorskip("pysat")
+    from icflow import scan_atpg
+    r = scan_atpg.run(SRC / "templates/rtl_reference.v", "sar_ctrl", tmp_path)
+    assert r["ok"] and r["sat"], r
+    assert r["test_cov"] >= 98 and r["aborted"] == 0
+    assert r["scan_sim"]["scan_mismatches"] == 0 and r["scan_sim"]["scan_flush_errors"] == 0
+    assert r["scan_sim"]["scan_patterns_applied"] == r["patterns"] and r["chain"] > 5
+    # 弄壞 scan chain 的一段：掃描模式模擬必須抓到
+    import re
+    from icflow.common import sh
+    v = (tmp_path / "sar_ctrl_scan.v").read_text()
+    m = re.search(r"assign (_\d+_) = scan_en \? (\S+) : (\S+);", v)
+    (tmp_path / "bad.v").write_text(v.replace(m.group(0), f"assign {m.group(1)} = scan_en ? 1'b0 : {m.group(3)};", 1))
+    sh(["iverilog", "-g2012", "-o", "bad.vvp", "bad.v", "scan_tb.sv"], tmp_path, 60)
+    out = sh(["vvp", "bad.vvp"], tmp_path, 60)[1]
+    assert "scan_mismatches = 0" not in out and "scan_flush_errors = 0" not in out
+
+
+@need
+def test_atpg_proves_redundant_fault_untestable(tmp_path):
+    pytest.importorskip("pysat")
+    from icflow import scan_atpg
+    (tmp_path / "r.v").write_text("module t(input clk, input rst_n, input a, input b, output reg q);\n"
+                                  "  wire red = (a & b) | (a & ~b) | ~a;   // 恆為 1 的冗餘邏輯\n"
+                                  "  always @(posedge clk or negedge rst_n) if (!rst_n) q <= 0; else q <= red & a;\nendmodule\n")
+    r = scan_atpg.run(tmp_path / "r.v", "t", tmp_path / "o")
+    assert r["ok"] and r["scan_sim"]["scan_mismatches"] == 0
+
+
+# ---------------------------------------------------------------- golden：UART / 計數器 / arbiter
+CNT_SRC = """module cnt #(parameter W=4)(input clk, input rst_n, input en, output reg [W-1:0] count);
+  always @(posedge clk or negedge rst_n) if (!rst_n) count <= 0; else if (en) count <= count + 1;
+endmodule
+"""
+ARB_SRC = """module rr_arb #(parameter N=4)(input clk, input rst_n, input [N-1:0] req, output reg [N-1:0] grant);
+  reg [$clog2(N)-1:0] last; integer i; reg found; reg [$clog2(N)-1:0] idx;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin grant <= 0; last <= N-1; end
+    else begin
+      grant <= 0; found = 0;
+      for (i = 1; i <= N; i = i + 1) begin
+        idx = (last + i) % N;
+        if (!found && req[idx]) begin grant[idx] <= 1'b1; last <= idx; found = 1; end
+      end
+    end
+  end
+endmodule
+"""
+
+
+@need
+def test_golden_uart_counter_arbiter_pass_and_dispatch():
+    from icflow import golden
+    uart = (SRC / "library/digital_uart_tx/design.sv").read_text(encoding="utf-8")
+    for files, kind, txt in (({"d.sv": uart}, "uart_tx", ""), ({"c.sv": CNT_SRC}, "counter", ""), ({"a.sv": ARB_SRC}, "arbiter", "round robin")):
+        r = golden.check(files, seeds=(1,), text=txt)
+        assert r["applicable"] and r["ok"] and r["kind"] == kind, (kind, r.get("errors"), r.get("why"))
+
+
+@need
+@pytest.mark.parametrize("which,old,new,txt", [
+    ("uart", "assign ready = (state == IDLE);", "assign ready = 1'b1;", ""),
+    ("uart", "if (cnt == CPB - 1) begin", "if (cnt == CPB - 2) begin", ""),
+    ("uart", "shreg <= {1'b1, data, 1'b0};", "shreg <= {1'b0, data, 1'b0};", ""),
+    ("cnt", "else if (en) count <= count + 1;", "else count <= count + 1;", ""),
+    ("cnt", "count + 1", "count + 2", ""),
+    ("cnt", "if (!rst_n) count <= 0; else", "if (0) count <= 0; else", ""),
+    ("arb", "grant <= 0; found = 0;", "grant <= 0; found = 0; grant[0] <= req[0] && req[1];", "round robin"),
+    ("arb", "last <= idx;", "last <= N-1;", "round robin"),
+    ("arb", "if (!found && req[idx])", "if (!found)", "round robin"),
+])
+def test_golden_new_kinds_catch_mutants(which, old, new, txt):
+    from icflow import golden
+    src = {"uart": (SRC / "library/digital_uart_tx/design.sv").read_text(encoding="utf-8"), "cnt": CNT_SRC, "arb": ARB_SRC}[which]
+    assert old in src
+    r = golden.check({"x.sv": src.replace(old, new, 1)}, seeds=(1,), text=txt)
+    assert r["applicable"] and not r["ok"], (which, old)
+
+
+@need
+def test_golden_fixed_priority_arbiter_not_failed_when_fairness_not_required():
+    from icflow import golden
+    r = golden.check({"a.sv": ARB_SRC.replace("last <= idx;", "last <= N-1;")}, seeds=(1,), text="fixed priority")
+    assert r["ok"]
+
+
+# ---------------------------------------------------------------- RTLLM 評測器（用假的題庫，不連網）
+@need
+def test_rtllm_evaluator_with_fake_bench(tmp_path):
+    from icflow import rtllm
+    d = tmp_path / "Control" / "Counter" / "cnt3"
+    d.mkdir(parents=True)
+    (d / "design_description.txt").write_text("Please act as a verilog designer.\nModule name:  \n    cnt3\nInput ports: clk, rst_n\nOutput: out[2:0]\n")
+    good = "module cnt3(input clk, input rst_n, output reg [2:0] out);\n always @(posedge clk or negedge rst_n) if(!rst_n) out<=0; else out<=out+1;\nendmodule\n"
+    (d / "verified_cnt3.v").write_text(good.replace("module cnt3", "module verified_cnt3"))
+    (d / "testbench.v").write_text("module tb; reg clk=0, rst_n=0; wire [2:0] out; integer e=0;\n cnt3 dut(.clk(clk),.rst_n(rst_n),.out(out)); always #5 clk=~clk;\n"
+                                   "initial begin #12 rst_n=1; #24; if (out !== 3) e=e+1; if (e==0) $display(\"===========Your Design Passed===========\"); else $display(\"===========Failed===========\"); $finish; end endmodule\n")
+    ds = rtllm.discover(tmp_path)
+    assert [x["module"] for x in ds] == ["cnt3"] and ds[0]["category"] == "Control"
+    assert all(s["ok"] for s in rtllm.sanity(ds))
+
+    class L:
+        def __init__(s, seq): s.seq, s.n = seq, 0
+        def complete(s, sy, u, max_tokens=0, tag=""):
+            s.n += 1; return "```verilog\n" + s.seq[min(s.n - 1, len(s.seq) - 1)] + "```"
+    bad = good.replace("out+1", "out+2")
+    r = rtllm.evaluate(L([bad, good]), tmp_path)
+    assert r["rows"][0]["func"] and r["rows"][0]["attempts"] == 2
+    r = rtllm.evaluate(L([bad]), tmp_path)
+    assert not r["rows"][0]["func"]
+    assert "0/1" in rtllm.report(r) or "(0.0%)" in rtllm.report(r)
+
+
+# ---------------------------------------------------------------- LLM 回覆解析（截斷 / 怪副檔名 / 無 fence）
+def test_extract_code_variants():
+    from icflow.solver_agent import extract_code
+    net = "* t\nV1 a 0 1\nR1 a 0 1k\n.tran 1n 1u\n.end\n"
+    f, d = extract_code(f"好的\n```spice name=mixer.cir\n{net}```\n", "sp")
+    assert list(f) == ["solution.sp"] and not d.get("truncated")
+    f, d = extract_code(f"```ngspice\n{net}```", "sp")
+    assert f and not d.get("truncated")
+    f, d = extract_code(f"```spice name=solution.sp\n{net[:-5]}", "sp")          # 沒收尾 + 沒有 .end ＝ 被截斷
+    assert f and d.get("truncated")
+    f, d = extract_code(net, "sp")                                                # 完全沒有 fence
+    assert f and d.get("no_fence_raw")
+    f, d = extract_code("抱歉，我無法……", "sp")
+    assert not f and d["fences"] == 0
+    f, d = extract_code("```verilog\nmodule a; endmodule\n```", "sv")
+    assert f and "solution.sv" in f

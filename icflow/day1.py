@@ -98,11 +98,18 @@ def rtl(c, llm, mock: bool) -> Stage:
     f = work / "sar_ctrl.v"
     feedback, hist, used_ref = "", [], False
     lint, sim = {"errors": 1, "warnings": [], "log": ""}, {"ok": False, "why": "", "log": "", "res": {}}
-    for n in range(1, 4):
+    RTL_SYS = ("你是 RTL 工程師。只輸出一個 ```verilog name=sar_ctrl.v 區塊（完整可合成 module）與一行 // 註解；不要其他文字。\n"
+               "硬性規則：(1) module 名稱與埠名/位寬必須與介面完全一致；(2) 非同步低有效 reset：`always @(posedge clk or negedge rst_n)`，reset 時所有輸出暫存器清 0（busy/done 為 0）；"
+               "(3) 只用可合成 Verilog-2001 語法，不用 initial/#delay/$display；(4) 每個 case 要有 default；(5) done 只維持 1 個 cycle；"
+               "(6) 逐位元 SAR：先把 MSB 試探為 1 並送出 dac，等 cmp 穩定一個 cycle 後依 cmp 決定該位保留或清除，再試探下一位；轉換總延遲必須 ≤ 20 cycles；"
+               "(7) 轉換中 start 要被忽略；中途 reset 後 busy 必須清 0 且可再次轉換。")
+    prev_code = ""
+    for n in range(1, 5):
         try:
-            txt = llm.complete("你是 RTL 工程師。只輸出一個 ```verilog name=sar_ctrl.v 區塊（完整可合成 module）與一行 // 註解；不要其他文字。",
-                               f"依下列規格寫 module sar_ctrl。\n{_contract(c)}\n" + (f"\n上一輪問題（請修正）：\n{feedback}\n" if feedback else ""),
-                               max_tokens=1500, tag=f"rtl#{n}")
+            small = f"\n上一輪的程式（請在這份基礎上只修必要處，不要整份重寫）：\n```verilog\n{prev_code}\n```\n" if prev_code else ""
+            txt = llm.complete(RTL_SYS,
+                               f"依下列規格寫 module sar_ctrl。\n{_contract(c)}\n" + small + (f"\n上一輪問題（請修正）：\n{feedback}\n" if feedback else ""),
+                               max_tokens=1800, tag=f"rtl#{n}")
             code = next(iter(fence_files(txt).values()), "")
         except BudgetExceeded as e:
             hist.append(f"attempt {n}: 略過（{e}）")
@@ -112,6 +119,7 @@ def rtl(c, llm, mock: bool) -> Stage:
             hist.append(f"attempt {n}: 格式錯誤")
             continue
         f.write_text(code, encoding="utf-8")
+        prev_code = code
         lint = _lint(f, work)
         sim = _golden_sim(f, work) if lint["errors"] == 0 else {"ok": False, "why": "lint 有 error", "log": lint["log"], "res": {}}
         hist.append(f"attempt {n}: lint errors={lint['errors']} warnings={len(lint['warnings'])}；黃金 TB={'PASS' if sim['ok'] else 'FAIL'} {sim['res']}")

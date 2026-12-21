@@ -188,7 +188,8 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
                 break
         for m in re.finditer(r"(?im)^\s*let\s+(\w+)\s*=\s*[-+]?\d[\d.]*(?:e[-+]?\d+)?\s*$", src):
             if m.group(1) in metrics:
-                e.append(f"`let {m.group(1)} = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到")
+                e.append(f"`let {m.group(1)} = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到"
+                         + MEAS_HINT.get(re.sub(r"_(ghz|mhz|khz|hz|db|dbm|mw|v|mv)$", "", m.group(1).lower()), ""))
         for n, line in enumerate(src.splitlines(), 1):
             m = re.match(r"(?i)\s*\.model\s+\S+\s+(\w+)", line)
             if m and m.group(1).lower() not in MODEL_TYPES:
@@ -299,6 +300,49 @@ def src_hint(log: str, files: dict | None) -> str:
     return "出錯的原始碼：" + "；".join(out) + "。請改寫這些行（iverilog -g2012 不支援的語法請換成簡單寫法）" if out else ""
 
 
+MEAS_HINT = {   # 常見「看似只是參數、其實要量」的 spec 該怎麼量（只在被抓到硬寫時附在回饋裡）
+    "rf_freq": "（頻率：對輸出做 tran 後用 meas 量相鄰上升緣時間差取倒數，或 `fft` 找峰值頻率；輸入源頻率若是設計參數，也要由量測結果反算，不能直接填）",
+    "lo_freq": "（LO 頻率同理：量 LO 節點的週期；不能把 .param 的值直接當結果）",
+    "iip3": "（IIP3：雙音 tran → `fft` 取基頻與 2f1-f2 的幅度，IIP3 = Pin + (P_fund − P_im3)/2；或兩個不同輸入功率下量測 P_fund 與 P_im3 外插）",
+    "noise_figure": "（NF：`.noise` 分析取輸出雜訊與增益，NF = 10·log10(總輸出雜訊 / 僅來自訊號源電阻的輸出雜訊)；ngspice 的 `noise` 向量可用 `print onoise_total`）",
+    "nf": "（NF：用 `.noise` 分析，見 noise_figure 的作法）",
+}
+
+LANG_EXT = {"sp": ".sp", "spice": ".sp", "ngspice": ".sp", "cir": ".sp", "net": ".sp", "netlist": ".sp", "text": None, "": None,
+            "sv": ".sv", "systemverilog": ".sv", "verilog": ".sv", "v": ".sv", "py": ".py", "python": ".py"}
+
+
+def extract_code(txt: str, fmt: str):
+    """從 LLM 回覆取出程式檔。回傳 (files, 診斷)。容忍：副檔名/語言標記五花八門（.cir/.spice/verilog…）、
+    最後一個區塊沒有收尾 ```（被長度截斷）、完全沒有 fence 但內容明顯是 netlist。診斷用於回饋與報告。"""
+    want = EXT[fmt]
+    files = {}
+    for m in re.finditer(r"```([A-Za-z][\w+-]*)?(?:[ \t]+name=([\w.\-]+))?[ \t]*\n(.*?)(?:```|\Z)", txt, re.S):
+        lang, name, body = (m.group(1) or "").lower(), m.group(2), m.group(3)
+        closed = m.group(0).rstrip().endswith("```") and len(m.group(0)) > 3 + len(body) - 1 and m.group(0).endswith("```")
+        ext = LANG_EXT.get(lang)
+        if name and "." in name:
+            ext = "." + name.rsplit(".", 1)[1].lower()
+            ext = LANG_EXT.get(ext[1:], ext) if ext != want else want
+        if ext is None and want == ".sp" and re.search(r"^\s*\.(end|tran|ac|dc|param|model)\b", body, re.M | re.I):
+            ext = ".sp"
+        if ext != want or not body.strip():
+            continue
+        files[name if name and name.endswith(want) else f"solution{want}"] = body
+        if not closed:
+            files["__truncated__"] = "1"
+    diag = {"chars": len(txt), "head": txt.strip()[:160].replace("\n", " ⏎ "), "fences": txt.count("```")}
+    if not files and fmt == "sp" and re.search(r"^\s*\.end\s*$", txt, re.M | re.I) and re.search(r"^\s*\.(tran|ac|dc)\b", txt, re.M | re.I):
+        files[f"solution{want}"] = txt.strip() + "\n"        # 沒用 fence 但整段就是 netlist
+        diag["no_fence_raw"] = True
+    trunc = files.pop("__truncated__", None)
+    if trunc:
+        diag["truncated"] = True
+    if fmt == "sp" and files and not any(re.search(r"^\s*\.end\s*$", v, re.M | re.I) for v in files.values()):
+        diag["truncated"] = True       # netlist 沒有 .end ＝ 幾乎一定是被截斷
+    return files, diag
+
+
 def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict | None = None) -> str:
     if static:
         return "靜態檢查未過：" + "；".join(static)
@@ -353,16 +397,24 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
                                max_tokens=2600, tag=f"solve#{n}")
         except BudgetExceeded as e:
             hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
-        files = fence_files(txt)
-        files = {(k if "." in k else f"solution{EXT[fmt]}"): v for k, v in files.items()}
-        files = {k: v for k, v in files.items() if k.endswith((".sp", ".sv", ".py"))}
-        st = static_checks(files, fmt, issue["acceptance"]["metrics"]) if files else ["沒有程式碼區塊"]
+        files, diag = extract_code(txt, fmt)
+        if not files:
+            if diag["fences"] == 1 or (diag["fences"] % 2 == 1):
+                st = [f"回覆被截斷或程式碼區塊沒有收尾（共 {diag['chars']} 字元、{diag['fences']} 個 ``` 標記）：請縮短輸出——精簡註解、只保留必要元件與量測，並確保最後以 ``` 收尾"]
+            elif diag["chars"] < 40:
+                st = [f"回覆幾乎是空的（{diag['chars']} 字元）"]
+            else:
+                st = [f"沒有可用的程式碼區塊：請只輸出一個 ```{ {'sp': 'spice', 'sv': 'systemverilog', 'py': 'python'}[fmt] } name=solution{EXT[fmt]} 區塊（你的回覆開頭是：{diag['head'][:80]}）"]
+        else:
+            st = static_checks(files, fmt, issue["acceptance"]["metrics"])
+            if diag.get("truncated") and not st:
+                st = [f"程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 {diag['chars']} 字元）：請縮短輸出並確保以 .end 結尾"]
         runs = [] if st else run_scenarios(files, fmt)
         rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
         ok = not st and all(r["status"] == "PASS" for r in rows)
         gold = None
         if ok and fmt == "sv":      # 獨立驗收：agent 自評 PASS 之後，再用 harness 自己的 testbench 驗一次（FIFO 類；不適用則略過）
-            gold = golden.check(files)
+            gold = golden.check(files, text=base_brief)
             if gold["applicable"] and not gold["ok"]:
                 ok = False
         cur = {"files": files, "static": st, "runs": runs, "rows": rows, "ok": ok, "attempt": n, "golden": gold}
@@ -370,14 +422,14 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
         hist.append({"attempt": n, "llm": (f"{getattr(llm, 'last_provider', '')}/{getattr(llm, 'last_model', '')}" if getattr(llm, "last_provider", "") else ""),
-                     "static": st, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
+                     "static": st, "raw": {k: diag[k] for k in ("chars", "fences", "head")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
         if gold and gold["applicable"] and not gold["ok"]:
             feedback += ("\n\n獨立驗收（harness 自己的 testbench，與你自己寫的 tb 無關）未通過：" + "；".join(gold["errors"][:6]) +
-                         "。它以參考模型逐週期檢查：滿/空旗標需剛好在 D 筆/0 筆、滿了寫入與空了讀取必須被忽略、中途 reset 後回到空且不得吐出舊資料、"
-                         "連續讀寫每週期各傳 1 筆。請修正 DUT（不是改 tb）。")
+                         "。它以 harness 自己的 cycle-accurate 參考模型逐週期檢查（FIFO：旗標/資料/邊界/reset/吞吐；UART：frame 格式與位元時序；"
+                         "計數器：逐週期計數與 reset；arbiter：one-hot/無請求不授權/持續請求必有授權）。請修正 DUT（不是改 tb）。")
     return {"issue_id": issue["id"], "title": issue["title"], "format": fmt, "tool": tool, "attempts": len(hist), "history": hist, "library": lib_ids,
             "passed": bool(best and best["ok"]), "best": best, "golden": (best or {}).get("golden"), "scenarios": [s[0] for s in SCEN[fmt]]}
 
@@ -412,15 +464,18 @@ def save(res: dict, issue: dict) -> Path:
         if not g["applicable"]:
             L += [f"- 未套用：{g['why']}（此題只有 agent 自己寫的 testbench 把關）"]
         else:
-            L += [f"- 結論：{'✅ 通過' if g['ok'] else '❌ 未通過'}｜DUT 模組 `{g['info']['module']}`，深度 {g['info']['D']}、位寬 {g['info']['W']}｜讀取模式：{g.get('mode', '—')}",
-                  "- 檢查：逐週期資料/旗標比對（參考模型不信任 DUT 旗標）、容量邊界、滿寫/空讀被忽略、中途 reset、連續讀寫吞吐（3 組 seed）"]
+            kind = {"fifo": "同步 FIFO", "uart_tx": "UART TX", "counter": "計數器", "arbiter": "arbiter"}.get(g.get("kind"), g.get("kind", ""))
+            L += [f"- 結論：{'✅ 通過' if g['ok'] else '❌ 未通過'}｜類型：{kind}｜DUT 模組 `{g['info']['module']}`｜{g.get('mode', '—')}",
+                  "- 檢查：以 harness 自己的 cycle-accurate 參考模型逐週期驗證（不信任 DUT 輸出/旗標），3 組 seed、含中途 reset 與邊界情境"]
             L += [f"  - {x}" for x in g.get("errors", [])]
             if g["ok"] and g.get("runs"):
-                L += [f"- 吞吐（連續讀寫 2000 週期）：{g['runs'][0].get('golden_stream_pct')}%；模擬 {g['runs'][0].get('golden_cycles')} 週期 × {len(g['runs'])} seed"]
+                L += [f"- 模擬統計（seed 1）：{', '.join(f'{k}={v}' for k, v in g['runs'][0].items() if k not in ('golden_done',))}"]
     L += ["", "## 嘗試紀錄"]
     for h in res["history"]:
         L.append(f"- 第 {h['attempt']} 輪" + (f"（LLM：{h['llm']}）" if h.get("llm") else "") + "：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
                                               h.get("note") or "；".join(f"{s['name']}={s['worst']}({s['status']})" for s in h["specs"])))
+        if h.get("static") and h.get("raw") and any(k in " ".join(h["static"]) for k in ("沒有可用", "截斷", "空的")):
+            L.append(f"  - LLM 原始回覆診斷：{h['raw']['chars']} 字元、{h['raw']['fences']} 個 ``` 標記；開頭：`{h['raw']['head'][:120]}`")
     if b["static"]:
         L += ["", "## 最後一輪的靜態檢查問題", *[f"- {x}" for x in b["static"]]]
     L += ["", "## 檔案", *[f"- `{k}`" for k in b["files"]], "", "## 各情境工具輸出（末段）"]

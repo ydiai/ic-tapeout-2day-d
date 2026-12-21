@@ -53,9 +53,14 @@ def _load_issue_for_rerun(key: str):
     return issue, Path(d) / f"{base}.md"
 
 
+def _json_dumps(o):
+    import json
+    return json.dumps(o, ensure_ascii=False, indent=1, default=str)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="icflow")
-    ap.add_argument("cmd", choices=["day1", "day2", "auto", "mail", "issue", "solve", "challenge"])
+    ap.add_argument("cmd", choices=["day1", "day2", "auto", "mail", "issue", "solve", "challenge", "rtllm"])
     ap.add_argument("--mode", choices=["auto", "user"], default="auto", help="issue 指令：auto=agent 自主出題；user=使用者提供規格")
     ap.add_argument("--domain", choices=issue_agent.DOMAINS)
     ap.add_argument("--issue-json", help="solve 指令：issue 的 .json 路徑")
@@ -63,6 +68,10 @@ def main(argv=None):
     ap.add_argument("--solution-dir", help="mail 指令：寄出驗收結果資料夾")
     ap.add_argument("--selftest", choices=["sp", "sv", "py"], help="challenge --mock：用管線自我測試題（解答真的會被工具驗收）")
     ap.add_argument("--issue-file", help="mail 指令：寄出指定的 issue .md（含 .json 附件）")
+    ap.add_argument("--rtllm-dir", help="rtllm 指令：RTLLM repo 的本機路徑（git clone https://github.com/hkust-zhiyao/RTLLM）")
+    ap.add_argument("--only", help="rtllm 指令：只跑這些題目或類別，逗號分隔（如 counter_12,Memory）")
+    ap.add_argument("--limit", type=int, help="rtllm 指令：最多跑幾題")
+    ap.add_argument("--attempts", type=int, default=2, help="rtllm 指令：每題最多幾輪（預設 2）")
     ap.add_argument("--spec-file")
     ap.add_argument("--spec-text", default="")
     ap.add_argument("--min-difficulty", type=int)
@@ -88,6 +97,26 @@ def main(argv=None):
         if out:
             with open(out, "a", encoding="utf-8") as f:
                 f.write(f"issue_file={md}\nissue_title={i['id']} {i['title']}\nissue_domain={i['domain']}\n")
+        return
+    if a.cmd == "rtllm":
+        from . import rtllm
+        if not a.rtllm_dir:
+            sys.exit("rtllm 需要 --rtllm-dir")
+        root = Path(a.rtllm_dir)
+        outd = Path(ROOT_ISSUES()).parent / "evals" / "rtllm"
+        outd.mkdir(parents=True, exist_ok=True)
+        if a.mock:        # 只驗證題庫在本機模擬器下可用，不呼叫 LLM
+            ds = rtllm.discover(root)
+            san = rtllm.sanity(ds)
+            ok = [x["name"] for x in san if x["ok"]]
+            print(f"RTLLM 題庫 {len(ds)} 題；參考解在 iverilog 下可通過 {len(ok)} 題；排除：" + ", ".join(f"{x['name']}({x['why']})" for x in san if not x["ok"]))
+            return
+        res = rtllm.evaluate(get_llm(False, Ledger("rtllm", int(os.environ.get("IC_RTLLM_TOKENS", "600000")))), root,
+                             [x for x in (a.only or "").split(",") if x] or None, a.limit, a.attempts)
+        (outd / "report.md").write_text(rtllm.report(res), encoding="utf-8")
+        (outd / "results.json").write_text(_json_dumps(res), encoding="utf-8")
+        rows = res["rows"]
+        print(f"RTLLM：{sum(r['func'] for r in rows)}/{len(rows)} 題功能通過 → {outd / 'report.md'}")
         return
     if a.cmd in ("solve", "challenge"):
         import json as _json
