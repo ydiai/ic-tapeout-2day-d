@@ -3,11 +3,11 @@
   "dead": {
     "gemini:gemini-3.8-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
-      "day": "2026-12-20"
+      "day": "2026-12-21"
     },
     "gemini:gemini-3.6-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
-      "day": "2026-12-20"
+      "day": "2026-12-21"
     },
     "mistral": {
       "why": "mistral 額度/帳務不足（402）",
@@ -16,7 +16,7 @@
   },
   "calls": {},
   "tokens": {
-    "groq": 27326,
+    "groq": 43202,
     "gemini:gemini-3.6-flash": 34308,
     "gemini:gemini-3.8-flash": 1806
   }

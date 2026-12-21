@@ -1,0 +1,40 @@
+{
+  "name": "Type-II Charge-Pump PLL Jitter Budget for 2.5 GHz AI Accelerator Clock",
+  "process": "65 nm CMOS, 1.2 V nominal core supply, 2‑metal‑layer MIM caps for VCO tank.",
+  "brief": "area_um2: <= 1200；total_power_mw: <= 45；pin_count: <= 30",
+  "specs": [
+    {
+      "name": "lock_time_ns",
+      "op": "<=",
+      "target": 1000,
+      "unit": "ns"
+    },
+    {
+      "name": "ref_noise_db_per_hz",
+      "op": "<=",
+      "target": -150,
+      "unit": "dBc/Hz"
+    },
+    {
+      "name": "cp_mismatch_ppm",
+      "op": "<=",
+      "target": 30,
+      "unit": "ppm"
+    },
+    {
+      "name": "vco_phase_noise_db_per_hz",
+      "op": "between",
+      "target": [
+        -115,
+        -105
+      ],
+      "unit": "dBc/Hz"
+    },
+    {
+      "name": "jitter_rms_fs",
+      "op": "<=",
+      "target": 150,
+      "unit": "fs"
+    }
+  ]
+}

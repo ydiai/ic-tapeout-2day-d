@@ -187,5 +187,12 @@
     "theme": "bandgap_reference",
     "domain": "analog",
     "date": "2026-12-21"
+  },
+  {
+    "id": "ISS-20261222-028",
+    "title": "Type-II Charge-Pump PLL Jitter Budget for 2.5 GHz AI Accelerator Clock",
+    "theme": "PLL jitter budgeting with lock‑time, reference noise, CP mismatch and VCO phase noise contributions",
+    "domain": "mixed",
+    "date": "2026-12-22"
   }
 ]
