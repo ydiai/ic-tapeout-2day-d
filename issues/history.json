@@ -194,5 +194,12 @@
     "theme": "PLL jitter budgeting with lock‑time, reference noise, CP mismatch and VCO phase noise contributions",
     "domain": "mixed",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-029",
+    "title": "Async FIFO with Gray-Code Pointers across Dual Clock Domains",
+    "theme": "CDC correctness, conservative empty/full flags, MTBF estimation",
+    "domain": "digital",
+    "date": "2026-12-22"
   }
 ]

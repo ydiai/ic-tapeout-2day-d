@@ -1,0 +1,46 @@
+{
+  "name": "Async FIFO with Gray-Code Pointers across Dual Clock Domains",
+  "process": "28nm CMOS digital standard‑cell library, typical Vdd=1.0 V, max frequency 500 MHz per domain",
+  "brief": "max_area_um2: 1200；max_power_mw: 150；max_io_pins: 30",
+  "specs": [
+    {
+      "name": "write_clock_freq_mhz",
+      "op": "<=",
+      "target": 300,
+      "unit": "MHz"
+    },
+    {
+      "name": "read_clock_freq_mhz",
+      "op": "<=",
+      "target": 250,
+      "unit": "MHz"
+    },
+    {
+      "name": "fifo_depth_entries",
+      "op": "between",
+      "target": [
+        48,
+        80
+      ],
+      "unit": "entries"
+    },
+    {
+      "name": "gray_sync_stages_cnt",
+      "op": ">=",
+      "target": 2,
+      "unit": "stages"
+    },
+    {
+      "name": "empty_full_margin_percent",
+      "op": "<=",
+      "target": 5,
+      "unit": "%"
+    },
+    {
+      "name": "mtbf_hours",
+      "op": ">=",
+      "target": 1000,
+      "unit": "hours"
+    }
+  ]
+}

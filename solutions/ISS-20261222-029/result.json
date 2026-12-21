@@ -1,0 +1,203 @@
+{
+  "issue_id": "ISS-20261222-029",
+  "title": "Async FIFO with Gray-Code Pointers across Dual Clock Domains",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 8628 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 8628,
+        "fences": 1,
+        "head": "```systemverilog name=solution.sv ⏎ // Async FIFO (64‑entry, 32‑bit) with 2‑stage Gray‑code pointer synchronizers. ⏎ // Testbench generates independent write/read c",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_depth_entries",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "gray_sync_stages_cnt",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_percent",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_hours",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 6566,
+        "fences": 2,
+        "head": "```systemverilog name=solution.sv ⏎ // Async FIFO 64‑entry ×32‑bit, dual‑clock with Gray‑code pointer sync (2‑stage) ⏎ // Testbench drives random jittered clocks, c",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_depth_entries",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "gray_sync_stages_cnt",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_percent",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_hours",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 8336,
+        "fences": 1,
+        "head": "```systemverilog name=solution.sv ⏎ // Async FIFO with Gray‑code pointer synchronizer ⏎ // Design parameters chosen to meet spec and allow metric extraction in TB ⏎ m",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_depth_entries",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "gray_sync_stages_cnt",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_percent",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_hours",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "write_clock_freq_mhz",
+      "op": "<=",
+      "target": 300,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "read_clock_freq_mhz",
+      "op": "<=",
+      "target": 250,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "fifo_depth_entries",
+      "op": "between",
+      "target": [
+        48,
+        80
+      ],
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "gray_sync_stages_cnt",
+      "op": ">=",
+      "target": 2,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "empty_full_margin_percent",
+      "op": "<=",
+      "target": 5,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "mtbf_hours",
+      "op": ">=",
+      "target": 1000,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}
