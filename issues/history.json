@@ -173,5 +173,12 @@
     "theme": "Async FIFO with Gray-code CDC across uncoordinated multi-GHz clocks",
     "domain": "digital",
     "date": "2026-12-21"
+  },
+  {
+    "id": "ISS-20261221-026",
+    "title": "2.4 GHz Down-Conversion Gilbert Cell Active Mixer Design",
+    "theme": "Direct/Low-IF Down-Conversion RF Front-End",
+    "domain": "rf",
+    "date": "2026-12-21"
   }
 ]

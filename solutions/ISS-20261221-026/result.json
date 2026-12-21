@@ -1,0 +1,185 @@
+{
+  "issue_id": "ISS-20261221-026",
+  "title": "2.4 GHz Down-Conversion Gilbert Cell Active Mixer Design",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "`let rf_freq_ghz = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到",
+        "`let lo_freq_ghz = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到",
+        "`let iip3_dbm = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到",
+        "`let noise_figure_db = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到"
+      ],
+      "specs": [
+        {
+          "name": "rf_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lo_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "conversion_gain_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "noise_figure_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "rf_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lo_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "conversion_gain_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "noise_figure_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "沒有程式碼區塊"
+      ],
+      "specs": [
+        {
+          "name": "rf_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lo_freq_ghz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "conversion_gain_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "noise_figure_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "rf_freq_ghz",
+      "op": ">=",
+      "target": 2.4,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "lo_freq_ghz",
+      "op": ">=",
+      "target": 2.3,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "conversion_gain_db",
+      "op": ">=",
+      "target": 10.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": 0.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "noise_figure_db",
+      "op": "<=",
+      "target": 12.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 15.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}

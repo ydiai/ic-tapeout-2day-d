@@ -1,0 +1,43 @@
+{
+  "name": "2.4 GHz Down-Conversion Gilbert Cell Active Mixer Design",
+  "process": "180nm CMOS process, VDD = 1.8V",
+  "brief": "電源電壓上限 1.8V ± 10%；晶片總功耗不可超過 15 mW；LO 輸入功率固定為 0 dBm 雙端驅動",
+  "specs": [
+    {
+      "name": "rf_freq_ghz",
+      "op": ">=",
+      "target": 2.4,
+      "unit": "GHz"
+    },
+    {
+      "name": "lo_freq_ghz",
+      "op": ">=",
+      "target": 2.3,
+      "unit": "GHz"
+    },
+    {
+      "name": "conversion_gain_db",
+      "op": ">=",
+      "target": 10.0,
+      "unit": "dB"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": 0.0,
+      "unit": "dBm"
+    },
+    {
+      "name": "noise_figure_db",
+      "op": "<=",
+      "target": 12.0,
+      "unit": "dB"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 15.0,
+      "unit": "mW"
+    }
+  ]
+}

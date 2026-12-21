@@ -1,0 +1,98 @@
+{
+  "title": "2.4 GHz Down-Conversion Gilbert Cell Active Mixer Design",
+  "domain": "rf",
+  "theme": "Direct/Low-IF Down-Conversion RF Front-End",
+  "scenario": "本設計為用於高速通訊晶片（如無線除錯/監控子系統）之 2.4 GHz 降頻 Gilbert Cell 混波器。\nRF 輸入頻率為 2.4 GHz，LO 驅動頻率為 2.3 GHz，中頻 (IF) 輸出為 100 MHz。\n挑戰在於有限電源電壓與功耗限制下，同時維繫轉換增益、極低雜訊指數以及良好的線性度 (IIP3)，且必須對 LO-to-RF / LO-to-IF 洩漏進行嚴格抑止。",
+  "difficulty": 4,
+  "process_assumption": "180nm CMOS process, VDD = 1.8V",
+  "specs": [
+    {
+      "name": "rf_freq_ghz",
+      "op": ">=",
+      "target": 2.4,
+      "unit": "GHz",
+      "cond": "RF port input center frequency"
+    },
+    {
+      "name": "lo_freq_ghz",
+      "op": ">=",
+      "target": 2.3,
+      "unit": "GHz",
+      "cond": "LO port drive center frequency"
+    },
+    {
+      "name": "conversion_gain_db",
+      "op": ">=",
+      "target": 10.0,
+      "unit": "dB",
+      "cond": "RF = 2.4GHz (-30dBm), LO = 2.3GHz (0dBm), IF = 100MHz"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": 0.0,
+      "unit": "dBm",
+      "cond": "Two-tone test at 2.400GHz and 2.405GHz, LO = 2.3GHz"
+    },
+    {
+      "name": "noise_figure_db",
+      "op": "<=",
+      "target": 12.0,
+      "unit": "dB",
+      "cond": "SSB Noise Figure at IF = 100MHz"
+    },
+    {
+      "name": "power_mw",
+      "op": "<=",
+      "target": 15.0,
+      "unit": "mW",
+      "cond": "DC power consumption at VDD = 1.8V"
+    }
+  ],
+  "corners": [
+    "TT / 25°C / VDD=1.8V",
+    "FF / -40°C / VDD=1.98V",
+    "SS / 125°C / VDD=1.62V"
+  ],
+  "constraints": [
+    "電源電壓上限 1.8V ± 10%",
+    "晶片總功耗不可超過 15 mW",
+    "LO 輸入功率固定為 0 dBm 雙端驅動"
+  ],
+  "tradeoffs": [
+    "Conversion Gain vs. Linearity (IIP3)：提高下方跨導級電流可提升 Gain，但會減少上頭運作空間並惡化 IP3。",
+    "Noise Figure vs. Power：增加尾端偏置電流能降低 Flicker/Thermal Noise 影響，但會直接衝擊 15mW 功耗上限。",
+    "Transconductance Source Degeneration vs. Gain：加入源極退化電阻可大幅提升 IIP3，但會直接拉低轉換增益並惡化 NF。"
+  ],
+  "pitfalls": [
+    "跨導級與開關級電晶體在 1.8V 下堆疊導致電晶體進入線性區 (Triode region)，使轉換增益與線性度嚴重崩潰。",
+    "未考慮極性開關時的電流突變與尾端寄生電容，導致 LO-to-RF 洩漏過大或高頻 NF 急遽上升。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "使用 Transient 分析與 PSS/Harmonic Balance (或 ngspice 的 transient FFT) 模擬。給定 2.4GHz 與 2.405GHz 雙頻訊號及 2.3GHz LO 訊號，對 100MHz IF 輸出執行 FFT 算得 Gain, IIP3 與功耗；利用 AC/Transient 雜訊分析計算 100MHz 處之 SSB Noise Figure。",
+    "metrics": [
+      "rf_freq_ghz",
+      "lo_freq_ghz",
+      "conversion_gain_db",
+      "iip3_dbm",
+      "noise_figure_db",
+      "power_mw"
+    ]
+  },
+  "deliverables": [
+    "Gilbert Cell 混波器 Spice 電路網表 (mixer.sp)",
+    "設計說明文件（含偏置點規劃與各 Corner 模擬結果數據表）"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 16,
+  "hints": [
+    "可在 RF 跨導級適度加入源極退化感抗或電阻以取得理想的 IIP3 與 Gain 取捨。",
+    "注意開關級 MOSFET 的 Size 設計，確保 LO 訊號能快速切換以減少混波時的雜訊貢獻。"
+  ],
+  "source": "user",
+  "date": "2026-12-21",
+  "id": "ISS-20261221-026",
+  "warnings": [],
+  "validated": true
+}
