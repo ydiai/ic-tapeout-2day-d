@@ -166,5 +166,12 @@
     "theme": "Current-Steering DAC Design",
     "domain": "mixed",
     "date": "2026-12-21"
+  },
+  {
+    "id": "ISS-20261221-025",
+    "title": "Ultra-High Frequency Dual-Clock Asynchronous FIFO for AI Accelerator CDC Interconnect",
+    "theme": "Async FIFO with Gray-code CDC across uncoordinated multi-GHz clocks",
+    "domain": "digital",
+    "date": "2026-12-21"
   }
 ]

@@ -1,0 +1,89 @@
+{
+  "title": "Ultra-High Frequency Dual-Clock Asynchronous FIFO for AI Accelerator CDC Interconnect",
+  "domain": "digital",
+  "theme": "Async FIFO with Gray-code CDC across uncoordinated multi-GHz clocks",
+  "scenario": "在多核心 AI 加速器中，運算核心 (WCLK) 與 Mesh NoC (RCLK) 處於完全非同步的獨立時脈域，且頻率均超過 1.5 GHz。\n為達成極致資料吞吐，FIFO 必須在極端偏角 (Skew) 與動態頻率變化下保持高 MTBF，同時滿/空旗標必須嚴格保守（絕不出錯），且延遲需最小化。\n本設計挑戰在於兼顧嚴格的 CDC 安全性、跨時脈域同步的極低誤碼率，以及滿/空旗標的即時反饋效率。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 7nm Digital Lib (1.0V nominal), worst-case MTBF model",
+  "specs": [
+    {
+      "name": "wclk_freq_mhz",
+      "op": ">=",
+      "target": 1800,
+      "unit": "MHz",
+      "cond": "Write clock domain active operation"
+    },
+    {
+      "name": "rclk_freq_mhz",
+      "op": ">=",
+      "target": 1200,
+      "unit": "MHz",
+      "cond": "Read clock domain active operation"
+    },
+    {
+      "name": "full_flag_conservatism_ns",
+      "op": "<=",
+      "target": 0,
+      "unit": "ns",
+      "cond": "wfull must strictly assert BEFORE or AT overflow condition; negative/zero latency error"
+    },
+    {
+      "name": "empty_flag_conservatism_ns",
+      "op": "<=",
+      "target": 0,
+      "unit": "ns",
+      "cond": "rempty must strictly assert BEFORE or AT underflow condition; negative/zero latency error"
+    },
+    {
+      "name": "cdc_data_corruption_count",
+      "op": "<=",
+      "target": 0,
+      "unit": "errors",
+      "cond": "100,000 random write/read transactions across asynchronous phases"
+    }
+  ],
+  "corners": [
+    "Fast-WCLK (2.0GHz) / Slow-RCLK (800MHz), Random Phase Offset",
+    "Slow-WCLK (1.0GHz) / Fast-RCLK (2.4GHz), Dynamic Clock Jitter 5%",
+    "Pulsed Burst Write/Read with Near-Full and Near-Empty Stress"
+  ],
+  "constraints": [
+    "FIFO Depth = 16, Data Width = 64-bit",
+    "Max 2-stage synchronizer for Gray pointers",
+    "No external memory blocks; logic flip-flops / register file only"
+  ],
+  "tradeoffs": [
+    "Gray code 指針同步的 2-flop 延遲會導致 Full/Empty 旗標解除 (Deassertion) 變慢，影響 FIFO 的實質有效吞吐量",
+    "若為了降低滯後延遲而減少同步級數，會使亞穩態 (Metastability) 發生率暴增，降低系統 MTBF"
+  ],
+  "pitfalls": [
+    "直接對二进制指針做 CDC 同步導致多位元 simultaneous transition 產生 Read/Write 指針譯碼跑位，引發 FIFO overflow/underflow",
+    "在 Read/Write 指針轉換為 Gray code 前未經 Register latching，導致組合邏輯 Glitch 被同步器捕捉造成假滿/假空"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "建構具備動態隨機相位偏移與頻率漂移的 WCLK (1.0GHz~2.0GHz) 與 RCLK (800MHz~2.4GHz) 雙時脈生成器。Testbench 透過隨機背壓連續寫入 100,000 個帶有 Sequence ID 的 64-bit 資料封包，同時由 Read side 隨機讀取。即時監控 wfull 與 rempty 旗標，若出現 overflow (滿時仍寫入且覆蓋) 或 underflow (空時仍讀出舊資料) 則記為錯誤；同時比對讀出資料順序與數值正確性。",
+    "metrics": [
+      "wclk_freq_mhz",
+      "rclk_freq_mhz",
+      "full_flag_conservatism_ns",
+      "empty_flag_conservatism_ns",
+      "cdc_data_corruption_count"
+    ]
+  },
+  "deliverables": [
+    "async_fifo.sv (包含可合成之 Async FIFO、Gray Code Encoder/Decoder、2-FF Synchronizer)",
+    "tb_async_fifo.sv (包含頻率隨機化與資料正確性檢查之 Testbench)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 6,
+  "hints": [
+    "Gray code 必須在來源時脈域先過 Register (Flop) 才能跨時脈域傳送，避免 Combinational Glitch 造成 CDC 誤判",
+    "滿旗標判定建議比較 wptr_gray 與 synchronized rptr_gray 的 MSB, 2nd-MSB (反相) 以及 LSBs (相同)"
+  ],
+  "source": "auto",
+  "date": "2026-12-21",
+  "id": "ISS-20261221-025",
+  "warnings": [],
+  "validated": true
+}

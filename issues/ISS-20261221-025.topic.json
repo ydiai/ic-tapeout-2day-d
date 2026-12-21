@@ -1,0 +1,37 @@
+{
+  "name": "Ultra-High Frequency Dual-Clock Asynchronous FIFO for AI Accelerator CDC Interconnect",
+  "process": "TSMC 7nm Digital Lib (1.0V nominal), worst-case MTBF model",
+  "brief": "FIFO Depth = 16, Data Width = 64-bit；Max 2-stage synchronizer for Gray pointers；No external memory blocks; logic flip-flops / register file only",
+  "specs": [
+    {
+      "name": "wclk_freq_mhz",
+      "op": ">=",
+      "target": 1800,
+      "unit": "MHz"
+    },
+    {
+      "name": "rclk_freq_mhz",
+      "op": ">=",
+      "target": 1200,
+      "unit": "MHz"
+    },
+    {
+      "name": "full_flag_conservatism_ns",
+      "op": "<=",
+      "target": 0,
+      "unit": "ns"
+    },
+    {
+      "name": "empty_flag_conservatism_ns",
+      "op": "<=",
+      "target": 0,
+      "unit": "ns"
+    },
+    {
+      "name": "cdc_data_corruption_count",
+      "op": "<=",
+      "target": 0,
+      "unit": "errors"
+    }
+  ]
+}
