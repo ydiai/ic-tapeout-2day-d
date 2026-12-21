@@ -1,9 +1,0 @@
-# 題目 1（類比，較容易）：二階 Sallen-Key 低通濾波器。運算放大器可用 VCVS 理想模型，R/C 為理想元件。
-# 目標：做出巴特沃斯（無峰值）響應。測試方式：.ac 掃頻，用 meas 取值。
-domain: analog
-title_hint: "二階 Sallen-Key 巴特沃斯低通濾波器"
-specs:
-  - {name: f3db_khz, op: between, target: [9.5, 10.5], unit: kHz, cond: "相對於低頻增益下降 3 dB 的頻率"}
-  - {name: passband_gain_db, op: between, target: [3.5, 4.5], unit: dB, cond: "低頻（10 Hz）增益"}
-  - {name: peaking_db, op: "<=", target: 0.5, unit: dB, cond: "通帶內最大增益減去低頻增益"}
-  - {name: atten_100khz_db, op: ">=", target: 38, unit: dB, cond: "100 kHz 處相對低頻增益的衰減量"}
