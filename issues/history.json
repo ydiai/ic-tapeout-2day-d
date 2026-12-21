@@ -180,5 +180,12 @@
     "theme": "Direct/Low-IF Down-Conversion RF Front-End",
     "domain": "rf",
     "date": "2026-12-21"
+  },
+  {
+    "id": "ISS-20261221-027",
+    "title": "Ultra-Stable Bandgap Reference under Aggressive Supply Ripple",
+    "theme": "bandgap_reference",
+    "domain": "analog",
+    "date": "2026-12-21"
   }
 ]

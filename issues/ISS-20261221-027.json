@@ -1,0 +1,95 @@
+{
+  "title": "Ultra-Stable Bandgap Reference under Aggressive Supply Ripple",
+  "domain": "analog",
+  "theme": "bandgap_reference",
+  "scenario": "設計一個在 GPU 核心電源 2.0 V、供應電壓 50 mV 峰峰漣波下仍能提供 ±10 µV 精度的基準電壓。此參考電壓必須在 -40 °C~125 °C 全溫域保持 0.5 ppm/°C 的溫度係數，且在啟動時不能因零電流鎖定而失效。此規格在高功率、強噪聲環境中極具挑戰性。",
+  "difficulty": 5,
+  "process_assumption": "0.13 µm CMOS, 1.2 V core voltage, 2‑metal top metal for analog routing",
+  "specs": [
+    {
+      "name": "vref_target_ppm",
+      "op": "between",
+      "target": [
+        995000,
+        1005000
+      ],
+      "unit": "ppm",
+      "cond": "steady‑state, 25 °C, 0 mV ripple"
+    },
+    {
+      "name": "temp_coeff_ppm_per_c",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "ppm/°C",
+      "cond": "linear fit over -40 °C~125 °C"
+    },
+    {
+      "name": "ripple_error_ppm",
+      "op": "<=",
+      "target": 20,
+      "unit": "ppm",
+      "cond": "50 mV pk‑pk supply ripple, 1 kHz sine"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 500,
+      "unit": "ns",
+      "cond": "cold start from 0 V supply, 2.0 V rail"
+    },
+    {
+      "name": "quiescent_current_µa",
+      "op": "<=",
+      "target": 5,
+      "unit": "µA",
+      "cond": "no load, 25 °C"
+    }
+  ],
+  "corners": [
+    "typical_tt_25C",
+    "slow_ss_125C",
+    "fast_ff_-40C"
+  ],
+  "constraints": [
+    "area_um2: 200",
+    "max_power_mw: 10",
+    "supply_voltage_v: 2.0",
+    "pin_count: 4"
+  ],
+  "tradeoffs": [
+    "降低 quiescent current 會減少自偏置電流，可能提升 ripple_error；提升電流以抑制 ripple 會增加功耗與面積。"
+  ],
+  "pitfalls": [
+    "零電流鎖定導致啟動失敗",
+    "過度依賴匹配電阻導致溫度係數惡化"
+  ],
+  "acceptance": {
+    "tool": "python",
+    "testbench_sketch": "使用 PySpice 建立電路模型，對 supply 施加 50 mV 1 kHz 正弦漣波，跑 transient 1 µs 取 Vref 峰峰值與平均值；在 -40 °C、25 °C、125 °C 三個溫度點重複測試，計算 ppm 誤差與溫度係數；使用 scipy.optimize 估算啟動時間 (從供電到 Vref 穩定於 ±5 µV)。",
+    "metrics": [
+      "vref_target_ppm",
+      "temp_coeff_ppm_per_c",
+      "ripple_error_ppm",
+      "startup_time_ns"
+    ]
+  },
+  "deliverables": [
+    "schematic (PDF)",
+    "netlist (spice)",
+    "parameter sweep script (Python)",
+    "verification report (Markdown)"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 120,
+  "hints": [
+    "使用 PTAT 與 CTAT 結構交叉耦合以平衡溫度係數",
+    "在啟動階段加入一個小的預充電電容以避免零電流鎖定"
+  ],
+  "source": "auto",
+  "date": "2026-12-21",
+  "id": "ISS-20261221-027",
+  "warnings": [
+    "未通過檢查（已用盡重試）：spec 名稱 'quiescent_current_µa' 不是 snake_case"
+  ],
+  "validated": false
+}

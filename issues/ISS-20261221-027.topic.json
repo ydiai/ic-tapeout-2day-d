@@ -1,0 +1,34 @@
+{
+  "name": "Ultra-Stable Bandgap Reference under Aggressive Supply Ripple",
+  "process": "0.13 µm CMOS, 1.2 V core voltage, 2‑metal top metal for analog routing",
+  "brief": "area_um2: 200；max_power_mw: 10；supply_voltage_v: 2.0",
+  "specs": [
+    {
+      "name": "vref_target_ppm",
+      "op": "between",
+      "target": [
+        995000,
+        1005000
+      ],
+      "unit": "ppm"
+    },
+    {
+      "name": "temp_coeff_ppm_per_c",
+      "op": "<=",
+      "target": 0.5,
+      "unit": "ppm/°C"
+    },
+    {
+      "name": "ripple_error_ppm",
+      "op": "<=",
+      "target": 20,
+      "unit": "ppm"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 500,
+      "unit": "ns"
+    }
+  ]
+}

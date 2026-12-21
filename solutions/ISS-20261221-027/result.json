@@ -1,0 +1,167 @@
+{
+  "issue_id": "ISS-20261221-027",
+  "title": "Ultra-Stable Bandgap Reference under Aggressive Supply Ripple",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2848,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Stable Bandgap Reference – 2 V supply, 50 mV pk‑pk ripple ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- Device models ------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_target_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "temp_coeff_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "ripple_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2421,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Stable Bandgap Reference – 2 V supply, 50 mV pk‑pk ripple ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- Device models ------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_target_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "temp_coeff_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "ripple_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2311,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Stable Bandgap Reference – 2 V supply, 50 mV pk‑pk ripple ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- Device models ------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_target_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "temp_coeff_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "ripple_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "vref_target_ppm",
+      "op": "between",
+      "target": [
+        995000,
+        1005000
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "temp_coeff_ppm_per_c",
+      "op": "<=",
+      "target": 0.5,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "ripple_error_ppm",
+      "op": "<=",
+      "target": 20,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 500,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

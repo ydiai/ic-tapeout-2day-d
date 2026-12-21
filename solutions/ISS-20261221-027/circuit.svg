@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 320" width="850" font-family="sans-serif" font-size="12">
+<rect width="850" height="320" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">Ultra-Stable Bandgap Reference under Aggressive Supply Ripple</text>
+<text x="10" y="312" fill="#666" font-size="10">連接圖：依網表連線自動排版（元件為色塊，非正式電路符號）；虛線接地＝GND</text>
+<line x1="110" y1="90" x2="110" y2="150" stroke="#333"/>
+<line x1="110" y1="162" x2="110" y2="178" stroke="#999" stroke-dasharray="4"/><text x="104" y="192" fill="#666">GND</text>
+<rect x="84" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="110" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd</text>
+<text x="110" y="160" text-anchor="middle" font-size="9" fill="#333">DC {2.0*VDD_SCALE}</text>
+<line x1="710" y1="90" x2="710" y2="150" stroke="#333"/>
+<line x1="710" y1="162" x2="710" y2="178" stroke="#999" stroke-dasharray="4"/><text x="704" y="192" fill="#666">GND</text>
+<rect x="684" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="710" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Ibias</text>
+<text x="710" y="160" text-anchor="middle" font-size="9" fill="#333">DC 10u</text>
+<line x1="310" y1="90" x2="210.0" y2="90.0" stroke="#333"/>
+<line x1="110" y1="90" x2="210.0" y2="90.0" stroke="#333"/>
+<line x1="210.0" y1="102.0" x2="210.0" y2="118.0" stroke="#999" stroke-dasharray="4"/><text x="204.0" y="132.0" fill="#666">GND</text>
+<rect x="184.0" y="78.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="210.0" y="89.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Q1</text>
+<text x="210.0" y="100.0" text-anchor="middle" font-size="9" fill="#333">0 QN</text>
+<line x1="310" y1="200" x2="210.0" y2="145.0" stroke="#333"/>
+<line x1="110" y1="90" x2="210.0" y2="145.0" stroke="#333"/>
+<line x1="210.0" y1="157.0" x2="210.0" y2="173.0" stroke="#999" stroke-dasharray="4"/><text x="204.0" y="187.0" fill="#666">GND</text>
+<rect x="184.0" y="133.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="210.0" y="144.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Q2</text>
+<text x="210.0" y="155.0" text-anchor="middle" font-size="9" fill="#333">0 QN</text>
+<line x1="310" y1="90" x2="310.0" y2="145.0" stroke="#333"/>
+<line x1="310" y1="200" x2="310.0" y2="145.0" stroke="#333"/>
+<rect x="284.0" y="133.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310.0" y="144.0" text-anchor="middle" font-weight="bold" fill="#d97706">R1</text>
+<text x="310.0" y="155.0" text-anchor="middle" font-size="9" fill="#333">10k</text>
+<line x1="310" y1="200" x2="410.0" y2="145.0" stroke="#333"/>
+<line x1="510" y1="90" x2="410.0" y2="145.0" stroke="#333"/>
+<rect x="384.0" y="133.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="410.0" y="144.0" text-anchor="middle" font-weight="bold" fill="#d97706">R2</text>
+<text x="410.0" y="155.0" text-anchor="middle" font-size="9" fill="#333">10k</text>
+<line x1="510" y1="90" x2="510" y2="150" stroke="#333"/>
+<line x1="510" y1="162" x2="510" y2="178" stroke="#999" stroke-dasharray="4"/><text x="504" y="192" fill="#666">GND</text>
+<rect x="484" y="138" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="510" y="149" text-anchor="middle" font-weight="bold" fill="#d97706">R3</text>
+<text x="510" y="160" text-anchor="middle" font-size="9" fill="#333">10k</text>
+<line x1="510" y1="90" x2="510" y2="186" stroke="#333"/>
+<line x1="510" y1="198" x2="510" y2="214" stroke="#999" stroke-dasharray="4"/><text x="504" y="228" fill="#666">GND</text>
+<rect x="484" y="174" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="510" y="185" text-anchor="middle" font-weight="bold" fill="#d97706">Rload</text>
+<text x="510" y="196" text-anchor="middle" font-size="9" fill="#333">100k</text>
+<circle cx="110" cy="90" r="5" fill="#111"/><text x="118" y="82" fill="#111" font-weight="bold">vdd</text>
+<circle cx="710" cy="90" r="5" fill="#111"/><text x="718" y="82" fill="#111" font-weight="bold">ibias</text>
+<circle cx="310" cy="90" r="5" fill="#111"/><text x="318" y="82" fill="#111" font-weight="bold">n1</text>
+<circle cx="310" cy="200" r="5" fill="#111"/><text x="318" y="192" fill="#111" font-weight="bold">n2</text>
+<circle cx="510" cy="90" r="5" fill="#111"/><text x="518" y="82" fill="#111" font-weight="bold">vref</text>
+</svg>
