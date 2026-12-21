@@ -956,3 +956,17 @@ def test_solve_reasks_when_reply_is_reasoning_fragment():
     res = sa.solve(L(), iss, max_attempts=2)
     assert L.calls == 4 and not res["passed"]          # 每輪 1 次 + 同輪立即重問 1 次
     assert res["history"][0]["raw"]["chars"] > 0
+
+
+def test_issue_normalize_names_tool_and_metrics():
+    from icflow import issue_agent as ia
+    i = {"specs": [{"name": "quiescent_current_µa", "op": "<=", "target": 5, "unit": "µA"},
+                   {"name": "temp_coeff_ppm_per_c", "op": "<=", "target": 0.5, "unit": "ppm/°C"}],
+         "acceptance": {"tool": "python", "metrics": ["quiescent_current_µa"]}, "solver_format": "sp"}
+    ia.normalize(i)
+    assert i["specs"][0]["name"] == "quiescent_current_ua"
+    assert i["acceptance"]["tool"] == "ngspice"
+    assert set(i["acceptance"]["metrics"]) == {"quiescent_current_ua", "temp_coeff_ppm_per_c"}
+    errs = [e for e in ia.validate({**i, "title": "t", "domain": "analog", "theme": "bg", "scenario": "s", "process_assumption": "p", "constraints": ["c"], "tradeoffs": ["t"],
+                                  "deliverables": ["d"], "difficulty": 5, "corners": ["a", "b", "c"], "pitfalls": ["x", "y"], "specs": i["specs"] * 2}, 4) if "temp_coeff" in e]
+    assert errs, "0.5 ppm/°C 的溫漂應被判為不合理"

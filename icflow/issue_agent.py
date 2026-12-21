@@ -30,6 +30,7 @@ PLAUSIBLE = {  # 名稱 regex → (下限, 上限)；只擋明顯不合理，不
     r"psrr\w*_db$": (0, 120), r"nf_db$": (0, 15), r"s11_db$": (-60, 0), r"s22_db$": (-60, 0), r"iip3_dbm$": (-40, 40),
     r"efficiency_pct$": (0, 100), r"_pct$": (0, 1000), r"inl_lsb$": (0, 16), r"dnl_lsb$": (0, 16),
     r"phase_noise_dbc\w*$": (-190, -40), r"vout_v$": (0, 5), r"vref_v$": (0, 5), r"tc_ppm$": (0, 2000),
+    r"temp_?coeff": (5, 300),      # 帶隙/參考電壓溫漂（ppm/°C）：level-1 開源模型下 <5 幾乎不可能（含修調也難），出這種題只會讓 agent 白跑
 }
 SCHEMA_KEYS = ["title", "domain", "theme", "scenario", "difficulty", "process_assumption", "specs", "corners", "constraints",
                "tradeoffs", "pitfalls", "acceptance", "deliverables", "solver_format"]
@@ -42,7 +43,7 @@ title, domain(analog|digital|mixed|rf), theme, scenario(3~5 行：晶片情境�
 specs[{name(snake_case，含單位後綴如 _db/_mv/_ns), op(>=|<=|between), target(數字；between 用 [lo,hi]), unit, cond(量測條件)}] 至少 4 條且至少 2 條彼此取捨,
 corners[至少 3 個 PVT/條件字串], constraints[硬限制，如面積/功耗/電源/腳位], tradeoffs[關鍵取捨說明], pitfalls[至少 2 個常見失敗模式],
 acceptance{tool(ngspice|iverilog|python), testbench_sketch（只用文字描述量測想法，不要寫 ngspice/Verilog 語法或指令）, metrics[必須是 specs 的 name]}, deliverables[], solver_format(sp|sv|py), est_effort_h(數字), hints[0~2 條，可空]。
-難度要真的難：規格之間要互相拉扯（不能每項都輕鬆達成），且必須能用開源工具（ngspice/iverilog/python）在 10 分鐘內驗收。簡潔：整個 JSON 控制在 900 tokens 內。"""
+規格要物理可達（例：帶隙參考電壓的溫漂 10~50 ppm/°C、PSRR 40~80 dB；別出 0.5 ppm/°C、±10 µV 這類做不到的數字）；spec 名稱只能用 a-z0-9_（不可有 µ）；acceptance.tool 要和 solver_format 一致（sp→ngspice）。\n難度要真的難：規格之間要互相拉扯（不能每項都輕鬆達成），且必須能用開源工具（ngspice/iverilog/python）在 10 分鐘內驗收。簡潔：整個 JSON 控制在 900 tokens 內。"""
 
 
 # ------------------------------------------------------------------ helpers
@@ -109,6 +110,13 @@ def normalize(issue: dict) -> dict:
         else:
             v = [str(v)]
         issue[k] = v
+    rename = {}
+    for sp in issue.get("specs") or []:         # spec 名稱：µ→u、轉小寫、非英數底線 → _（LLM 常寫出 quiescent_current_µa）
+        if isinstance(sp, dict) and isinstance(sp.get("name"), str):
+            new = re.sub(r"_+", "_", re.sub(r"[^a-z0-9_]", "_", sp["name"].strip().lower().replace("µ", "u").replace("μ", "u"))).strip("_")
+            if new and new != sp["name"]:
+                rename[sp["name"]] = new
+                sp["name"] = new
     for sp in issue.get("specs") or []:
         if isinstance(sp, dict) and sp.get("op") in ("==", "=", "=="):   # 等式規格 → ±1% 區間（原始值保留在 cond）
             t = sp.get("target")
@@ -124,6 +132,14 @@ def normalize(issue: dict) -> dict:
             acc["metrics"] = [m.strip() for m in re.split(r"[,，、\s]+", acc["metrics"]) if m.strip()]
         if not isinstance(acc.get("testbench_sketch", ""), str):
             acc["testbench_sketch"] = _as_str(acc["testbench_sketch"])
+        if isinstance(acc.get("metrics"), list):
+            acc["metrics"] = [rename.get(m, m) for m in acc["metrics"]]
+            names = [sp.get("name") for sp in issue.get("specs") or [] if isinstance(sp, dict)]
+            acc["metrics"] += [n for n in names if n and n not in acc["metrics"]]      # 驗收指標必須涵蓋全部 spec，否則漏掉的 spec 永遠沒人量
+        fmt = issue.get("solver_format")
+        want = {"sp": "ngspice", "sv": "iverilog", "py": "python"}.get(fmt)
+        if want and acc.get("tool") in ("ngspice", "iverilog", "python") and acc["tool"] != want:
+            acc["tool"] = want                                                         # 工具必須與交付格式一致（sp 就是 ngspice）
     return issue
 
 
