@@ -940,3 +940,19 @@ def test_extract_code_variants():
     assert not f and d["fences"] == 0
     f, d = extract_code("```verilog\nmodule a; endmodule\n```", "sv")
     assert f and "solution.sv" in f
+
+
+def test_solve_reasks_when_reply_is_reasoning_fragment():
+    import datetime as dt
+    from icflow import solver_agent as sa
+
+    class L:
+        calls = 0
+        last_finish = "stop"
+        def complete(self, system, user, max_tokens=0, tag=""):
+            L.calls += 1
+            return "= 6.36 (16 dB). This easily satisfies the spec. Let's check noise figure:"
+    iss = sa.selftest_issue("sp", dt.date(2026, 12, 21))
+    res = sa.solve(L(), iss, max_attempts=2)
+    assert L.calls == 4 and not res["passed"]          # 每輪 1 次 + 同輪立即重問 1 次
+    assert res["history"][0]["raw"]["chars"] > 0

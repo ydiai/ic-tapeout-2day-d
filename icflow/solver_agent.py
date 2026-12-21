@@ -398,6 +398,18 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         except BudgetExceeded as e:
             hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
         files, diag = extract_code(txt, fmt)
+        if (not files or diag.get("truncated")) and diag["fences"] == 0 and diag["chars"] < 1500 or (not files and getattr(llm, "last_finish", "") == "length"):
+            # 回覆很短、沒有任何程式碼：多半是「思考/推理片段」被當成輸出，或輸出額度被吃光。同一輪內立刻重問一次：加大額度並要求直接給程式碼。
+            try:
+                txt2 = llm.complete(system_for(fmt) + "\n\n【重要】不要輸出任何推理、計算或說明文字；第一個字元就是 ``` ，只輸出完整的程式碼區塊。",
+                                    brief + prev_txt + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
+                                    max_tokens=5000, tag=f"solve#{n}b")
+                f2, d2 = extract_code(txt2, fmt)
+                if f2:
+                    files, diag, txt = f2, d2, txt2
+                    diag["reask"] = True
+            except BudgetExceeded:
+                pass
         if not files:
             if diag["fences"] == 1 or (diag["fences"] % 2 == 1):
                 st = [f"回覆被截斷或程式碼區塊沒有收尾（共 {diag['chars']} 字元、{diag['fences']} 個 ``` 標記）：請縮短輸出——精簡註解、只保留必要元件與量測，並確保最後以 ``` 收尾"]
@@ -422,7 +434,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
         hist.append({"attempt": n, "llm": (f"{getattr(llm, 'last_provider', '')}/{getattr(llm, 'last_model', '')}" if getattr(llm, "last_provider", "") else ""),
-                     "static": st, "raw": {k: diag[k] for k in ("chars", "fences", "head")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
+                     "static": st, "raw": {k: diag[k] for k in ("chars", "fences", "head")} | ({"reask": True} if diag.get("reask") else {}) | {"finish": getattr(llm, "last_finish", "")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
@@ -475,7 +487,7 @@ def save(res: dict, issue: dict) -> Path:
         L.append(f"- 第 {h['attempt']} 輪" + (f"（LLM：{h['llm']}）" if h.get("llm") else "") + "：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
                                               h.get("note") or "；".join(f"{s['name']}={s['worst']}({s['status']})" for s in h["specs"])))
         if h.get("static") and h.get("raw") and any(k in " ".join(h["static"]) for k in ("沒有可用", "截斷", "空的")):
-            L.append(f"  - LLM 原始回覆診斷：{h['raw']['chars']} 字元、{h['raw']['fences']} 個 ``` 標記；開頭：`{h['raw']['head'][:120]}`")
+            L.append(f"  - LLM 原始回覆診斷：{h['raw']['chars']} 字元、{h['raw']['fences']} 個 ``` 標記、finish={h['raw'].get('finish') or '?'}；開頭：`{h['raw']['head'][:120]}`")
     if b["static"]:
         L += ["", "## 最後一輪的靜態檢查問題", *[f"- {x}" for x in b["static"]]]
     L += ["", "## 檔案", *[f"- `{k}`" for k in b["files"]], "", "## 各情境工具輸出（末段）"]

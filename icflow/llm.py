@@ -205,6 +205,7 @@ class Provider:
         d = c.get("daily_requests")
         self.daily_requests = int(os.environ.get(d[0], "") or d[1]) if d else None
         self._last = 0.0
+        self.finish = ""
 
     @property
     def configured(self) -> bool:
@@ -246,6 +247,7 @@ class Provider:
                         print(f"[llm] {self.name}: 內容為空（finish=length），max_tokens 加倍為 {payload['max_tokens']} 重試", file=sys.stderr)
                         continue
                     raise ProviderError(f"{self.name}: 空回應（finish={ch0.get('finish_reason')}，可能思考吃光 max_tokens）")
+                self.finish = ch0.get("finish_reason") or ""
                 return text, tok
             last = f"{self.name} HTTP {status}: {body[:200]}"
             if status in (401, 403) or (status == 400 and "api key" in low and "valid" in low):
@@ -290,6 +292,7 @@ class FallbackLLM:
         self.state = self._load()
         self.last_provider = ""
         self.last_model = ""
+        self.last_finish = ""
         print("[llm] 供應商順序：" + " → ".join(p.uid for p in self.providers), file=sys.stderr)
 
     @staticmethod
@@ -358,6 +361,7 @@ class FallbackLLM:
             self.ledger.charge(tok)
             self.last_provider = p.name
             self.last_model = p.model
+            self.last_finish = getattr(p, "finish", "")
             print(f"[llm] {tag}: {p.name}/{p.model} 完成（{tok} tokens）", file=sys.stderr)
             return text
         raise BudgetExceeded("所有 LLM 供應商皆不可用／額度用完：" + "；".join(errors))
