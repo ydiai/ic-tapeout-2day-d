@@ -1,0 +1,167 @@
+{
+  "issue_id": "ISS-20261222-037-r2",
+  "title": "Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 8578,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II PLL ⏎ # FinFET 7nm compatible behavioral parameters; co-optimizes lo",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 8672,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization ⏎ # FinFET 7nm compati",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 313.45,
+          "status": "PASS"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -200.0,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 319.35,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 7098,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization ⏎ # FinFET 7nm compati",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 313.45,
+          "status": "PASS"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -200.0,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 319.3,
+          "status": "FAIL"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "integrated_jitter_rms_fs",
+      "op": "<=",
+      "target": 350,
+      "worst": 313.45,
+      "per_scenario": [
+        152.97,
+        209.04,
+        313.45
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "lock_time_us",
+      "op": "<=",
+      "target": 1.2,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "reference_spur_dbc",
+      "op": "<=",
+      "target": -65,
+      "worst": -200.0,
+      "per_scenario": [
+        -200.0,
+        -200.0,
+        -200.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": "between",
+      "target": [
+        52,
+        68
+      ],
+      "worst": 319.3,
+      "per_scenario": [
+        319.3,
+        319.3,
+        319.3
+      ],
+      "status": "FAIL"
+    }
+  ]
+}
