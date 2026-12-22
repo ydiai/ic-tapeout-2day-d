@@ -1075,3 +1075,24 @@ def test_nvidia_multi_model(monkeypatch, tmp_path):
     assert [p.uid for p in llm.providers] == ["nvidia:nvidia/a-120b", "nvidia:z-ai/b-flash"]
     assert llm.complete("s", "u", 100, "t") == "hi" and seen == ["nvidia/a-120b", "z-ai/b-flash"]
     assert llm.last_model == "z-ai/b-flash"
+
+
+def test_iverilog_urandom_seed_hint():
+    from icflow import solver_agent as S
+    h = S.ngspice_hint("solution.sv:31: error: $urandom's seed must be an integer/time variable or a register.")
+    assert "integer seed" in h and "$urandom(seed)" in h
+    assert "parameter" in S.RULES["sv"] and "integer seed; initial seed = SEED" in S.RULES["sv"]
+
+
+def test_iverilog_rejects_freq_mtbf_ns_latency_specs_but_allows_cycles(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    def mk(specs):
+        return _issue(solver_format="sv", domain="digital", specs=specs,
+                      acceptance={"tool": "iverilog", "testbench_sketch": "x", "metrics": [s["name"] for s in specs]})
+    ok = [{"name": "latency_cycles", "op": "<=", "target": 4, "unit": "cycles"}, {"name": "data_errors", "op": "==", "target": 0, "unit": "count"},
+          {"name": "margin_cycles", "op": "between", "target": [1, 3], "unit": "cycles"}, {"name": "lock_time_ns", "op": "<=", "target": 900, "unit": "ns"}]
+    assert not any("iverilog" in e or "MTBF" in e for e in ia.validate(mk(ok), 4))
+    bad = [{"name": "write_clock_freq_mhz", "op": "<=", "target": 2000, "unit": "MHz"}, {"name": "fifo_latency_ns", "op": "<=", "target": 1, "unit": "ns"},
+           {"name": "mtbf_write_read_cycles", "op": ">=", "target": 1e9, "unit": "cycles"}, {"name": "data_errors", "op": "==", "target": 0, "unit": "count"}]
+    e = "\n".join(ia.validate(mk(bad), 4))
+    assert "時脈頻率" in e and "ns/ps 延遲" in e and "MTBF" in e

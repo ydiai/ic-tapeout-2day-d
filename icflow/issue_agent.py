@@ -43,7 +43,7 @@ title, domain(analog|digital|mixed|rf), theme, scenario(3~5 行：晶片情境�
 specs[{name(snake_case，含單位後綴如 _db/_mv/_ns), op(>=|<=|between), target(數字；between 用 [lo,hi]), unit, cond(量測條件)}] 至少 4 條且至少 2 條彼此取捨,
 corners[至少 3 個 PVT/條件字串], constraints[硬限制，如面積/功耗/電源/腳位], tradeoffs[關鍵取捨說明], pitfalls[至少 2 個常見失敗模式],
 acceptance{tool(ngspice|iverilog|python), testbench_sketch（只用文字描述量測想法，不要寫 ngspice/Verilog 語法或指令）, metrics[必須是 specs 的 name]}, deliverables[], solver_format(sp|sv|py), est_effort_h(數字), hints[0~2 條，可空]。
-規格要物理可達（例：帶隙參考電壓的溫漂 10~50 ppm/°C、PSRR 40~80 dB；別出 0.5 ppm/°C、±10 µV 這類做不到的數字）；spec 名稱只能用 a-z0-9_（不可有 µ）；acceptance.tool 要和 solver_format 一致（sp→ngspice）；用 iverilog/sv 的題只能出「可由事件模擬計數」的指標（週期、鎖定時間、頻率誤差、錯誤率、吞吐），不可出雜訊/相位雜訊/抖動 rms/dB 類。\n難度要真的難：規格之間要互相拉扯（不能每項都輕鬆達成），且必須能用開源工具（ngspice/iverilog/python）在 10 分鐘內驗收。簡潔：整個 JSON 控制在 900 tokens 內。"""
+規格要物理可達（例：帶隙參考電壓的溫漂 10~50 ppm/°C、PSRR 40~80 dB；別出 0.5 ppm/°C、±10 µV 這類做不到的數字）；spec 名稱只能用 a-z0-9_（不可有 µ）；acceptance.tool 要和 solver_format 一致（sp→ngspice）；用 iverilog/sv 的題只能出「可由事件模擬計數」的指標（週期、鎖定時間、頻率誤差、錯誤率、吞吐），不可出雜訊/相位雜訊/抖動 rms/dB 類，也不可出時脈頻率(MHz/GHz)、MTBF、ns/ps 級延遲；延遲請用「週期數(cycles)」、可靠度用「錯誤筆數==0」、頻率類改成「頻率比/鎖定週期數/頻率誤差 ppm（以模擬時間計）」。\n難度要真的難：規格之間要互相拉扯（不能每項都輕鬆達成），且必須能用開源工具（ngspice/iverilog/python）在 10 分鐘內驗收。簡潔：整個 JSON 控制在 900 tokens 內。"""
 
 
 # ------------------------------------------------------------------ helpers
@@ -204,6 +204,16 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
         for n in names:     # iverilog 是數位事件模擬器：量不到雜訊/相位雜訊/抖動 rms/dB 類類比指標，硬出這種題只會逼 agent 用公式假算
             if re.search(r"noise|dbc|jitter_rms|psrr|snr|sndr|thd|_dbm$|_db$|_db_per_hz", n):
                 e.append(f"{n}: iverilog 無法量測類比/雜訊類指標；數位題請改用週期數、鎖定時間、頻率誤差、錯誤率、吞吐等可由事件模擬計數的指標（或改成 sp/py 題）")
+        for sp in issue.get("specs") or []:
+            if not isinstance(sp, dict) or not sp.get("name"):
+                continue
+            n, unit = str(sp["name"]), str(sp.get("unit", "")).strip().lower()
+            if re.search(r"mtbf", n):
+                e.append(f"{n}: MTBF 需要製程/亞穩態參數，iverilog 無法量測；請改成可計數的指標，例如「跨時脈域資料零遺失/零重複（錯誤筆數 == 0）」或「同步器級數」")
+            elif re.search(r"(^|_)(freq|frequency|clk|clock)\w*_(mhz|ghz|hz)$|^(f|fmax|fclk)_?(mhz|ghz|hz)$", n) or unit in ("mhz", "ghz", "hz"):
+                e.append(f"{n}: 時脈頻率只是 testbench 自己設定的參數（量它沒有意義），RTL 事件模擬也量不出 fmax；請改成「以週期數計」的指標（如 latency_cycles、吞吐 words_per_cycle、旗標餘裕 cycles、資料錯誤筆數）")
+            elif re.search(r"(latency|delay|skew|setup|hold|propagation)\w*_(ns|ps)$", n) or (unit in ("ns", "ps") and re.search(r"latency|delay|skew|setup|hold|propagation", n)):
+                e.append(f"{n}: 零延遲 RTL 模擬量不到真實 ns/ps 延遲；請改成以時脈週期數計（例如 {re.sub(r'_(ns|ps)$', '', n)}_cycles）")
     return e
 
 

@@ -35,7 +35,7 @@ SYSTEM_HEAD = """你是資深 IC 設計工程師，要解一道設計難題 issu
 """
 RULES = {"sp": """- sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
   電源電壓請乘 VDD_SCALE，且運算式必須放在大括號內，例如 `Vdd vdd 0 DC {1.8*VDD_SCALE}`，不可寫 `DC 1.8*VDD_SCALE`；純 VCVS/被動電路沒有電源也可以完全不用電源）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
-""", "sv": """- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機（$urandom(SEED) 或 LFSR）；
+""", "sv": """- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機：先 `integer seed; initial seed = SEED;`，之後一律 `$urandom(seed)`（括號內必須是 integer 變數，**不可直接寫 parameter/常數**，否則 iverilog 報 "$urandom's seed must be an integer/time variable or a register"）；
   結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
 
 iverilog -g2012 的限制（常見語法錯誤來源）：不要用 class/queue/動態陣列/randomize()/SVA(assert property)/`iff` 事件控制/`++` 以外的複合指定在 l-value 位置的花式寫法；testbench 以簡單的 `initial` + `always #5 clk=~clk` + 任務(task)寫法為主；`logic`/`int`/`always_ff`/`always_comb`/`typedef enum` 可用。每個 `begin` 要有 `end`，宣告（reg/wire/integer）放在區塊開頭。
@@ -173,6 +173,9 @@ def ngspice_hint(log: str) -> str:
                    "S 參數向量叫 `s_1_1`（需要 `.sp` 分析與 `portnum` 埠），不是 `s11`")
     if "PPerror" in log or re.search(r'RHS ".*\*\*', log):
         out.append("運算式 syntax error：ngspice 不接受 `**`，次方請寫 `^`；也避免一行塞過長的複合運算，改成分步 `let`")
+    if re.search(r"urandom.s seed must be|\$random.s seed must be", log):
+        out.append("`$urandom(x)` 的 x 必須是 integer 變數（或 reg）：不能傳 parameter/常數。寫法：`integer seed; initial seed = SEED;` 然後 `$urandom(seed)`；"
+                   "也不要在函式/連續指定的 wire 運算式裡呼叫它，改在 initial/always 區塊內呼叫")
     if re.search(r"RESULT \w+ =\s*$", log, re.M):
         out.append("RESULT 的值是空的＝對應的 meas 失敗（常見：.meas 內誤用 mag()，應改 vdb()/vm()；或 meas 名稱與 RESULT 名稱不一致）")
     if not out:
