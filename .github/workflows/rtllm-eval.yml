@@ -40,10 +40,14 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           IC_PROVIDERS: ${{ vars.IC_PROVIDERS }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           MISTRAL_MODEL: ${{ vars.MISTRAL_MODEL }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+          ZHIPU_MODEL: ${{ vars.ZHIPU_MODEL }}
           IN_ONLY: ${{ inputs.only }}
           IN_LIMIT: ${{ inputs.limit }}
           IN_ATTEMPTS: ${{ inputs.attempts || '2' }}
