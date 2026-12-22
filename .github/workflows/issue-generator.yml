@@ -45,6 +45,9 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
           IC_PROVIDERS: ${{ vars.IC_PROVIDERS }}
+          IC_ISSUE_TOKENS: ${{ vars.IC_ISSUE_TOKENS }}
+          IC_SOLVE_TOKENS: ${{ vars.IC_SOLVE_TOKENS }}
+          NVIDIA_EXTRA_BODY: ${{ vars.NVIDIA_EXTRA_BODY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL }}
           MISTRAL_MODEL: ${{ vars.MISTRAL_MODEL }}
