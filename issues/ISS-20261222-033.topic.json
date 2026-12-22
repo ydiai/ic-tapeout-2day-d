@@ -1,0 +1,40 @@
+{
+  "name": "Ultra‑Low‑Latency Async FIFO with Gray‑Code Pointers for 2 GHz‑Class AI Accelerator",
+  "process": "28nm CMOS, 1.0 V ±5% core supply, standard‑cell library with minimum gate delay 12 ps.",
+  "brief": "max_area_um2: 1500；max_power_mw: 120；max_io_pins: 20",
+  "specs": [
+    {
+      "name": "write_clock_freq_mhz",
+      "op": "<=",
+      "target": 2000,
+      "unit": "MHz"
+    },
+    {
+      "name": "read_clock_freq_mhz",
+      "op": ">=",
+      "target": 500,
+      "unit": "MHz"
+    },
+    {
+      "name": "fifo_latency_ns",
+      "op": "<=",
+      "target": 1,
+      "unit": "ns"
+    },
+    {
+      "name": "empty_full_margin_cycles",
+      "op": "between",
+      "target": [
+        1,
+        3
+      ],
+      "unit": "cycles"
+    },
+    {
+      "name": "mtbf_write_read_cycles",
+      "op": ">=",
+      "target": 1000000000.0,
+      "unit": "cycles"
+    }
+  ]
+}

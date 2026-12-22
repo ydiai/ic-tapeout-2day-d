@@ -222,5 +222,12 @@
     "theme": "type-ii_charge_pump_pll_jitter_budget",
     "domain": "mixed",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-033",
+    "title": "Ultra‑Low‑Latency Async FIFO with Gray‑Code Pointers for 2 GHz‑Class AI Accelerator",
+    "theme": "CDC correctness under aggressive skew and variable data‑width",
+    "domain": "digital",
+    "date": "2026-12-22"
   }
 ]

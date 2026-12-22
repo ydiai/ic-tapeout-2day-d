@@ -1,0 +1,180 @@
+{
+  "issue_id": "ISS-20261222-033",
+  "title": "Ultra‑Low‑Latency Async FIFO with Gray‑Code Pointers for 2 GHz‑Class AI Accelerator",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 8764 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 8764,
+        "fences": 1,
+        "head": "```systemverilog name=solution.sv ⏎ // Ultra‑Low‑Latency Async FIFO (depth 64, width 128) with Gray‑code pointers ⏎ // Testbench measures all required metrics and p",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_latency_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_write_read_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 6974,
+        "fences": 2,
+        "head": "```systemverilog name=solution.sv ⏎ // Ultra‑low‑latency async FIFO (depth 64, width 128) with Gray‑code pointer synchronizers ⏎ module async_fifo #( ⏎     parameter ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_latency_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_write_read_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 8313 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 8313,
+        "fences": 1,
+        "head": "```systemverilog name=solution.sv ⏎ // Ultra‑Low‑Latency Async FIFO (depth 64, width 128) with Gray‑code pointers. ⏎ // Testbench generates independent write/read c",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "write_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "read_clock_freq_mhz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "fifo_latency_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "empty_full_margin_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mtbf_write_read_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "write_clock_freq_mhz",
+      "op": "<=",
+      "target": 2000,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "read_clock_freq_mhz",
+      "op": ">=",
+      "target": 500,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "fifo_latency_ns",
+      "op": "<=",
+      "target": 1,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "empty_full_margin_cycles",
+      "op": "between",
+      "target": [
+        1,
+        3
+      ],
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "mtbf_write_read_cycles",
+      "op": ">=",
+      "target": 1000000000.0,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}
