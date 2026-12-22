@@ -316,6 +316,31 @@ def judge(specs: list[dict], runs: list[dict]) -> list[dict]:
     return rows
 
 
+# 量測值的物理合理性：即使數字「達標」，物理上不可能的值（相位餘裕 319°、鎖定時間 0、-200 dBc 這種下限夾值）代表量測/公式有 bug，不得算 PASS
+PHYS = [
+    (r"phase_margin|^pm_", lambda v: 0 < v < 180, "相位餘裕必須在 0~180° 之間"),
+    (r"lock_time|settling_time|startup_time|t_lock", lambda v: v > 0, "時間類指標必須 > 0（0 代表沒有真的量到：鎖定偵測在 t=0 就成立、或偵測條件從未觸發而回傳預設值）"),
+    (r"spur.*dbc|dbc.*spur|phase_noise.*dbc", lambda v: v > -190, "dBc 類指標 ≤ -190 幾乎必為下限夾值（如 -200）或除以零，不是真實量測"),
+    (r"jitter", lambda v: v > 0, "抖動必須 > 0"),
+    (r"(^|_)(pct|percent)$|_percent$", lambda v: 0 <= v <= 100, "百分比必須在 0~100 之間"),
+]
+
+
+def implausible(rows: list[dict]) -> list[dict]:
+    """把物理上不可能的『達標』改判為 FAIL，並記下原因（回饋給 LLM，報告也會標出）。"""
+    for r in rows:
+        if r["status"] == "UNKNOWN":
+            continue
+        for pat, okf, why in PHYS:
+            if re.search(pat, r["name"]):
+                bad = [v for v in r["per_scenario"] if v is not None and not okf(v)]
+                if bad:
+                    r["status"] = "FAIL"
+                    r["why"] = f"數值 {bad[0]} 物理上不合理：{why}。請修正量測/模型（不是把數字調到達標）"
+                break
+    return rows
+
+
 def src_hint(log: str, files: dict | None) -> str:
     """把 iverilog / python 錯誤訊息裡的行號對回原始碼那一行，讓 LLM 看到「哪一行」而不是只有行號。"""
     if not files:
@@ -388,7 +413,7 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict
             f"{r['scenario']}: {ngspice_hint(r['log']) or r['log'][-500:]}" for r in bad[:2]) + (
             "；" + src_hint(bad[0]["log"], files) if src_hint(bad[0]["log"], files) else "")
     txt = "規格未達（取最差情境）：" + "；".join(
-        f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" for r in rows if r["status"] != "PASS")
+        f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" + (f" ⚠{r['why']}" if r.get("why") else "") for r in rows if r["status"] != "PASS")
     if runs:
         mm = {k: float(v) for k, v in re.findall(r"^(vmax|vmin|vsup)\s*=\s*([-+.\deE]+)", runs[0]["log"], re.M)}
         if len(mm) == 3 and abs(mm["vmax"] - mm["vmin"]) < 1e-6 and abs(mm["vmax"] - mm["vsup"]) < 1e-3:
@@ -466,7 +491,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
             st = ["模擬時間為 0（$finish 發生在 t=0）且三組 seed 的結果完全相同：RESULT 是公式直接算出來的，不是模擬出來的。請用時脈驅動的行為模型（always @(posedge clk)、延遲、事件），"
                   "讓指標由模擬過程中的計數/量測得出，而且不同 seed 的結果應隨隨機激勵而不同"]
             runs = []
-        rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
+        rows = implausible(judge(specs, runs)) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
         ok = not st and all(r["status"] == "PASS" for r in rows)
         gold = None
         if ok and fmt == "sv":      # 獨立驗收：agent 自評 PASS 之後，再用 harness 自己的 testbench 驗一次（FIFO 類；不適用則略過）
@@ -514,7 +539,7 @@ def save(res: dict, issue: dict) -> Path:
     L += ["| Spec | 條件 | 目標 | 最差值 | 各情境 | 判定 |", "|---|---|---|---|---|---|"]
     for r in b["rows"]:
         L.append(f"| `{r['name']}` | {r['op']} | {r['target']} {r.get('unit', '')} | {r['worst'] if r['worst'] is not None else '—'} | "
-                 f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']} |")
+                 f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']}{' ⚠數值不合理' if r.get('why') else ''} |")
     if res.get("library"):
         L += ["", f"- 參考範例庫：{', '.join(res['library'])}（僅示範寫法，設計與數值由解答自行完成）"]
     if figs:

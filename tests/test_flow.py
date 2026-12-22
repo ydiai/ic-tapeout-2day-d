@@ -1185,3 +1185,18 @@ def test_identical_results_across_rounds_trigger_warning():
     assert not res["passed"]
     assert "完全相同" not in prompts[1]            # 第 2 輪的 prompt 還只有一般回饋
     assert "完全相同" in prompts[2]                # 第 3 輪：第 2 輪結果與第 1 輪一樣 → 警告
+
+
+def test_implausible_values_are_not_pass():
+    from icflow import solver_agent as sa
+    specs = [{"name": "phase_margin_deg", "op": "between", "target": [52, 68], "unit": "deg"},
+             {"name": "lock_time_us", "op": "<=", "target": 1.2, "unit": "us"},
+             {"name": "reference_spur_dbc", "op": "<=", "target": -65, "unit": "dBc"},
+             {"name": "integrated_jitter_rms_fs", "op": "<=", "target": 350, "unit": "fs"}]
+    runs = [{"ok": True, "results": {"phase_margin_deg": 60.0, "lock_time_us": 0.0, "reference_spur_dbc": -200.0, "integrated_jitter_rms_fs": 150.0}}]
+    rows = sa.implausible(sa.judge(specs, runs))
+    st = {r["name"]: r["status"] for r in rows}
+    assert st == {"phase_margin_deg": "PASS", "lock_time_us": "FAIL", "reference_spur_dbc": "FAIL", "integrated_jitter_rms_fs": "PASS"}
+    assert "t=0" in rows[1]["why"]
+    ok = sa.implausible(sa.judge(specs, [{"ok": True, "results": {"phase_margin_deg": 319.3, "lock_time_us": 0.5, "reference_spur_dbc": -80.0, "integrated_jitter_rms_fs": 100.0}}]))
+    assert ok[0]["status"] == "FAIL" and "0~180" in ok[0]["why"]
