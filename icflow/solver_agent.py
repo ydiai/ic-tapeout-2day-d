@@ -181,6 +181,12 @@ def ngspice_hint(log: str) -> str:
         out.append(f"直流工作點中 {', '.join(dict.fromkeys(dead))} 全為 0：電路停在「零狀態」（帶隙/自偏置電路的退化解，電流都是 0）。"
                    "必須加起動電路（例如從 vdd 經大電阻/二極體對 ref 或偏壓節點灌入小電流），或用 `.nodeset v(ref)=0.6` 引導 DC 解到正確的工作點；"
                    "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
+    if "Static variable initialization requires explicit lifetime" in log:
+        out.append("iverilog 警告：在 begin/end、task、function 內不能「宣告同時給初值」（`int x = 0;` / `real t = 0.0;`）。"
+                   "請把宣告放在區塊最前面、不給初值，再另起一行指定（`integer x; ... x = 0;`），或把變數宣告移到 module 層級並在 initial 內指定")
+    if "Syntax in assignment statement l-value" in log:
+        out.append("iverilog「assignment l-value」語法錯誤：賦值左邊只能是單純變數/位元選取/範圍選取。常見原因：上一行少了分號或 `end`、"
+                   "在 always/initial 外寫了程序式指定、把 `x = y` 寫成表達式（如 `(a = b)`）、或在 function 內用 `<=`。請從報錯行往前 2~3 行檢查")
     if re.search(r"urandom.s seed must be|\$random.s seed must be", log):
         out.append("`$urandom(x)` 的 x 必須是 integer 變數（或 reg）：不能傳 parameter/常數。寫法：`integer seed; initial seed = SEED;` 然後 `$urandom(seed)`；"
                    "也不要在函式/連續指定的 wire 運算式裡呼叫它，改在 initial/always 區塊內呼叫")

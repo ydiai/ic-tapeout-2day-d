@@ -200,6 +200,8 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
         e.append(f"acceptance.metrics 必須對應 spec 名稱（不存在：{miss or '空'}）")
     if issue["solver_format"] not in ("sp", "sv", "py"):
         e.append("solver_format 必須是 sp/sv/py")
+    if issue["solver_format"] == "sv" and str(issue.get("domain", "")).lower() == "mixed":
+        e.append("mixed（類比/混合訊號）題不適合用 iverilog 驗收（量不到類比行為，只剩公式假算）；請改用 solver_format=sp（ngspice）或 py")
     if issue["solver_format"] == "sv" or acc.get("tool") == "iverilog":
         for n in names:     # iverilog 是數位事件模擬器：量不到雜訊/相位雜訊/抖動 rms/dB 類類比指標，硬出這種題只會逼 agent 用公式假算
             if re.search(r"noise|dbc|jitter_rms|psrr|snr|sndr|thd|_dbm$|_db$|_db_per_hz", n):
@@ -208,7 +210,9 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
             if not isinstance(sp, dict) or not sp.get("name"):
                 continue
             n, unit = str(sp["name"]), str(sp.get("unit", "")).strip().lower()
-            if re.search(r"mtbf", n):
+            if re.search(r"jitter", n):
+                e.append(f"{n}: 抖動（ps/rms/週期抖動）在 RTL 事件模擬裡只是 testbench 自己加的雜訊/公式，不是電路量測；請改成可計數的指標（例如鎖定週期數、鎖定後相位誤差週期數、失鎖次數）")
+            elif re.search(r"mtbf", n):
                 e.append(f"{n}: MTBF 需要製程/亞穩態參數，iverilog 無法量測；請改成可計數的指標，例如「跨時脈域資料零遺失/零重複（錯誤筆數 == 0）」或「同步器級數」")
             elif re.search(r"(^|_)(freq|frequency|clk|clock)\w*_(mhz|ghz|hz)$|^(f|fmax|fclk)_?(mhz|ghz|hz)$", n) or unit in ("mhz", "ghz", "hz"):
                 e.append(f"{n}: 時脈頻率只是 testbench 自己設定的參數（量它沒有意義），RTL 事件模擬也量不出 fmax；請改成「以週期數計」的指標（如 latency_cycles、吞吐 words_per_cycle、旗標餘裕 cycles、資料錯誤筆數）")

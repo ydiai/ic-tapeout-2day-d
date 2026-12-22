@@ -1153,3 +1153,14 @@ def test_nemotron_thinking_off_and_empty_streak_skip(monkeypatch, tmp_path):
     try: p.call("s", "u", 100, st); assert False
     except L.ProviderError as e: assert "連續" in str(e)
     assert len(seen) == n          # 連續空回應 2 次後不再發請求
+
+
+def test_iverilog_lifetime_hint_and_mixed_sv_rejected(tmp_path, monkeypatch):
+    from icflow import solver_agent as S
+    h = S.ngspice_hint("solution.sv:133: warning: Static variable initialization requires explicit lifetime in this context.\nsolution.sv:238: syntax error\nsolution.sv:238: Syntax in assignment statement l-value.")
+    assert "宣告同時給初值" in h and "l-value" in h
+    ia = _issue_mod(tmp_path, monkeypatch)
+    sp = [{"name": "output_period_jitter_ps", "op": "<=", "target": 15, "unit": "ps"}, {"name": "lock_time_cycles", "op": "<=", "target": 1000, "unit": "cycles"}]
+    e = "\n".join(ia.validate(_issue(solver_format="sv", domain="mixed", specs=sp,
+                                    acceptance={"tool": "iverilog", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]}), 4))
+    assert "抖動" in e and "mixed" in e
