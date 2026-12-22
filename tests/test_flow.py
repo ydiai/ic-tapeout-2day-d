@@ -1124,3 +1124,32 @@ def test_hint_zero_state_and_ac_interval():
            " meas ac psrr_1mhz find vdb(out) at=1meg failed!\nError: measure  psrr_1mhz  find(AT) : out of interval\n")
     h = S.ngspice_hint(log)
     assert "零狀態" in h and "起動電路" in h and ".ac dec 20 1 100meg" in h
+
+
+def test_nemotron_thinking_off_and_empty_streak_skip(monkeypatch, tmp_path):
+    import json as _j
+    from icflow import llm as L
+    monkeypatch.setenv("NVIDIA_API_KEY", "x"); monkeypatch.setenv("NVIDIA_MIN_INTERVAL", "0")
+    monkeypatch.delenv("NVIDIA_EXTRA_BODY", raising=False); monkeypatch.delenv("NVIDIA_THINKING", raising=False)
+    monkeypatch.setenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b")
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    seen = []
+    empty = (200, {}, _j.dumps({"choices": [{"message": {"content": ""}, "finish_reason": "length"}], "usage": {"total_tokens": 5}}))
+    okr = (200, {}, _j.dumps({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {"total_tokens": 5}}))
+    script = [(400, {}, "unsupported chat_template_kwargs"), empty, empty, empty, empty, okr]
+
+    def fake(url, headers, payload, timeout=120.0):
+        seen.append(dict(payload)); return script.pop(0)
+    monkeypatch.setattr(L, "_http_post", fake)
+    p = L.Provider("nvidia"); st = {"calls": {}}
+    assert seen == [] and True
+    # 第一次：帶 enable_thinking=false → 400 → 去掉重試 → 空回應(加倍重試也空) → ProviderError
+    try: p.call("s", "u", 100, st)
+    except L.ProviderError: pass
+    assert seen[0]["chat_template_kwargs"] == {"enable_thinking": False} and "chat_template_kwargs" not in seen[1]
+    try: p.call("s", "u", 100, st)
+    except L.ProviderError: pass
+    n = len(seen)
+    try: p.call("s", "u", 100, st); assert False
+    except L.ProviderError as e: assert "連續" in str(e)
+    assert len(seen) == n          # 連續空回應 2 次後不再發請求

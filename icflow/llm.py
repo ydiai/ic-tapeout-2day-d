@@ -216,6 +216,8 @@ class Provider:
         self.daily_requests = int(os.environ.get(d[0], "") or d[1]) if d else None
         self._last = 0.0
         self.finish = ""
+        self.empty_streak = 0       # 本次執行內連續「空回應」次數：推理型模型每次都吃光額度時，不要每次呼叫都再燒一輪
+        self._auto_ctk = False
 
     @property
     def configured(self) -> bool:
@@ -224,6 +226,8 @@ class Provider:
     def call(self, system: str, user: str, max_tokens: int, state: dict) -> tuple[str, int]:
         if self.daily_requests is not None and state["calls"].get(self.name, 0) >= self.daily_requests:
             raise ProviderExhausted(f"{self.name} 今日請求數已達上限 {self.daily_requests}")
+        if self.empty_streak >= 2:
+            raise ProviderError(f"{self.name}/{self.model}: 本次執行已連續 {self.empty_streak} 次空回應（思考吃光額度），暫時略過")
         payload = {"model": self.model, "temperature": 0.3, "max_tokens": max_tokens,
                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
         if self.name == "gemini":     # 思考型模型會吃掉輸出額度，預設用 low
@@ -241,6 +245,11 @@ class Provider:
                     payload.update(json.loads(extra))
                 except ValueError:
                     print("[llm] NVIDIA_EXTRA_BODY 不是合法 JSON，已忽略", file=sys.stderr)
+            # Nemotron 3.5 Super VL 預設會長篇思考並吃光 max_tokens（content 為空）；NVIDIA 文件：chat_template_kwargs.enable_thinking=false 可關閉。
+            # NVIDIA_THINKING=on 可改回開啟。不要用 thinking_token_budget（文件說達到預算時 content 會是空的）
+            if "nemotron" in self.model.lower() and "chat_template_kwargs" not in payload and os.environ.get("NVIDIA_THINKING", "off").strip().lower() != "on":
+                payload["chat_template_kwargs"] = {"enable_thinking": False}
+                self._auto_ctk = True
         headers = {"Authorization": f"Bearer {self.key}"}
         if self.name == "openrouter":
             headers.update({"X-Title": "ic-tapeout-2day"})
@@ -267,7 +276,9 @@ class Provider:
                         payload["max_tokens"] = min(payload["max_tokens"] * 2, 6000)   # 推理吃光輸出額度：加倍重試一次
                         print(f"[llm] {self.name}: 內容為空（finish=length），max_tokens 加倍為 {payload['max_tokens']} 重試", file=sys.stderr)
                         continue
+                    self.empty_streak += 1
                     raise ProviderError(f"{self.name}: 空回應（finish={ch0.get('finish_reason')}，可能思考吃光 max_tokens）")
+                self.empty_streak = 0
                 self.finish = ch0.get("finish_reason") or ""
                 return text, tok
             last = f"{self.name} HTTP {status}: {body[:200]}"
@@ -279,6 +290,9 @@ class Provider:
                 raise ProviderExhausted(f"{self.name} 額度/帳務不足（402）")
             if status == 400 and "thinking" in payload and "thinking" in low:     # 該模型不認 thinking 欄位 → 去掉重試一次
                 payload.pop("thinking")
+                continue
+            if status == 400 and self._auto_ctk and "chat_template_kwargs" in payload:    # 自動加的 chat_template_kwargs 被拒 → 去掉重試一次
+                payload.pop("chat_template_kwargs"); self._auto_ctk = False
                 continue
             if any(h in body for h in _CN_QUOTA_HINTS):                              # 智譜等：餘額不足／用量上限常以 429 回傳
                 raise ProviderExhausted(f"{self.name} 餘額或用量上限已達：{body[:120]}")
