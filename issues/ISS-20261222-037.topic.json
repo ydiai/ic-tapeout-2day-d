@@ -1,0 +1,34 @@
+{
+  "name": "Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization",
+  "process": "FinFET 7nm 相容參數 (行為級離散相位域數值模型)",
+  "brief": "迴路濾波器總電容 (C1 + C2) <= 120 pF；閉迴路頻寬必須落在 2.0 MHz 至 6.0 MHz 之間",
+  "specs": [
+    {
+      "name": "integrated_jitter_rms_fs",
+      "op": "<=",
+      "target": 350,
+      "unit": "fs"
+    },
+    {
+      "name": "lock_time_us",
+      "op": "<=",
+      "target": 1.2,
+      "unit": "us"
+    },
+    {
+      "name": "reference_spur_dbc",
+      "op": "<=",
+      "target": -65,
+      "unit": "dBc"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": "between",
+      "target": [
+        52,
+        68
+      ],
+      "unit": "deg"
+    }
+  ]
+}

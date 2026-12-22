@@ -1,0 +1,105 @@
+{
+  "issue_id": "ISS-20261222-037",
+  "title": "Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 7370,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II PLL ⏎ # 2nd-order active loop filter (CP -> R2,C2 -> C1 to ground), ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 427.22,
+          "status": "FAIL"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 490.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -101.63,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 9.53,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "note": "額度不足：solve 今日（UTC 2026-12-22）額度 100000 tokens 不足（已用 100158，本次預估 8431）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "integrated_jitter_rms_fs",
+      "op": "<=",
+      "target": 350,
+      "worst": 427.22,
+      "per_scenario": [
+        427.22,
+        427.22,
+        427.22
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "lock_time_us",
+      "op": "<=",
+      "target": 1.2,
+      "worst": 490.0,
+      "per_scenario": [
+        490.0,
+        490.0,
+        484.43
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "reference_spur_dbc",
+      "op": "<=",
+      "target": -65,
+      "worst": -101.63,
+      "per_scenario": [
+        -101.63,
+        -101.63,
+        -101.63
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": "between",
+      "target": [
+        52,
+        68
+      ],
+      "worst": 9.53,
+      "per_scenario": [
+        9.53,
+        9.53,
+        9.53
+      ],
+      "status": "FAIL"
+    }
+  ]
+}
