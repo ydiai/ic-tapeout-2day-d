@@ -257,7 +257,9 @@ def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
                 rc, log = sh(["python3", "-I", main], d, timeout, env={"PYTHONHASHSEED": "0"})
                 fatal = rc != 0
             res = _parse(log)
-            out.append({"scenario": name, "ok": rc == 0 and not fatal and bool(res), "results": res, "log": log[-1500:]})
+            mt = re.search(r"\$finish called at (\d+)", log)
+            out.append({"scenario": name, "ok": rc == 0 and not fatal and bool(res), "results": res, "log": log[-1500:],
+                        "sim_time": int(mt.group(1)) if mt else None})
     return out
 
 
@@ -422,6 +424,11 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
             if diag.get("truncated") and not st:
                 st = [f"程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 {diag['chars']} 字元）：請縮短輸出並確保以 .end 結尾"]
         runs = [] if st else run_scenarios(files, fmt)
+        if runs and fmt == "sv" and len(runs) > 1 and all(r.get("sim_time") == 0 for r in runs) and all(r["results"] == runs[0]["results"] for r in runs):
+            # 模擬時間為 0 且各 seed 結果完全相同 ＝ 沒有時脈/事件被模擬、也沒有隨機激勵，RESULT 是公式在 initial 區塊直接算出來的。這不是驗證。
+            st = ["模擬時間為 0（$finish 發生在 t=0）且三組 seed 的結果完全相同：RESULT 是公式直接算出來的，不是模擬出來的。請用時脈驅動的行為模型（always @(posedge clk)、延遲、事件），"
+                  "讓指標由模擬過程中的計數/量測得出，而且不同 seed 的結果應隨隨機激勵而不同"]
+            runs = []
         rows = judge(specs, runs) if runs else [{**s, "per_scenario": [], "worst": None, "status": "UNKNOWN"} for s in specs]
         ok = not st and all(r["status"] == "PASS" for r in rows)
         gold = None

@@ -970,3 +970,26 @@ def test_issue_normalize_names_tool_and_metrics():
     errs = [e for e in ia.validate({**i, "title": "t", "domain": "analog", "theme": "bg", "scenario": "s", "process_assumption": "p", "constraints": ["c"], "tradeoffs": ["t"],
                                   "deliverables": ["d"], "difficulty": 5, "corners": ["a", "b", "c"], "pitfalls": ["x", "y"], "specs": i["specs"] * 2}, 4) if "temp_coeff" in e]
     assert errs, "0.5 ppm/°C 的溫漂應被判為不合理"
+
+
+@need
+def test_zero_time_formula_solution_is_rejected_and_noise_specs_not_allowed_for_sv():
+    import datetime as dt
+    from icflow import solver_agent as sa, issue_agent as ia
+    iss = sa.selftest_issue("sv", dt.date(2026, 12, 22))
+    names = [m for m in iss["acceptance"]["metrics"]]
+    body = "\n".join(f'    $display("RESULT {n} = 1.0");' for n in names)
+    code = f"module tb; parameter SEED = 1; initial begin\n{body}\n $finish; end endmodule\n"
+
+    class L:
+        last_finish = "stop"
+        def complete(self, system, user, max_tokens=0, tag=""):
+            return f"```systemverilog name=solution.sv\n{code}```"
+    res = sa.solve(L(), iss, max_attempts=1)
+    assert not res["passed"]
+    assert any("模擬時間為 0" in x or "硬寫" in x for x in res["history"][0]["static"])
+    e = ia.validate({"title": "t", "domain": "digital", "theme": "x", "scenario": "s", "process_assumption": "p", "constraints": ["c"], "tradeoffs": ["t"], "deliverables": ["d"],
+                     "difficulty": 5, "corners": ["a", "b", "c"], "pitfalls": ["x", "y"], "solver_format": "sv",
+                     "specs": [{"name": "vco_phase_noise_db_per_hz", "op": "<=", "target": -100, "unit": "dBc/Hz"}] * 4,
+                     "acceptance": {"tool": "iverilog", "metrics": ["vco_phase_noise_db_per_hz"], "testbench_sketch": "x"}}, 4)
+    assert any("iverilog 無法量測" in x for x in e)
