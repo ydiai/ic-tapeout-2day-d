@@ -173,6 +173,14 @@ def ngspice_hint(log: str) -> str:
                    "S 參數向量叫 `s_1_1`（需要 `.sp` 分析與 `portnum` 埠），不是 `s11`")
     if "PPerror" in log or re.search(r'RHS ".*\*\*', log):
         out.append("運算式 syntax error：ngspice 不接受 `**`，次方請寫 `^`；也避免一行塞過長的複合運算，改成分步 `let`")
+    if re.search(r"find\(AT\) : out of interval|measure\s+\S+\s+find\(AT\)", log):
+        out.append("`meas ... find ... at=<頻率>` 超出範圍：.ac 掃頻沒有涵蓋該頻率（或該節點在掃頻範圍內沒有資料）。"
+                   "例如要量 1 MHz 就要 `.ac dec 20 1 100meg`（掃到 ≥ 該頻率），且被量測的節點必須有交流響應（不是恆為 0）")
+    dead = [n for n, v in re.findall(r"^(ref|vref|out|vout|ctat|sum)\s+([-+.\deE]+)\s*$", log, re.M) if abs(float(v)) < 1e-9]
+    if len(set(dead)) >= 2:
+        out.append(f"直流工作點中 {', '.join(dict.fromkeys(dead))} 全為 0：電路停在「零狀態」（帶隙/自偏置電路的退化解，電流都是 0）。"
+                   "必須加起動電路（例如從 vdd 經大電阻/二極體對 ref 或偏壓節點灌入小電流），或用 `.nodeset v(ref)=0.6` 引導 DC 解到正確的工作點；"
+                   "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
     if re.search(r"urandom.s seed must be|\$random.s seed must be", log):
         out.append("`$urandom(x)` 的 x 必須是 integer 變數（或 reg）：不能傳 parameter/常數。寫法：`integer seed; initial seed = SEED;` 然後 `$urandom(seed)`；"
                    "也不要在函式/連續指定的 wire 運算式裡呼叫它，改在 initial/always 區塊內呼叫")

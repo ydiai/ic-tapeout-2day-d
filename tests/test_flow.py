@@ -1116,3 +1116,11 @@ def test_ledger_env_override_and_nvidia_min_tokens(monkeypatch, tmp_path):
     p = L.Provider("nvidia"); st = {"calls": {}}
     assert p.call("s", "u", 2300, st)[0] == "ok"
     assert seen["max_tokens"] == 4500 and seen["foo"] == 1
+
+
+def test_hint_zero_state_and_ac_interval():
+    from icflow import solver_agent as S
+    log = ("vdd   1.8\nptat   0.637055\nctat   0\nsum   0\nref   0\nout   0\n"
+           " meas ac psrr_1mhz find vdb(out) at=1meg failed!\nError: measure  psrr_1mhz  find(AT) : out of interval\n")
+    h = S.ngspice_hint(log)
+    assert "零狀態" in h and "起動電路" in h and ".ac dec 20 1 100meg" in h
