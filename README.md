@@ -90,6 +90,8 @@ Groq 額度（TPD／429）用完後，自動依序換下一家；沒設金鑰的
 | Groq | `GROQ_API_KEY` | `openai/gpt-oss-120b`（`IC_MODEL`） | 8K TPM／200K TPD；預估 >7500 tokens 的請求直接跳過 Groq |
 | Gemini | `GEMINI_API_KEY` | `gemini-3.8-flash`（`GEMINI_MODEL`） | 預設 `reasoning_effort=low`（`GEMINI_REASONING`），免費層額度請以 AI Studio 為準 |
 | OpenRouter | `OPENROUTER_API_KEY` | `openrouter/free`（`OPENROUTER_MODEL`，可指定 `xxx:free`） | `:free` 每分鐘 20、每日 50 次（儲值 $10 後 1000）；程式預設每日上限 45（`OPENROUTER_DAILY_REQUESTS`），失敗請求也計次 |
+| NVIDIA NIM | `NVIDIA_API_KEY` | `openai/gpt-oss-120b`（`NVIDIA_MODEL`） | build.nvidia.com 免費端點，需手機驗證，限速未公開；**模型名請以該站模型頁 View Code 的 `model=` 為準**；`NVIDIA_MODEL` 可用逗號列多個（各自記耗盡），例如 `模型A,模型B`；404 的模型當天略過 |
+| 智譜 BigModel | `ZHIPU_API_KEY` | `glm-4.7-flash`（`ZHIPU_MODEL`） | open.bigmodel.cn 免費、並發 1、200K 上下文；預設送 `thinking: disabled`（`ZHIPU_THINKING` 設空字串則不送）；餘額/用量上限會被視為耗盡 |
 | Mistral | `MISTRAL_API_KEY` | `mistral-small-latest`（`MISTRAL_MODEL`） | 免費 Experiment 方案需同意資料用於訓練；若帳號是未啟用的 Free mode，API 會回 402，會被視為耗盡而略過 |
 
 - 順序可用 Variable `IC_PROVIDERS` 改，例如 `gemini,groq`。

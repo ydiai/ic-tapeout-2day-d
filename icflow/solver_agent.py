@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import inspect
 import re
 import shutil
 import tempfile
@@ -88,6 +89,17 @@ ngspice 量測慣用法（已在 ngspice-42 驗證；.meas 裡「沒有 mag()」
   注意：.meas 的運算式只能是單一向量，不能寫 i(vdd)*v(vdd)、from=t1+0 這類算式；需要運算請先 meas 得到數字，再用 let 計算，要代入 meas 時用 $&變數。
   量測區間 from/to 必須落在 .tran 範圍內，且振盪器要已進入穩態；若 meas 報 out of interval，通常是電路根本沒振盪（理想模擬沒有雜訊，必須給起振擾動：
   例如電感並聯一個短脈衝電流源 `Ikick 0 c PULSE(0 1m 0 1n 1n 5n 1)`，或 .ic 設初值）。LC 振盪器的反饋相位要正確：Colpitts 可接成共基極（基極交流接地、集極-射極接 C1、射極-地接 C2、集極接電感），或使用差動交叉耦合；先確認 vamp 不是 0。
+  【RF / .control 內的運算規則｜以下皆已在 ngspice-42 驗證】
+  ・指數一律用 `^`（`x^2`），不可寫 `**`（會 syntax error）；`.control` 的運算式可以用 mag()/db()，只有 .meas 裡不行。
+  ・`.param` 的值（如 VDD_SCALE）不能直接出現在 `.control` 的 `let` 裡（會報 vector vdd_scale not available）。做法：網表加一個電壓源 `Vsc sc 0 DC {VDD_SCALE}`，運算式裡寫 `v(sc)`；
+    例：`let power_mw = -i(Vdd)*1.2*v(sc)*1000`（i(Vdd) 為電源支路電流，須先有 op/tran/ac 結果）。
+  ・S 參數：ngspice 的 `.sp`（**不是** .ac）。埠要用 `V1 in 0 dc 0 ac 1 portnum 1 z0 50`、`V2 out 0 dc 0 portnum 2 z0 50`；`.sp lin 5 1G 10G`；
+    向量名稱是 `s_1_1`、`s_2_1`、`s_1_2`、`s_2_2`（不是 s11）；取某個頻率點用索引：`let s11_db = db(s_1_1[2])`；`let gain_db = db(s_2_1[2])`；
+    索引要事先算好是哪個頻率點（例：.sp lin 11 4G 6G 的第 5 點是 5G）。
+    穩定度 K：`let d = s_1_1*s_2_2 - s_1_2*s_2_1` 然後 `let k = (1 - mag(s_1_1)^2 - mag(s_2_2)^2 + mag(d)^2)/(2*mag(s_1_2*s_2_1))`，再取同一索引點。
+  ・雜訊指數：`.noise v(out) Vin lin 5 1G 10G 0` 之後 `setplot noise1`，`let nf_db_v = 10*log10(inoise_spectrum^2/(4*1.380649e-23*300.15*50))`（50 為信號源電阻，網表裡必須真的有串聯的 Rs），
+    再 `let nf_pt = nf_db_v[2]` 然後 `echo "RESULT nf_db = $&nf_pt"`（不可在 echo 裡直接寫 `$&x[2]`；也不能在 setplot 到別的圖之後再讀 noise 圖的變數）。
+  ・IIP3：雙音 `Vin` 用兩個正弦源疊加＋.tran，再對輸出做 `fft`；或先量兩個輸入功率下基頻與 IM3 的幅度後外插；不可把常數直接填進結果。
   運放可用 VCVS：E1 out 0 inp inn 1000（理想）；其增益/極點請自己用 R、C 設定。"""
 
 
@@ -156,6 +168,11 @@ def ngspice_hint(log: str) -> str:
     if sm:
         out.append(f"ngspice 回報 singular matrix（節點 {', '.join(dict.fromkeys(sm))}）：該節點沒有直流路徑到地或被浮接（例如只接電容/運放輸入沒有直流偏置）。"
                    "此時 AC/暫態結果不可信，驗收一律不採用；請加上到地的電阻或直流偏置/修正連線")
+    if re.search(r"vector \w*vdd_scale\w* is not available|vector \w+ is not available or has zero length", log, re.I):
+        out.append("`.control` 的 let 裡用了 .param 變數或不存在的向量：.param 值要經由電壓源（`Vsc sc 0 DC {VDD_SCALE}` → `v(sc)`）才能進入運算式；"
+                   "S 參數向量叫 `s_1_1`（需要 `.sp` 分析與 `portnum` 埠），不是 `s11`")
+    if "PPerror" in log or re.search(r'RHS ".*\*\*', log):
+        out.append("運算式 syntax error：ngspice 不接受 `**`，次方請寫 `^`；也避免一行塞過長的複合運算，改成分步 `let`")
     if re.search(r"RESULT \w+ =\s*$", log, re.M):
         out.append("RESULT 的值是空的＝對應的 meas 失敗（常見：.meas 內誤用 mag()，應改 vdb()/vm()；或 meas 名稱與 RESULT 名稱不一致）")
     if not out:
@@ -395,8 +412,10 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
             if prev:
                 prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上只改必要的地方，不要整份重寫；保留已經 PASS 的部分）\n" +
                             "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in prev.items()))
-            txt = llm.complete(system_for(fmt), brief + prev_txt + (f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""),
-                               max_tokens=2600, tag=f"solve#{n}")
+            fb_txt = f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""
+            kw = {"compact": base_brief + prev_txt + fb_txt} if "compact" in inspect.signature(llm.complete).parameters else {}   # 供有單次上限的供應商（Groq 免費層）使用：拿掉範例庫
+            txt = llm.complete(system_for(fmt), brief + prev_txt + fb_txt, max_tokens=2600, tag=f"solve#{n}", **kw)
+
         except BudgetExceeded as e:
             hist.append({"attempt": n, "note": f"額度不足：{e}"}); break
         files, diag = extract_code(txt, fmt)

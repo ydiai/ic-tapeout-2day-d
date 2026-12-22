@@ -98,7 +98,7 @@ print(f"RESULT clip_count = {clip}")
 
 class MockLLM:
     """管線自我測試：固定輸出。文件內容明確標示 [mock]。"""
-    def complete(self, system: str, user: str, max_tokens: int = 2000, tag: str = "") -> str:
+    def complete(self, system: str, user: str, max_tokens: int = 2000, tag: str = "", compact: str | None = None) -> str:
         if tag.startswith("issue"):
             import json, re
             m = re.search(r"domain=(\w+)", user)
@@ -126,7 +126,7 @@ class MockLLM:
 
 
 # ───────────────────────── 多供應商 fallback ─────────────────────────
-# 順序（可用 IC_PROVIDERS 改）：gemini → groq → openrouter → mistral
+# 順序（可用 IC_PROVIDERS 改）：gemini → groq → openrouter → nvidia → zhipu → mistral
 # 全部走 OpenAI 相容 /chat/completions，只用標準函式庫（urllib），不多裝套件。
 # 沒設金鑰的供應商會被略過。額度用完（TPD/日請求數/402/401）→ 當天標記為耗盡，直接換下一家。
 PROVIDERS = {
@@ -139,9 +139,19 @@ PROVIDERS = {
                        daily_requests=("OPENROUTER_DAILY_REQUESTS", 45)),   # :free 帳號每日 50 次，留 5 次餘裕
     "mistral": dict(url="https://api.mistral.ai/v1/chat/completions", key="MISTRAL_API_KEY",
                     model=("MISTRAL_MODEL", "mistral-small-latest"), gap=("MISTRAL_MIN_INTERVAL", 1.2), max_est=None),
+    # NVIDIA NIM（build.nvidia.com，需手機驗證；限速未公開）。模型名以 build.nvidia.com 模型頁顯示的為準，可用 NVIDIA_MODEL 覆寫
+    "nvidia": dict(url="https://integrate.api.nvidia.com/v1/chat/completions", key="NVIDIA_API_KEY",
+                   model=("NVIDIA_MODEL", "openai/gpt-oss-120b"), gap=("NVIDIA_MIN_INTERVAL", 3.0), max_est=None),
+    # 智譜 BigModel（open.bigmodel.cn）GLM-4.7-Flash：免費、並發 1（本程式一次只發一個請求，剛好）
+    "zhipu": dict(url="https://open.bigmodel.cn/api/paas/v4/chat/completions", key="ZHIPU_API_KEY",
+                  model=("ZHIPU_MODEL", "glm-4.7-flash"), gap=("ZHIPU_MIN_INTERVAL", 2.0), max_est=None),
 }
-DEFAULT_ORDER = "gemini,groq,openrouter,mistral"
+MULTI_MODEL = ("gemini", "nvidia", "zhipu")
+DEFAULT_ORDER = "gemini,groq,openrouter,nvidia,zhipu,mistral"
 STATE_FILE = STATE / "providers.json"
+
+
+_CN_QUOTA_HINTS = ("余额不足", "餘額不足", "已达到使用上限", "已達到使用上限", "额度已用完", "額度已用完", "\"code\":\"1113\"", "\"code\":\"1308\"", "\"code\":\"1310\"")
 
 
 class ProviderExhausted(Exception):
@@ -199,7 +209,7 @@ class Provider:
         self.name, self.url = name, c["url"]
         self.key = os.environ.get(c["key"], "").strip()
         self.model = model or (os.environ.get(c["model"][0], "").strip() or c["model"][1]).split(",")[0].strip()
-        self.uid = name if name != "gemini" else f"gemini:{self.model}"      # Gemini 免費額度「每個模型各自計算」，所以每個模型各自記耗盡
+        self.uid = f"{name}:{self.model}" if name in MULTI_MODEL else name      # Gemini 免費額度「每個模型各自計算」，所以每個模型各自記耗盡
         self.gap = float(os.environ.get(c["gap"][0], "") or c["gap"][1])
         self.max_est = c["max_est"]
         d = c.get("daily_requests")
@@ -220,6 +230,8 @@ class Provider:
             payload["reasoning_effort"] = os.environ.get("GEMINI_REASONING", "low")
         if self.name == "groq" and self.model.startswith(("openai/gpt-oss", "qwen/")):
             payload["reasoning_effort"] = os.environ.get("IC_REASONING", "low")   # 推理太長會把 max_tokens 吃光 → 內容為空
+        if self.name == "zhipu" and os.environ.get("ZHIPU_THINKING", "disabled").strip():
+            payload["thinking"] = {"type": os.environ.get("ZHIPU_THINKING", "disabled").strip()}   # 關閉思考，避免吃光 max_tokens；設成空字串則不送此欄位
         headers = {"Authorization": f"Bearer {self.key}"}
         if self.name == "openrouter":
             headers.update({"X-Title": "ic-tapeout-2day"})
@@ -256,6 +268,11 @@ class Provider:
                 raise ProviderExhausted(f"{self.name}/{self.model} 找不到此模型（404）；請檢查 GEMINI_MODEL 名稱")
             if status == 402:
                 raise ProviderExhausted(f"{self.name} 額度/帳務不足（402）")
+            if status == 400 and "thinking" in payload and "thinking" in low:     # 該模型不認 thinking 欄位 → 去掉重試一次
+                payload.pop("thinking")
+                continue
+            if any(h in body for h in _CN_QUOTA_HINTS):                              # 智譜等：餘額不足／用量上限常以 429 回傳
+                raise ProviderExhausted(f"{self.name} 餘額或用量上限已達：{body[:120]}")
             if status == 429:
                 w = _retry_after(hdr, body)
                 per_min = any(h in low for h in ("per minute", "perminute", "per second", "rpm", "tpm")) and "per day" not in low and "perday" not in low
@@ -281,14 +298,15 @@ class FallbackLLM:
             raise SystemExit(f"未知的 provider：{bad}（可用：{list(PROVIDERS)}）")
         self.providers = []
         for n in names:
-            if n == "gemini":       # GEMINI_MODEL 可用逗號列出多個模型：每個模型有自己的 RPD，一個用完換下一個
-                models = [m.strip() for m in (os.environ.get("GEMINI_MODEL", "").strip() or PROVIDERS["gemini"]["model"][1]).split(",") if m.strip()]
-                self.providers += [Provider("gemini", m) for m in models]
+            if n in MULTI_MODEL:    # GEMINI_MODEL / NVIDIA_MODEL / ZHIPU_MODEL 可用逗號列出多個模型：各自記耗盡，一個用完換下一個
+                env, default = PROVIDERS[n]["model"]
+                models = [m.strip() for m in (os.environ.get(env, "").strip() or default).split(",") if m.strip()]
+                self.providers += [Provider(n, m) for m in models]
             else:
                 self.providers.append(Provider(n))
         self.providers = [p for p in self.providers if p.configured]
         if not self.providers:
-            raise SystemExit("沒有任何可用的 API 金鑰：請設 GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / MISTRAL_API_KEY 之一（或加 --mock）")
+            raise SystemExit("沒有任何可用的 API 金鑰：請設 GROQ_API_KEY / GEMINI_API_KEY / OPENROUTER_API_KEY / NVIDIA_API_KEY / ZHIPU_API_KEY / MISTRAL_API_KEY 之一（或加 --mock）")
         self.state = self._load()
         self.last_provider = ""
         self.last_model = ""
@@ -328,7 +346,7 @@ class FallbackLLM:
     def _save(self) -> None:
         wjson(STATE_FILE, self.state)
 
-    def complete(self, system: str, user: str, max_tokens: int = 2000, tag: str = "") -> str:
+    def complete(self, system: str, user: str, max_tokens: int = 2000, tag: str = "", compact: str | None = None) -> str:
         est = (len(system) + len(user)) // 2 + max_tokens
         self.ledger.check(est)
         errors: list[str] = []
@@ -337,11 +355,21 @@ class FallbackLLM:
             if why:
                 errors.append(f"{p.uid}: 今日已耗盡（{why}）")
                 continue
+            u, mt = user, max_tokens
             if p.max_est and est > p.max_est:
-                errors.append(f"{p.name}: 預估 {est} tokens 超過單次上限 {p.max_est}，略過")
-                continue
+                # 超過單次上限：先試著縮小 max_tokens；還不夠就改用精簡版 prompt（呼叫端提供，例如拿掉範例庫），都不行才略過
+                base = (len(system) + len(u)) // 2
+                if base + 1800 <= p.max_est:
+                    mt = p.max_est - base
+                elif compact is not None and (len(system) + len(compact)) // 2 + 1800 <= p.max_est:
+                    u = compact
+                    mt = min(max_tokens, p.max_est - (len(system) + len(u)) // 2)
+                    print(f"[llm] {p.name}: prompt 過大，改用精簡版 prompt（{len(user)}→{len(u)} 字元）", file=sys.stderr)
+                else:
+                    errors.append(f"{p.name}: 預估 {est} tokens 超過單次上限 {p.max_est}，略過")
+                    continue
             try:
-                text, tok = p.call(system, user, max_tokens, self.state)
+                text, tok = p.call(system, u, mt, self.state)
             except ProviderExhausted as e:
                 scope = [q for q in self.providers if q.name == p.name] if ("專案被限制" in str(e) or "API key 無效" in str(e) or "金鑰無權限" in str(e)) else [p]
                 for q in scope:           # 專案/金鑰層級的問題：同一家的所有模型一起標記，不要每個模型各浪費一次呼叫

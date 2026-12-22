@@ -993,3 +993,85 @@ def test_zero_time_formula_solution_is_rejected_and_noise_specs_not_allowed_for_
                      "specs": [{"name": "vco_phase_noise_db_per_hz", "op": "<=", "target": -100, "unit": "dBc/Hz"}] * 4,
                      "acceptance": {"tool": "iverilog", "metrics": ["vco_phase_noise_db_per_hz"], "testbench_sketch": "x"}}, 4)
     assert any("iverilog 無法量測" in x for x in e)
+
+
+# ---------------------------------------------------------------- Groq 單次上限：縮 max_tokens / 精簡 prompt，不直接略過
+def test_provider_with_cap_uses_compact_prompt(tmp_path, monkeypatch):
+    from icflow import llm as L
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "providers.json")
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("IC_PROVIDERS", "groq")
+    seen = {}
+
+    class Led:
+        def check(self, n): pass
+        def charge(self, *a, **k): pass
+    r = L.FallbackLLM(Led())
+    def fake_call(self, system, user, max_tokens, state):
+        seen["len"], seen["mt"] = len(user), max_tokens
+        return "ok", 10
+    monkeypatch.setattr(L.Provider, "call", fake_call)
+    big, small = "x" * 14000, "y" * 6000
+    r.complete("s" * 100, big, 2600, compact=small)
+    assert seen["len"] == 6000 and seen["mt"] <= 2600
+    r.complete("s" * 100, "z" * 11000, 2600)       # 只超一點點 → 縮 max_tokens，不換 prompt
+    assert seen["len"] == 11000 and seen["mt"] < 2600
+
+
+def test_nvidia_zhipu_providers(monkeypatch, tmp_path):
+    import json as _j
+    from icflow import llm as L
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    for k in ("NVIDIA_API_KEY", "ZHIPU_API_KEY"):
+        monkeypatch.setenv(k, "x")
+    for k in ("NVIDIA_MIN_INTERVAL", "ZHIPU_MIN_INTERVAL"):
+        monkeypatch.setenv(k, "0")
+    monkeypatch.delenv("IC_PROVIDERS", raising=False); monkeypatch.delenv("ZHIPU_THINKING", raising=False)
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "providers.json")
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    seen = []
+    ok = lambda t: (200, {}, _j.dumps({"choices": [{"message": {"content": t}, "finish_reason": "stop"}], "usage": {"total_tokens": 10}}))
+    script = {"nvidia": [(429, {}, '{"error":{"code":"1113","message":"余额不足"}}')],
+              "zhipu": [(400, {}, '{"error":{"message":"unknown field thinking"}}'), ok("from glm")]}
+
+    def fake(url, headers, payload, timeout=120.0):
+        name = next(n for n, c in L.PROVIDERS.items() if c["url"] == url)
+        seen.append((name, "thinking" in payload))
+        return script[name].pop(0)
+    monkeypatch.setattr(L, "_http_post", fake)
+
+    class Led:
+        def check(self, e): pass
+        def charge(self, n): pass
+    llm = L.FallbackLLM(Led())
+    assert [p.uid for p in llm.providers] == ["nvidia:openai/gpt-oss-120b", "zhipu:glm-4.7-flash"]
+    assert llm.complete("s", "u", 100, "t") == "from glm"
+    assert seen == [("nvidia", False), ("zhipu", True), ("zhipu", False)]     # nvidia 餘額不足→耗盡；zhipu 預設送 thinking，被拒後去掉重試
+    assert llm.last_provider == "zhipu" and llm.last_model == "glm-4.7-flash"
+
+
+def test_nvidia_multi_model(monkeypatch, tmp_path):
+    import json as _j
+    from icflow import llm as L
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "MISTRAL_API_KEY", "ZHIPU_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("NVIDIA_API_KEY", "x"); monkeypatch.setenv("NVIDIA_MIN_INTERVAL", "0")
+    monkeypatch.setenv("NVIDIA_MODEL", "nvidia/a-120b, z-ai/b-flash"); monkeypatch.delenv("IC_PROVIDERS", raising=False)
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "providers.json")
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    ok = (200, {}, _j.dumps({"choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}], "usage": {"total_tokens": 5}}))
+    seen = []
+
+    def fake(url, headers, payload, timeout=120.0):
+        seen.append(payload["model"])
+        return (404, {}, "not found") if payload["model"] == "nvidia/a-120b" else ok
+    monkeypatch.setattr(L, "_http_post", fake)
+
+    class Led:
+        def check(self, e): pass
+        def charge(self, n): pass
+    llm = L.FallbackLLM(Led())
+    assert [p.uid for p in llm.providers] == ["nvidia:nvidia/a-120b", "nvidia:z-ai/b-flash"]
+    assert llm.complete("s", "u", 100, "t") == "hi" and seen == ["nvidia/a-120b", "z-ai/b-flash"]
+    assert llm.last_model == "z-ai/b-flash"
