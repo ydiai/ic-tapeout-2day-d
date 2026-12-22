@@ -1,0 +1,40 @@
+{
+  "name": "6 GHz CMOS Cascode LNA with Inductive Source Degeneration",
+  "process": "28 nm bulk CMOS, 5-metal stack, spiral inductor Q~10 at 6 GHz",
+  "brief": "max_power_dc_mw <= 12；max_area_mm2 <= 0.04；vdd_nominal_v == 1.8",
+  "specs": [
+    {
+      "name": "nf_min_db",
+      "op": "<=",
+      "target": 1.5,
+      "unit": "dB"
+    },
+    {
+      "name": "s21_db",
+      "op": "between",
+      "target": [
+        14,
+        17
+      ],
+      "unit": "dB"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -12,
+      "unit": "dB"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -1,
+      "unit": "dBm"
+    },
+    {
+      "name": "stability_k_ratio",
+      "op": ">=",
+      "target": 1.2,
+      "unit": "ratio"
+    }
+  ]
+}

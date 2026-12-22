@@ -12,12 +12,18 @@
     "mistral": {
       "why": "mistral 額度/帳務不足（402）",
       "day": "2026-12-22"
+    },
+    "nvidia:z-ai/glm-5-3-flash": {
+      "why": "nvidia/z-ai/glm-5-3-flash 找不到此模型（404）；請檢查 GEMINI_MODEL 名稱",
+      "day": "2026-12-22"
     }
   },
   "calls": {
-    "openrouter": 3
+    "openrouter": 11
   },
   "tokens": {
-    "groq": 62658
+    "groq": 75435,
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 4465,
+    "openrouter": 6926
   }
 }

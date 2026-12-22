@@ -1,0 +1,194 @@
+{
+  "issue_id": "ISS-20261222-034",
+  "title": "6 GHz CMOS Cascode LNA with Inductive Source Degeneration",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2658,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 6 GHz CMOS cascode LNA with inductive source degeneration (28 nm bulk CMOS) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ * ---------- Device model",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "nf_min_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s21_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s11_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "stability_k_ratio",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2607,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 6 GHz CMOS cascode LNA with inductive source degeneration (28 nm bulk CMOS) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ * ---------- Device model",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "nf_min_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s21_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s11_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "stability_k_ratio",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "openrouter/openrouter/free",
+      "static": [],
+      "raw": {
+        "chars": 2487,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 6 GHz CMOS cascode LNA with inductive source degeneration (28 nm bulk CMOS) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ * ---------- Device model",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "nf_min_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s21_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s11_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "stability_k_ratio",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "nf_min_db",
+      "op": "<=",
+      "target": 1.5,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "s21_db",
+      "op": "between",
+      "target": [
+        14,
+        17
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -12,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -1,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "stability_k_ratio",
+      "op": ">=",
+      "target": 1.2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

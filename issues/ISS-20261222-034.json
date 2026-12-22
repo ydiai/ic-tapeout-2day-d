@@ -1,0 +1,93 @@
+{
+  "title": "6 GHz CMOS Cascode LNA with Inductive Source Degeneration",
+  "domain": "rf",
+  "theme": "low-noise amplifier",
+  "scenario": "Receiver front-end for sub-6 GHz phased-array must amplify weak antenna signals while preserving noise figure and linearity. On-chip spiral inductors provide source degeneration for input match and linearity but introduce loss, parasitic capacitance, and limited Q, pulling gain, NF, and stability in opposite directions. The design must remain unconditionally stable (K>1) across PVT under a tight 12 mW power budget.",
+  "difficulty": 4,
+  "process_assumption": "28 nm bulk CMOS, 5-metal stack, spiral inductor Q~10 at 6 GHz",
+  "specs": [
+    {
+      "name": "nf_min_db",
+      "op": "<=",
+      "target": 1.5,
+      "unit": "dB",
+      "cond": "6 GHz, Vdd=1.8V, TT corner"
+    },
+    {
+      "name": "s21_db",
+      "op": "between",
+      "target": [
+        14,
+        17
+      ],
+      "unit": "dB",
+      "cond": "6 GHz, Vdd=1.8V"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -12,
+      "unit": "dB",
+      "cond": "6 GHz, 50 ohm source"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -1,
+      "unit": "dBm",
+      "cond": "two-tone 1 MHz spacing at 6 GHz"
+    },
+    {
+      "name": "stability_k_ratio",
+      "op": ">=",
+      "target": 1.2,
+      "unit": "ratio",
+      "cond": "5-7 GHz sweep, all corners"
+    }
+  ],
+  "corners": [
+    "TT 1.8V 25C",
+    "SS 1.62V -40C",
+    "FF 1.98V 125C"
+  ],
+  "constraints": [
+    "max_power_dc_mw <= 12",
+    "max_area_mm2 <= 0.04",
+    "vdd_nominal_v == 1.8"
+  ],
+  "tradeoffs": [
+    "Source-degeneration inductor improves S11 and IIP3 but its series resistance degrades NF and reduces available gain; increasing bias current lifts linearity and gain but exceeds power budget and may push K below 1 due to higher device capacitances."
+  ],
+  "pitfalls": [
+    "Using an ideal lossless inductor overestimates gain and hides Q-driven NF penalty and self-resonance near 7 GHz",
+    "Ignoring reverse isolation S12 in stability check yields K>1 on paper but oscillation at SS/FF corners"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "DC bias the LNA at 1.8 V, run .ac dec sweep 1 GHz to 9 GHz to extract S-parameters via two-port simulation, compute NF from noise analysis, run two-tone transient at 6 GHz +/- 1 MHz to measure IIP3, and evaluate Rollett K factor across corners from extracted S-parameters.",
+    "metrics": [
+      "nf_min_db",
+      "s21_db",
+      "s11_db",
+      "iip3_dbm",
+      "stability_k_ratio"
+    ]
+  },
+  "deliverables": [
+    "schematic.sch",
+    "netlist.sp",
+    "simulation_results.csv",
+    "design_note.pdf"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 40,
+  "hints": [
+    "Model the spiral inductor with series resistance and parallel capacitance to capture finite Q and self-resonance",
+    "Extract S-parameters in ngspice and compute Rollett K for stability verification at each corner"
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-034",
+  "warnings": [],
+  "validated": true
+}
