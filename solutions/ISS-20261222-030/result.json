@@ -1,0 +1,139 @@
+{
+  "issue_id": "ISS-20261222-030",
+  "title": "5GHz Inductive-Degeneration LNA Design Challenge",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 3582,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 5 GHz inductive‑degeneration LNA, 28 nm CMOS, VDD scaled ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ *--- Device models --------------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "nf_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "gain_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "s11_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iip3_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "inductor_q",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "k_factor",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "note": "額度不足：所有 LLM 供應商皆不可用／額度用完：gemini:gemini-3.8-flash: 今日已耗盡（gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det）；gemini:gemini-3.6-flash: 今日已耗盡（gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det）；mistral: 今日已耗盡（mistral 額度/帳務不足（402））；groq: 預估 7529 tokens 超過單次上限 7500，略過；openrouter: 空回應（finish=length，可能思考吃光 max_tokens）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "nf_db",
+      "op": "<=",
+      "target": 1.2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "gain_db",
+      "op": ">=",
+      "target": 15,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -10,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -5,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "inductor_q",
+      "op": "between",
+      "target": [
+        8,
+        12
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "k_factor",
+      "op": ">=",
+      "target": 1.2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

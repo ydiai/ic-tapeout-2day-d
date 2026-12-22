@@ -1,0 +1,103 @@
+{
+  "title": "5GHz Inductive-Degeneration LNA Design Challenge",
+  "domain": "rf",
+  "theme": "Low-Noise Amplifier with tight NF, gain, input match and linearity trade‑offs",
+  "scenario": "設計一顆在 5 GHz 工作的 LNA，必須在單一電源 1.2 V、面積 <0.5 mm² 內完成。使用電感退耦以提升線性度，但可用電感 Q 值受製程限制，且需保證穩定因子 K>1。規格間相互拉扯：降低 NF 會犧牲增益與 IIP3，提升增益會提升 S11，電感 Q 受限又影響 IIP3 與 NF，必須在 10 分鐘內以 ngspice 完成驗證。",
+  "difficulty": 4,
+  "process_assumption": "28nm CMOS RF‑optimized process, ft/ftt > 150 GHz, metal‑1 resistance 0.05 Ω/□, available on‑chip spiral inductors up to 2 nH with Q 8~12 at 5 GHz.",
+  "specs": [
+    {
+      "name": "nf_db",
+      "op": "<=",
+      "target": 1.2,
+      "unit": "dB",
+      "cond": "S11 <= -10 dB, 5 GHz, 1 V supply, 25 °C"
+    },
+    {
+      "name": "gain_db",
+      "op": ">=",
+      "target": 15,
+      "unit": "dB",
+      "cond": "S11 <= -10 dB, 5 GHz, 1 V supply, 25 °C"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -10,
+      "unit": "dB",
+      "cond": "5 GHz, 1 V supply, 25 °C"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -5,
+      "unit": "dBm",
+      "cond": "1 µW input tone, 5 GHz, 1 V supply, 25 °C"
+    },
+    {
+      "name": "inductor_q",
+      "op": "between",
+      "target": [
+        8,
+        12
+      ],
+      "unit": "",
+      "cond": "Spiral inductor, 5 GHz, 25 °C"
+    },
+    {
+      "name": "k_factor",
+      "op": ">=",
+      "target": 1.2,
+      "unit": "",
+      "cond": "Stability analysis, 5 GHz, 1 V supply"
+    }
+  ],
+  "corners": [
+    "typical_tt_25C",
+    "worst_process_fast_125C",
+    "worst_process_slow_-40C"
+  ],
+  "constraints": [
+    "max_area_um2: 500000",
+    "max_power_mw: 30",
+    "max_pin_count: 30",
+    "supply_voltage_mv: 1200"
+  ],
+  "tradeoffs": [
+    "提升電感 Q 可同時降低 NF 與提升 IIP3，但高 Q 需要較大佔位面積；增益提升會使 S11 變差，需要更強的退耦電感，進一步壓低 Q；降低 NF 需要更低的源阻抗，會犧牲 IIP3。"
+  ],
+  "pitfalls": [
+    "忽略電感寄生電容導致自振頻率接近 5 GHz，破壞 K>1。",
+    "在高溫角落使用典型 Q 值，導致 NF 超標與 IIP3 下降。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "在 ngspice 中建立 5 GHz 正弦源，使用小信號 S‑parameter 分析取得 S11、S21；在同一電路加入兩個相同頻率、不同相位的雙音測試以計算 IIP3；使用噪聲分析模組求得 NF；最後以 .measure 指令驗證 K>1 之穩定因子。",
+    "metrics": [
+      "nf_db",
+      "gain_db",
+      "s11_db",
+      "iip3_dbm",
+      "k_factor",
+      "inductor_q"
+    ]
+  },
+  "deliverables": [
+    "完整的 ngspice netlist（.sp）",
+    "測試腳本與 .measure 結果報告",
+    "設計說明文件（PDF）包含電路圖、尺寸與功耗估算"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 12,
+  "hints": [
+    "先在低頻（1 GHz）驗證增益與匹配，再逐步提升至 5 GHz 觀察 Q 影響。",
+    "使用 .param 參數化電感與退耦電阻，以便在不同 PVT 角落快速掃描。"
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-030",
+  "warnings": [
+    "未通過檢查（已用盡重試）：inductor_q: 缺 unit；k_factor: 缺 unit"
+  ],
+  "validated": false
+}

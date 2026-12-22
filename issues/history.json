@@ -201,5 +201,12 @@
     "theme": "CDC correctness, conservative empty/full flags, MTBF estimation",
     "domain": "digital",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-030",
+    "title": "5GHz Inductive-Degeneration LNA Design Challenge",
+    "theme": "Low-Noise Amplifier with tight NF, gain, input match and linearity trade‑offs",
+    "domain": "rf",
+    "date": "2026-12-22"
   }
 ]

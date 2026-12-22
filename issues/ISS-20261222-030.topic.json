@@ -1,0 +1,46 @@
+{
+  "name": "5GHz Inductive-Degeneration LNA Design Challenge",
+  "process": "28nm CMOS RF‑optimized process, ft/ftt > 150 GHz, metal‑1 resistance 0.05 Ω/□, available on‑chip spiral inductors up to 2 nH with Q 8~12 at 5 GHz.",
+  "brief": "max_area_um2: 500000；max_power_mw: 30；max_pin_count: 30",
+  "specs": [
+    {
+      "name": "nf_db",
+      "op": "<=",
+      "target": 1.2,
+      "unit": "dB"
+    },
+    {
+      "name": "gain_db",
+      "op": ">=",
+      "target": 15,
+      "unit": "dB"
+    },
+    {
+      "name": "s11_db",
+      "op": "<=",
+      "target": -10,
+      "unit": "dB"
+    },
+    {
+      "name": "iip3_dbm",
+      "op": ">=",
+      "target": -5,
+      "unit": "dBm"
+    },
+    {
+      "name": "inductor_q",
+      "op": "between",
+      "target": [
+        8,
+        12
+      ],
+      "unit": ""
+    },
+    {
+      "name": "k_factor",
+      "op": ">=",
+      "target": 1.2,
+      "unit": ""
+    }
+  ]
+}
