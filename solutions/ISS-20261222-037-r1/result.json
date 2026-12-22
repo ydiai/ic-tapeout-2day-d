@@ -1,0 +1,167 @@
+{
+  "issue_id": "ISS-20261222-037-r1",
+  "title": "Discrete-Time Phase-Domain Behavioral Model for Type-II PLL Phase Noise and Lock Time Co-Optimization",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [],
+      "raw": {
+        "chars": 6015,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ import math ⏎ import random ⏎  ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II Charge-Pump PLL ⏎ # Architecture: PFD/CP ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 4978.54,
+          "status": "FAIL"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 0.87,
+          "status": "PASS"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -83.46,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 13.73,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 6015,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ import math ⏎ import random ⏎  ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II Charge-Pump PLL ⏎ # Architecture: PFD/CP ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 4978.54,
+          "status": "FAIL"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 0.87,
+          "status": "PASS"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -83.46,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 13.73,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 6106,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ import math ⏎ import random ⏎  ⏎ # Discrete-Time Phase-Domain Behavioral Model for Type-II Charge-Pump PLL ⏎ # Architecture: PFD/CP ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "integrated_jitter_rms_fs",
+          "worst": 4978.54,
+          "status": "FAIL"
+        },
+        {
+          "name": "lock_time_us",
+          "worst": 0.87,
+          "status": "PASS"
+        },
+        {
+          "name": "reference_spur_dbc",
+          "worst": -83.46,
+          "status": "PASS"
+        },
+        {
+          "name": "phase_margin_deg",
+          "worst": 13.73,
+          "status": "FAIL"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "integrated_jitter_rms_fs",
+      "op": "<=",
+      "target": 350,
+      "worst": 4978.54,
+      "per_scenario": [
+        4978.54,
+        4961.01,
+        4975.04
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "lock_time_us",
+      "op": "<=",
+      "target": 1.2,
+      "worst": 0.87,
+      "per_scenario": [
+        0.84,
+        0.86,
+        0.87
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "reference_spur_dbc",
+      "op": "<=",
+      "target": -65,
+      "worst": -83.46,
+      "per_scenario": [
+        -83.46,
+        -83.46,
+        -83.46
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "phase_margin_deg",
+      "op": "between",
+      "target": [
+        52,
+        68
+      ],
+      "worst": 13.73,
+      "per_scenario": [
+        13.73,
+        13.73,
+        13.73
+      ],
+      "status": "FAIL"
+    }
+  ]
+}
