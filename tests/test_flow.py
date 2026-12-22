@@ -1164,3 +1164,24 @@ def test_iverilog_lifetime_hint_and_mixed_sv_rejected(tmp_path, monkeypatch):
     e = "\n".join(ia.validate(_issue(solver_format="sv", domain="mixed", specs=sp,
                                     acceptance={"tool": "iverilog", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]}), 4))
     assert "抖動" in e and "mixed" in e
+
+
+def test_identical_results_across_rounds_trigger_warning():
+    import datetime as dt
+    from icflow import solver_agent as sa
+    iss = sa.selftest_issue("py", dt.date(2026, 12, 22))
+    for sp in iss["specs"]:
+        sp["op"], sp["target"] = ">=", 1e9
+    names = iss["acceptance"]["metrics"]
+    code = "SEED = 1\nx = sum(range(3)) * 1.0\n" + "".join(f'print(f"RESULT {n} = {{x}}")\n' for n in names)
+    prompts = []
+
+    class L:
+        last_finish = "stop"; last_provider = "x"; last_model = "y"
+        def complete(self, system, user, max_tokens=0, tag=""):
+            prompts.append(user)
+            return f"```python name=solution.py\n{code}```"
+    res = sa.solve(L(), iss, max_attempts=3)
+    assert not res["passed"]
+    assert "完全相同" not in prompts[1]            # 第 2 輪的 prompt 還只有一般回饋
+    assert "完全相同" in prompts[2]                # 第 3 輪：第 2 輪結果與第 1 輪一樣 → 警告

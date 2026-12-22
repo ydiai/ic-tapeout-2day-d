@@ -420,6 +420,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
     if lib_txt:
         brief += "\n\n" + lib_txt
     feedback, hist, best, best_score, prev = "", [], None, (-1, -1), {}
+    last_sig = None
     for n in range(1, max_attempts + 1):
         try:
             if n == 2:      # 重試時 prompt 已多了「上一版檔案 + 回饋」；範例縮成 1 個、3500 字，讓 prompt 仍放得進 Groq 免費層的單次上限
@@ -427,7 +428,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
                 brief = base_brief + ("\n\n" + small if small else "")
             prev_txt = ""
             if prev:
-                prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上只改必要的地方，不要整份重寫；保留已經 PASS 的部分）\n" +
+                prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上修改；保留已經 PASS 的指標對應的部分，但未達標指標對應的關鍵參數/結構必須實質改動，不要原樣重新輸出）\n" +
                             "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in prev.items()))
             fb_txt = f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""
             kw = {"compact": base_brief + prev_txt + fb_txt} if "compact" in inspect.signature(llm.complete).parameters else {}   # 供有單次上限的供應商（Groq 免費層）使用：拿掉範例庫
@@ -481,6 +482,12 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
+        sig = tuple(r["worst"] for r in rows) if runs and not st else None
+        if sig is not None and sig == last_sig:
+            feedback = ("⚠ 這一輪的所有指標數值與上一輪完全相同 → 你的修改沒有影響任何指標（多半是原樣重新輸出）。"
+                        "請不要只微調：先在程式開頭用註解列出『每個未達標指標由哪些參數/公式決定』，再大幅改動這些關鍵參數（例如把差距最大的指標對應的參數改變 2 倍以上），"
+                        "並確認新數值確實朝規格方向移動。\n") + feedback
+        last_sig = sig if sig is not None else last_sig
         if gold and gold["applicable"] and not gold["ok"]:
             feedback += ("\n\n獨立驗收（harness 自己的 testbench，與你自己寫的 tb 無關）未通過：" + "；".join(gold["errors"][:6]) +
                          "。它以 harness 自己的 cycle-accurate 參考模型逐週期檢查（FIFO：旗標/資料/邊界/reset/吞吐；UART：frame 格式與位元時序；"
