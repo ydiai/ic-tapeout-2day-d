@@ -200,6 +200,10 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
         e.append(f"acceptance.metrics 必須對應 spec 名稱（不存在：{miss or '空'}）")
     if issue["solver_format"] not in ("sp", "sv", "py"):
         e.append("solver_format 必須是 sp/sv/py")
+    if issue["solver_format"] == "sp":
+        for n in names:
+            if re.search(r"jitter", n):
+                e.append(f"{n}: ngspice 沒有暫態雜訊/PSS，無法量測抖動（只能用公式假算）；請改成可由 DC/AC/暫態直接量測的指標（鎖定週期數、控制電壓漣波、電流失配 %、Kvco 變化 % 等）")
     if issue["solver_format"] == "sv" and str(issue.get("domain", "")).lower() == "mixed":
         e.append("mixed（類比/混合訊號）題不適合用 iverilog 驗收（量不到類比行為，只剩公式假算）；請改用 solver_format=sp（ngspice）或 py")
     if issue["solver_format"] == "sv" or acc.get("tool") == "iverilog":

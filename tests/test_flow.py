@@ -1200,3 +1200,26 @@ def test_implausible_values_are_not_pass():
     assert "t=0" in rows[1]["why"]
     ok = sa.implausible(sa.judge(specs, [{"ok": True, "results": {"phase_margin_deg": 319.3, "lock_time_us": 0.5, "reference_spur_dbc": -80.0, "integrated_jitter_rms_fs": 100.0}}]))
     assert ok[0]["status"] == "FAIL" and "0~180" in ok[0]["why"]
+
+
+def test_failed_static_code_is_carried_into_next_prompt():
+    import datetime as dt
+    from icflow import solver_agent as sa
+    iss = sa.selftest_issue("py", dt.date(2026, 12, 22))
+    prompts = []
+
+    class L:
+        last_finish = "stop"; last_provider = "x"; last_model = "y"
+        def complete(self, system, user, max_tokens=0, tag=""):
+            prompts.append(user)
+            return "```python name=solution.py\nprint('RESULT a = ' + str(1))\n```"     # 缺 SEED → 靜態錯誤
+    sa.solve(L(), iss, max_attempts=2)
+    assert "有靜態錯誤" not in prompts[0]
+    assert "有靜態錯誤" in prompts[1] and "print('RESULT a" in prompts[1]
+
+
+def test_sp_jitter_spec_rejected(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    sp = [{"name": "output_jitter_rms_ps", "op": "<=", "target": 1.5, "unit": "ps"}, {"name": "cp_current_mismatch_pct", "op": "<=", "target": 2, "unit": "%"}]
+    e = "\n".join(ia.validate(_issue(solver_format="sp", domain="mixed", specs=sp, acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]}), 4))
+    assert "無法量測抖動" in e

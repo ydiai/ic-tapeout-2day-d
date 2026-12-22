@@ -446,6 +446,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         brief += "\n\n" + lib_txt
     feedback, hist, best, best_score, prev = "", [], None, (-1, -1), {}
     last_sig = None
+    last_bad: dict = {}      # 最近一次「有靜態錯誤」的檔案：沒有可跑的版本時，讓下一輪在它的基礎上只修錯誤，而不是整份重寫（重寫會每輪冒出新錯誤）
     for n in range(1, max_attempts + 1):
         try:
             if n == 2:      # 重試時 prompt 已多了「上一版檔案 + 回饋」；範例縮成 1 個、3500 字，讓 prompt 仍放得進 Groq 免費層的單次上限
@@ -455,6 +456,9 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
             if prev:
                 prev_txt = ("\n\n# 目前最好的一版（請在這份基礎上修改；保留已經 PASS 的指標對應的部分，但未達標指標對應的關鍵參數/結構必須實質改動，不要原樣重新輸出）\n" +
                             "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in prev.items()))
+            if not prev and last_bad:
+                prev_txt = ("\n\n# 上一版（有靜態錯誤，尚未能執行）：請只修正下方回饋列出的錯誤，其他部分一字不改，並重新輸出完整檔案\n" +
+                            "\n".join(f"```{'spice' if k.endswith('.sp') else ('systemverilog' if k.endswith('.sv') else 'python')} name={k}\n{v}\n```" for k, v in last_bad.items()))
             fb_txt = f"\n\n# 上一輪驗收回饋（請修正後重新輸出完整檔案）\n{feedback}" if feedback else ""
             kw = {"compact": base_brief + prev_txt + fb_txt} if "compact" in inspect.signature(llm.complete).parameters else {}   # 供有單次上限的供應商（Groq 免費層）使用：拿掉範例庫
             txt = llm.complete(system_for(fmt), brief + prev_txt + fb_txt, max_tokens=2600, tag=f"solve#{n}", **kw)
@@ -485,6 +489,8 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
             st = static_checks(files, fmt, issue["acceptance"]["metrics"])
             if diag.get("truncated") and not st:
                 st = [f"程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 {diag['chars']} 字元）：請縮短輸出並確保以 .end 結尾"]
+        if st and files:
+            last_bad = files
         runs = [] if st else run_scenarios(files, fmt)
         if runs and fmt == "sv" and len(runs) > 1 and all(r.get("sim_time") == 0 for r in runs) and all(r["results"] == runs[0]["results"] for r in runs):
             # 模擬時間為 0 且各 seed 結果完全相同 ＝ 沒有時脈/事件被模擬、也沒有隨機激勵，RESULT 是公式在 initial 區塊直接算出來的。這不是驗證。
