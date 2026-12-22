@@ -1,0 +1,194 @@
+{
+  "issue_id": "ISS-20261222-035",
+  "title": "Bandgap Reference with Supply Ripple Rejection and Cold Start",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "zhipu/glm-4.7-flash",
+      "static": [],
+      "raw": {
+        "chars": 1447,
+        "fences": 2,
+        "head": "```spice name=bandgap_ref.sp ⏎ * Bandgap Reference: PTAT + CTAT, 0.6V, 28nm HPC, PSRR, Startup ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NM NMOS (LEVEL=1 VTO=0.5 KP=20",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "quiescent_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "zhipu/glm-4.7-flash",
+      "static": [],
+      "raw": {
+        "chars": 1447,
+        "fences": 2,
+        "head": "```spice name=bandgap_ref.sp ⏎ * Bandgap Reference: PTAT + CTAT, 0.6V, 28nm HPC, PSRR, Startup ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NM NMOS (LEVEL=1 VTO=0.5 KP=20",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "quiescent_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "zhipu/glm-4.7-flash",
+      "static": [],
+      "raw": {
+        "chars": 1447,
+        "fences": 2,
+        "head": "```spice name=bandgap_ref.sp ⏎ * Bandgap Reference: PTAT + CTAT, 0.6V, 28nm HPC, PSRR, Startup ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NM NMOS (LEVEL=1 VTO=0.5 KP=20",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_us",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "quiescent_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        590,
+        610
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 40,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 55,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_time_us",
+      "op": "<=",
+      "target": 200,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "quiescent_current_ua",
+      "op": "<=",
+      "target": 15,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

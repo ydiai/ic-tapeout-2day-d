@@ -1,0 +1,40 @@
+{
+  "name": "Bandgap Reference with Supply Ripple Rejection and Cold Start",
+  "process": "28 nm HPC CMOS, 1.8 V analog supply, TT/SS/FF corners, MIM caps available, no bipolar devices",
+  "brief": "area <= 0.02 mm^2；quiescent current <= 15 uA；supply 1.8 V +/- 10%",
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        590,
+        610
+      ],
+      "unit": "mV"
+    },
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 40,
+      "unit": "ppm/C"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 55,
+      "unit": "dB"
+    },
+    {
+      "name": "startup_time_us",
+      "op": "<=",
+      "target": 200,
+      "unit": "us"
+    },
+    {
+      "name": "quiescent_current_ua",
+      "op": "<=",
+      "target": 15,
+      "unit": "uA"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "title": "Bandgap Reference with Supply Ripple Rejection and Cold Start",
+  "domain": "analog",
+  "theme": "bandgap_reference_supply_ripple",
+  "scenario": "A GPU/AI accelerator analog block needs a stable 0.6 V reference for SAR ADCs and current mirrors. It must operate from -40 to 125 C, reject 50 mVpp supply ripple at 1 MHz from a switching regulator, and start up reliably without latching in a zero-current off state. Area and quiescent current are tightly constrained by the power grid.",
+  "difficulty": 4,
+  "process_assumption": "28 nm HPC CMOS, 1.8 V analog supply, TT/SS/FF corners, MIM caps available, no bipolar devices",
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        590,
+        610
+      ],
+      "unit": "mV",
+      "cond": "TT, 27 C, 1.8 V, no load"
+    },
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 40,
+      "unit": "ppm/C",
+      "cond": "-40 to 125 C, 1.8 V, trimmed at 27 C"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 55,
+      "unit": "dB",
+      "cond": "1.8 V + 50 mVpp at 1 MHz, 27 C"
+    },
+    {
+      "name": "startup_time_us",
+      "op": "<=",
+      "target": 200,
+      "unit": "us",
+      "cond": "1.8 V ramp 0 to 1.8 V in 10 us, no load, -40 to 125 C"
+    },
+    {
+      "name": "quiescent_current_ua",
+      "op": "<=",
+      "target": 15,
+      "unit": "uA",
+      "cond": "TT, 27 C, no load"
+    }
+  ],
+  "corners": [
+    "TT 27C 1.8V",
+    "SS -40C 1.62V",
+    "FF 125C 1.98V"
+  ],
+  "constraints": [
+    "area <= 0.02 mm^2",
+    "quiescent current <= 15 uA",
+    "supply 1.8 V +/- 10%",
+    "no external components",
+    "startup must not latch at zero current"
+  ],
+  "tradeoffs": [
+    "Higher feedback gain improves PSRR but reduces phase margin and slows startup settling.",
+    "Stronger start-up assist prevents zero-current latch-up but increases quiescent current and area.",
+    "Curvature trimming improves TC across temperature but consumes control area and may add noise."
+  ],
+  "pitfalls": [
+    "Circuit latches in zero-current state during slow supply ramp.",
+    "PSRR collapses above 1 MHz due to parasitic poles and insufficient loop gain.",
+    "TC curvature compensation fails at temperature extremes causing drift beyond 40 ppm/C."
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Run transient and AC sweeps in ngspice across PVT corners. Measure DC Vref at 27 C, sweep temperature from -40 to 125 C to compute TC, inject 50 mVpp 1 MHz supply ripple and compute PSRR from output spur, apply a 10 us supply ramp and check monotonic Vref rise without zero-current latch-up, and measure quiescent current at no load.",
+    "metrics": [
+      "vref_nominal_mv",
+      "vref_tc_ppm_per_c",
+      "psrr_1mhz_db",
+      "startup_time_us",
+      "quiescent_current_ua"
+    ]
+  },
+  "deliverables": [
+    "schematic",
+    "netlist",
+    "simulation results",
+    "design note"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 40,
+  "hints": [
+    "Use curvature-compensated core with start-up assist and ripple-rejection feedback; verify zero-current latch-up with slow supply ramp."
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-035",
+  "warnings": [],
+  "validated": true
+}

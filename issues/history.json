@@ -236,5 +236,12 @@
     "theme": "low-noise amplifier",
     "domain": "rf",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-035",
+    "title": "Bandgap Reference with Supply Ripple Rejection and Cold Start",
+    "theme": "bandgap_reference_supply_ripple",
+    "domain": "analog",
+    "date": "2026-12-22"
   }
 ]
