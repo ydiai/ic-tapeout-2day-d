@@ -1,0 +1,199 @@
+{
+  "issue_id": "ISS-20261222-031",
+  "title": "Ultra‑Low‑Drift Bandgap Reference under 50 mV Supply Ripple",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 2757 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 2757,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Low‑Drift Bandgap Reference with 50 mV ripple tolerance ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- models ---------------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "tempco_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2800,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Low‑Drift Bandgap Reference with 50 mVpp 1 MHz supply ripple ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- 65 nm CMOS models -----------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "tempco_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 2787,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Ultra‑Low‑Drift Bandgap Reference with 50 mVpp 1 MHz supply ripple ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎  ⏎ *--- 65 nm CMOS models -----------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_nominal_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vref_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "tempco_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        990.0,
+        1010.0
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vref_error_ppm",
+      "op": "<=",
+      "target": 10,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 5000,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "psrr_db",
+      "op": ">=",
+      "target": 60,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "tempco_ppm_per_c",
+      "op": "between",
+      "target": [
+        -8,
+        8
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

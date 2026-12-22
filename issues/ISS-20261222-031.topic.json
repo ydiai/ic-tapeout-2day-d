@@ -1,0 +1,43 @@
+{
+  "name": "Ultra‑Low‑Drift Bandgap Reference under 50 mV Supply Ripple",
+  "process": "65 nm CMOS, 1.2 V core supply, standard analog PDK models",
+  "brief": "area_um2: 500；max_power_mw: 5；pin_count: 4",
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        990.0,
+        1010.0
+      ],
+      "unit": "mV"
+    },
+    {
+      "name": "vref_error_ppm",
+      "op": "<=",
+      "target": 10,
+      "unit": "ppm"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 5000,
+      "unit": "ns"
+    },
+    {
+      "name": "psrr_db",
+      "op": ">=",
+      "target": 60,
+      "unit": "dB"
+    },
+    {
+      "name": "tempco_ppm_per_c",
+      "op": "between",
+      "target": [
+        -8,
+        8
+      ],
+      "unit": "ppm/°C"
+    }
+  ]
+}

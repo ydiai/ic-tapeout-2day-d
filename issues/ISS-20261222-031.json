@@ -1,0 +1,96 @@
+{
+  "title": "Ultra‑Low‑Drift Bandgap Reference under 50 mV Supply Ripple",
+  "domain": "analog",
+  "theme": "Bandgap reference design for AI accelerator power domains",
+  "scenario": "在 2 GHz+ AI 加速器的核心電源 (1.2 V) 上，供電會因高頻 SerDes 與 GPU 核心切換產生 50 mV 峰峰的高頻漣波。設計一個在 -40 °C~125 °C 全溫範圍內，能在此漣波下保持 ±10 ppm 整體誤差的帶隙參考，且必須在電源上電後 5 µs 內穩定啟動，避免因啟動電流過低卡在零電流狀態。",
+  "difficulty": 5,
+  "process_assumption": "65 nm CMOS, 1.2 V core supply, standard analog PDK models",
+  "specs": [
+    {
+      "name": "vref_nominal_mv",
+      "op": "between",
+      "target": [
+        990.0,
+        1010.0
+      ],
+      "unit": "mV",
+      "cond": "steady‑state, no ripple（原規格 == 1000 mV，判定容許 ±1%）"
+    },
+    {
+      "name": "vref_error_ppm",
+      "op": "<=",
+      "target": 10,
+      "unit": "ppm",
+      "cond": "supply ripple 50 mVpp, -40~125 °C"
+    },
+    {
+      "name": "startup_time_ns",
+      "op": "<=",
+      "target": 5000,
+      "unit": "ns",
+      "cond": "cold start, supply at 1.2 V"
+    },
+    {
+      "name": "psrr_db",
+      "op": ">=",
+      "target": 60,
+      "unit": "dB",
+      "cond": "1 kHz–10 MHz supply ripple"
+    },
+    {
+      "name": "tempco_ppm_per_c",
+      "op": "between",
+      "target": [
+        -8,
+        8
+      ],
+      "unit": "ppm/°C",
+      "cond": "no ripple"
+    }
+  ],
+  "corners": [
+    "TT, 25 °C, 1.2 V",
+    "FF, -40 °C, 1.15 V",
+    "SS, 125 °C, 1.25 V"
+  ],
+  "constraints": [
+    "area_um2: 500",
+    "max_power_mw: 5",
+    "pin_count: 4",
+    "max_supply_current_ma: 2"
+  ],
+  "tradeoffs": [
+    "提升 PSRR 必須加大電流鏡與濾波電容，會增加功耗與面積；降低面積與功耗會犧牲啟動速度與溫度係數。必須在電流鏡寬度、補償電容與自偏置電阻之間取得平衡。"
+  ],
+  "pitfalls": [
+    "啟動時因電流鏡偏置不足導致電路卡在零電流，無法產生 Vref。",
+    "過度依賴大電容濾波降低 PSRR，導致面積與功耗超標。"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "在 ngspice 中建立 1.2 V DC 供電，疊加 50 mVpp、1 MHz 正弦波供電漣波。對 Vref 端做瞬態分析，測量 0‑5 µs 內的穩態值與最大偏差，計算 ppm 誤差；使用 AC 分析測得 1 kHz‑10 MHz 的 PSRR；在 -40 °C、25 °C、125 °C 三個模型下跑 DC sweep 取得溫度係數。",
+    "metrics": [
+      "vref_error_ppm",
+      "startup_time_ns",
+      "psrr_db",
+      "tempco_ppm_per_c",
+      "vref_nominal_mv"
+    ]
+  },
+  "deliverables": [
+    "完整的 ngspice netlist（含模型與參數）",
+    "測試腳本與結果報告（表格與波形圖）",
+    "設計說明文件（電路圖、元件選型、功耗與面積估算）"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 30,
+  "hints": [
+    "使用 PTAT 與 CTAT 交叉耦合的雙回授結構，可在不增加太多電流的情況下提升 PSRR。",
+    "在啟動階段加入一個小的預充電電容或啟動電流鏡，以保證電流不會在低溫下陷入零點。"
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-031",
+  "warnings": [],
+  "validated": true
+}
