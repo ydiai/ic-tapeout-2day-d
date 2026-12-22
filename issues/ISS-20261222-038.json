@@ -1,0 +1,84 @@
+{
+  "title": "Type-II Charge-Pump PLL Jitter Budget Co-Optimization",
+  "domain": "mixed",
+  "theme": "PLL jitter budget and lock time trade-off",
+  "scenario": "A 3.2 GHz AI accelerator clock generator uses a type-II charge-pump PLL with a 100 MHz reference. The design must simultaneously minimize integrated output jitter and lock time under process corners. CP current mismatch, VCO gain variation, and loop filter component tolerances interact, making jitter and lock time conflicting objectives. The design team must deliver a behavioral Verilog-A model and verify jitter budget allocation and lock time across PVT corners using open-source tools.",
+  "difficulty": 4,
+  "process_assumption": "28 nm CMOS, 1.0 V/1.8 V dual supply, typical corner TT at 25°C",
+  "specs": [
+    {
+      "name": "output_jitter_rms_ps",
+      "op": "<=",
+      "target": 1.5,
+      "unit": "ps",
+      "cond": "10 kHz to 100 MHz integration, TT corner, 100 MHz reference"
+    },
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 500,
+      "unit": "cycles",
+      "cond": "from enable to phase error < 0.1 UI, TT corner"
+    },
+    {
+      "name": "cp_current_mismatch_pct",
+      "op": "<=",
+      "target": 2.0,
+      "unit": "%",
+      "cond": "source vs sink current at TT, 25°C"
+    },
+    {
+      "name": "vco_kvco_var_pct",
+      "op": "<=",
+      "target": 20.0,
+      "unit": "%",
+      "cond": "VCO gain variation across SS/FF corners"
+    }
+  ],
+  "corners": [
+    "TT 25°C 1.0V",
+    "SS -40°C 0.9V",
+    "FF 125°C 1.1V"
+  ],
+  "constraints": [
+    "loop filter capacitors <= 200 pF total",
+    "charge pump current <= 200 µA",
+    "reference frequency fixed at 100 MHz",
+    "behavioral model only, no transistor-level netlist required"
+  ],
+  "tradeoffs": [
+    "Increasing loop bandwidth reduces lock time but increases reference noise and CP mismatch contribution to output jitter; decreasing bandwidth improves jitter but extends lock time and makes the loop more sensitive to VCO gain variation."
+  ],
+  "pitfalls": [
+    "Ignoring CP current mismatch contribution to in-band jitter",
+    "Assuming ideal VCO gain without corner variation",
+    "Using a fixed loop filter that cannot meet both jitter and lock time across all corners"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Run transient noise and phase-domain simulations of the Verilog-A PLL model across TT/SS/FF corners. Measure integrated output jitter from 10 kHz to 100 MHz, record lock cycles from enable to settled phase error, extract CP source/sink mismatch at DC, and sweep VCO gain variation to confirm jitter and lock time remain within spec.",
+    "metrics": [
+      "output_jitter_rms_ps",
+      "lock_time_cycles",
+      "cp_current_mismatch_pct",
+      "vco_kvco_var_pct"
+    ]
+  },
+  "deliverables": [
+    "Verilog-A PLL behavioral model",
+    "NGSpice testbench netlist",
+    "Python jitter/lock-time analysis script",
+    "Design note with corner results"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 24,
+  "hints": [
+    "Model CP mismatch as a static current offset in the phase detector output",
+    "Use Python to compute integrated jitter from simulated phase noise spectrum"
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-038",
+  "warnings": [],
+  "validated": true
+}

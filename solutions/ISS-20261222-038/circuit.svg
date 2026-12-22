@@ -1,0 +1,1402 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 11210" width="450" font-family="sans-serif" font-size="12">
+<rect width="450" height="11210" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">Type-II Charge-Pump PLL Jitter Budget Co-Optimization</text>
+<text x="10" y="11202" fill="#666" font-size="10">連接圖：依網表連線自動排版（元件為色塊，非正式電路符號）；虛線接地＝GND</text>
+<line x1="110" y1="90" x2="110" y2="150" stroke="#333"/>
+<line x1="110" y1="162" x2="110" y2="178" stroke="#999" stroke-dasharray="4"/><text x="104" y="192" fill="#666">GND</text>
+<rect x="84" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="110" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vref</text>
+<text x="110" y="160" text-anchor="middle" font-size="9" fill="#333">DC 1.0</text>
+<line x1="310" y1="6360" x2="310" y2="6420" stroke="#333"/>
+<line x1="310" y1="6432" x2="310" y2="6448" stroke="#999" stroke-dasharray="4"/><text x="304" y="6462" fill="#666">GND</text>
+<rect x="284" y="6408" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6419" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefp</text>
+<text x="310" y="6430" text-anchor="middle" font-size="9" fill="#333">DC 1.0</text>
+<line x1="310" y1="200" x2="310" y2="260" stroke="#333"/>
+<line x1="310" y1="272" x2="310" y2="288" stroke="#999" stroke-dasharray="4"/><text x="304" y="302" fill="#666">GND</text>
+<rect x="284" y="248" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="259" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd</text>
+<text x="310" y="270" text-anchor="middle" font-size="9" fill="#333">DC {1.8*VDD_SCALE}</text>
+<line x1="310" y1="310" x2="310" y2="370" stroke="#333"/>
+<line x1="310" y1="382" x2="310" y2="398" stroke="#999" stroke-dasharray="4"/><text x="304" y="412" fill="#666">GND</text>
+<rect x="284" y="358" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="369" text-anchor="middle" font-weight="bold" fill="#16a34a">Vddc</text>
+<text x="310" y="380" text-anchor="middle" font-size="9" fill="#333">DC {1.0*VDD_SCALE}</text>
+<line x1="310" y1="3720" x2="310" y2="3780" stroke="#333"/>
+<line x1="310" y1="3792" x2="310" y2="3808" stroke="#999" stroke-dasharray="4"/><text x="304" y="3822" fill="#666">GND</text>
+<rect x="284" y="3768" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3779" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefi</text>
+<text x="310" y="3790" text-anchor="middle" font-size="9" fill="#333">DC 0.9</text>
+<line x1="310" y1="1300" x2="310" y2="1360" stroke="#333"/>
+<line x1="310" y1="1372" x2="310" y2="1388" stroke="#999" stroke-dasharray="4"/><text x="304" y="1402" fill="#666">GND</text>
+<rect x="284" y="1348" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1359" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefc</text>
+<text x="310" y="1370" text-anchor="middle" font-size="9" fill="#333">DC 0.5</text>
+<line x1="310" y1="90" x2="310" y2="150" stroke="#333"/>
+<line x1="310" y1="162" x2="310" y2="178" stroke="#999" stroke-dasharray="4"/><text x="304" y="192" fill="#666">GND</text>
+<rect x="284" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vctrl</text>
+<text x="310" y="160" text-anchor="middle" font-size="9" fill="#333">DC 0.9</text>
+<line x1="310" y1="5590" x2="310" y2="5650" stroke="#333"/>
+<line x1="310" y1="5662" x2="310" y2="5678" stroke="#999" stroke-dasharray="4"/><text x="304" y="5692" fill="#666">GND</text>
+<rect x="284" y="5638" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5649" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefn</text>
+<text x="310" y="5660" text-anchor="middle" font-size="9" fill="#333">DC 0.1</text>
+<line x1="310" y1="5150" x2="310" y2="5210" stroke="#333"/>
+<line x1="310" y1="5222" x2="310" y2="5238" stroke="#999" stroke-dasharray="4"/><text x="304" y="5252" fill="#666">GND</text>
+<rect x="284" y="5198" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5209" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefm</text>
+<text x="310" y="5220" text-anchor="middle" font-size="9" fill="#333">DC 0.4</text>
+<line x1="310" y1="6800" x2="310" y2="6860" stroke="#333"/>
+<line x1="310" y1="6872" x2="310" y2="6888" stroke="#999" stroke-dasharray="4"/><text x="304" y="6902" fill="#666">GND</text>
+<rect x="284" y="6848" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6859" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefq</text>
+<text x="310" y="6870" text-anchor="middle" font-size="9" fill="#333">DC 0.6</text>
+<line x1="310" y1="7240" x2="310" y2="7300" stroke="#333"/>
+<line x1="310" y1="7312" x2="310" y2="7328" stroke="#999" stroke-dasharray="4"/><text x="304" y="7342" fill="#666">GND</text>
+<rect x="284" y="7288" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7299" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefr</text>
+<text x="310" y="7310" text-anchor="middle" font-size="9" fill="#333">DC 0.7</text>
+<line x1="310" y1="7680" x2="310" y2="7740" stroke="#333"/>
+<line x1="310" y1="7752" x2="310" y2="7768" stroke="#999" stroke-dasharray="4"/><text x="304" y="7782" fill="#666">GND</text>
+<rect x="284" y="7728" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7739" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefs</text>
+<text x="310" y="7750" text-anchor="middle" font-size="9" fill="#333">DC 0.8</text>
+<line x1="310" y1="8120" x2="310" y2="8180" stroke="#333"/>
+<line x1="310" y1="8192" x2="310" y2="8208" stroke="#999" stroke-dasharray="4"/><text x="304" y="8222" fill="#666">GND</text>
+<rect x="284" y="8168" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8179" text-anchor="middle" font-weight="bold" fill="#16a34a">Vreft</text>
+<text x="310" y="8190" text-anchor="middle" font-size="9" fill="#333">DC 0.3</text>
+<line x1="310" y1="8560" x2="310" y2="8620" stroke="#333"/>
+<line x1="310" y1="8632" x2="310" y2="8648" stroke="#999" stroke-dasharray="4"/><text x="304" y="8662" fill="#666">GND</text>
+<rect x="284" y="8608" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8619" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefu</text>
+<text x="310" y="8630" text-anchor="middle" font-size="9" fill="#333">DC 0.2</text>
+<line x1="310" y1="9000" x2="310" y2="9060" stroke="#333"/>
+<line x1="310" y1="9072" x2="310" y2="9088" stroke="#999" stroke-dasharray="4"/><text x="304" y="9102" fill="#666">GND</text>
+<rect x="284" y="9048" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9059" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefv</text>
+<text x="310" y="9070" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="9440" x2="310" y2="9500" stroke="#333"/>
+<line x1="310" y1="9512" x2="310" y2="9528" stroke="#999" stroke-dasharray="4"/><text x="304" y="9542" fill="#666">GND</text>
+<rect x="284" y="9488" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9499" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefw</text>
+<text x="310" y="9510" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="9880" x2="310" y2="9940" stroke="#333"/>
+<line x1="310" y1="9952" x2="310" y2="9968" stroke="#999" stroke-dasharray="4"/><text x="304" y="9982" fill="#666">GND</text>
+<rect x="284" y="9928" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9939" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefx</text>
+<text x="310" y="9950" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="10320" x2="310" y2="10380" stroke="#333"/>
+<line x1="310" y1="10392" x2="310" y2="10408" stroke="#999" stroke-dasharray="4"/><text x="304" y="10422" fill="#666">GND</text>
+<rect x="284" y="10368" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10379" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefy</text>
+<text x="310" y="10390" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="10760" x2="310" y2="10820" stroke="#333"/>
+<line x1="310" y1="10832" x2="310" y2="10848" stroke="#999" stroke-dasharray="4"/><text x="304" y="10862" fill="#666">GND</text>
+<rect x="284" y="10808" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10819" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefz</text>
+<text x="310" y="10830" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="420" x2="310" y2="480" stroke="#333"/>
+<line x1="310" y1="492" x2="310" y2="508" stroke="#999" stroke-dasharray="4"/><text x="304" y="522" fill="#666">GND</text>
+<rect x="284" y="468" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="479" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefaa</text>
+<text x="310" y="490" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="860" x2="310" y2="920" stroke="#333"/>
+<line x1="310" y1="932" x2="310" y2="948" stroke="#999" stroke-dasharray="4"/><text x="304" y="962" fill="#666">GND</text>
+<rect x="284" y="908" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="919" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefbb</text>
+<text x="310" y="930" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1410" x2="310" y2="1470" stroke="#333"/>
+<line x1="310" y1="1482" x2="310" y2="1498" stroke="#999" stroke-dasharray="4"/><text x="304" y="1512" fill="#666">GND</text>
+<rect x="284" y="1458" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1469" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefcc</text>
+<text x="310" y="1480" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="1850" x2="310" y2="1910" stroke="#333"/>
+<line x1="310" y1="1922" x2="310" y2="1938" stroke="#999" stroke-dasharray="4"/><text x="304" y="1952" fill="#666">GND</text>
+<rect x="284" y="1898" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1909" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefdd</text>
+<text x="310" y="1920" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2290" x2="310" y2="2350" stroke="#333"/>
+<line x1="310" y1="2362" x2="310" y2="2378" stroke="#999" stroke-dasharray="4"/><text x="304" y="2392" fill="#666">GND</text>
+<rect x="284" y="2338" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2349" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefee</text>
+<text x="310" y="2360" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="2730" x2="310" y2="2790" stroke="#333"/>
+<line x1="310" y1="2802" x2="310" y2="2818" stroke="#999" stroke-dasharray="4"/><text x="304" y="2832" fill="#666">GND</text>
+<rect x="284" y="2778" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2789" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefff</text>
+<text x="310" y="2800" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="3060" x2="310" y2="3120" stroke="#333"/>
+<line x1="310" y1="3132" x2="310" y2="3148" stroke="#999" stroke-dasharray="4"/><text x="304" y="3162" fill="#666">GND</text>
+<rect x="284" y="3108" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3119" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefgg</text>
+<text x="310" y="3130" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="3390" x2="310" y2="3450" stroke="#333"/>
+<line x1="310" y1="3462" x2="310" y2="3478" stroke="#999" stroke-dasharray="4"/><text x="304" y="3492" fill="#666">GND</text>
+<rect x="284" y="3438" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3449" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefhh</text>
+<text x="310" y="3460" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="3830" x2="310" y2="3890" stroke="#333"/>
+<line x1="310" y1="3902" x2="310" y2="3918" stroke="#999" stroke-dasharray="4"/><text x="304" y="3932" fill="#666">GND</text>
+<rect x="284" y="3878" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3889" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefii</text>
+<text x="310" y="3900" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="4160" x2="310" y2="4220" stroke="#333"/>
+<line x1="310" y1="4232" x2="310" y2="4248" stroke="#999" stroke-dasharray="4"/><text x="304" y="4262" fill="#666">GND</text>
+<rect x="284" y="4208" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4219" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefjj</text>
+<text x="310" y="4230" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="4490" x2="310" y2="4550" stroke="#333"/>
+<line x1="310" y1="4562" x2="310" y2="4578" stroke="#999" stroke-dasharray="4"/><text x="304" y="4592" fill="#666">GND</text>
+<rect x="284" y="4538" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4549" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefkk</text>
+<text x="310" y="4560" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="4820" x2="310" y2="4880" stroke="#333"/>
+<line x1="310" y1="4892" x2="310" y2="4908" stroke="#999" stroke-dasharray="4"/><text x="304" y="4922" fill="#666">GND</text>
+<rect x="284" y="4868" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4879" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefll</text>
+<text x="310" y="4890" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="5260" x2="310" y2="5320" stroke="#333"/>
+<line x1="310" y1="5332" x2="310" y2="5348" stroke="#999" stroke-dasharray="4"/><text x="304" y="5362" fill="#666">GND</text>
+<rect x="284" y="5308" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5319" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefmm</text>
+<text x="310" y="5330" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="5700" x2="310" y2="5760" stroke="#333"/>
+<line x1="310" y1="5772" x2="310" y2="5788" stroke="#999" stroke-dasharray="4"/><text x="304" y="5802" fill="#666">GND</text>
+<rect x="284" y="5748" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5759" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefnn</text>
+<text x="310" y="5770" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="6030" x2="310" y2="6090" stroke="#333"/>
+<line x1="310" y1="6102" x2="310" y2="6118" stroke="#999" stroke-dasharray="4"/><text x="304" y="6132" fill="#666">GND</text>
+<rect x="284" y="6078" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6089" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefoo</text>
+<text x="310" y="6100" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="6470" x2="310" y2="6530" stroke="#333"/>
+<line x1="310" y1="6542" x2="310" y2="6558" stroke="#999" stroke-dasharray="4"/><text x="304" y="6572" fill="#666">GND</text>
+<rect x="284" y="6518" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6529" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefpp</text>
+<text x="310" y="6540" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="6910" x2="310" y2="6970" stroke="#333"/>
+<line x1="310" y1="6982" x2="310" y2="6998" stroke="#999" stroke-dasharray="4"/><text x="304" y="7012" fill="#666">GND</text>
+<rect x="284" y="6958" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6969" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefqq</text>
+<text x="310" y="6980" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="7350" x2="310" y2="7410" stroke="#333"/>
+<line x1="310" y1="7422" x2="310" y2="7438" stroke="#999" stroke-dasharray="4"/><text x="304" y="7452" fill="#666">GND</text>
+<rect x="284" y="7398" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7409" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefrr</text>
+<text x="310" y="7420" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="7790" x2="310" y2="7850" stroke="#333"/>
+<line x1="310" y1="7862" x2="310" y2="7878" stroke="#999" stroke-dasharray="4"/><text x="304" y="7892" fill="#666">GND</text>
+<rect x="284" y="7838" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7849" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefss</text>
+<text x="310" y="7860" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="8230" x2="310" y2="8290" stroke="#333"/>
+<line x1="310" y1="8302" x2="310" y2="8318" stroke="#999" stroke-dasharray="4"/><text x="304" y="8332" fill="#666">GND</text>
+<rect x="284" y="8278" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8289" text-anchor="middle" font-weight="bold" fill="#16a34a">Vreftt</text>
+<text x="310" y="8300" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="8670" x2="310" y2="8730" stroke="#333"/>
+<line x1="310" y1="8742" x2="310" y2="8758" stroke="#999" stroke-dasharray="4"/><text x="304" y="8772" fill="#666">GND</text>
+<rect x="284" y="8718" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8729" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefuu</text>
+<text x="310" y="8740" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="9110" x2="310" y2="9170" stroke="#333"/>
+<line x1="310" y1="9182" x2="310" y2="9198" stroke="#999" stroke-dasharray="4"/><text x="304" y="9212" fill="#666">GND</text>
+<rect x="284" y="9158" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9169" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefvv</text>
+<text x="310" y="9180" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="9550" x2="310" y2="9610" stroke="#333"/>
+<line x1="310" y1="9622" x2="310" y2="9638" stroke="#999" stroke-dasharray="4"/><text x="304" y="9652" fill="#666">GND</text>
+<rect x="284" y="9598" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9609" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefww</text>
+<text x="310" y="9620" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="9990" x2="310" y2="10050" stroke="#333"/>
+<line x1="310" y1="10062" x2="310" y2="10078" stroke="#999" stroke-dasharray="4"/><text x="304" y="10092" fill="#666">GND</text>
+<rect x="284" y="10038" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10049" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefxx</text>
+<text x="310" y="10060" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="10430" x2="310" y2="10490" stroke="#333"/>
+<line x1="310" y1="10502" x2="310" y2="10518" stroke="#999" stroke-dasharray="4"/><text x="304" y="10532" fill="#666">GND</text>
+<rect x="284" y="10478" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10489" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefyy</text>
+<text x="310" y="10500" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="10870" x2="310" y2="10930" stroke="#333"/>
+<line x1="310" y1="10942" x2="310" y2="10958" stroke="#999" stroke-dasharray="4"/><text x="304" y="10972" fill="#666">GND</text>
+<rect x="284" y="10918" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10929" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefzz</text>
+<text x="310" y="10940" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="530" x2="310" y2="590" stroke="#333"/>
+<line x1="310" y1="602" x2="310" y2="618" stroke="#999" stroke-dasharray="4"/><text x="304" y="632" fill="#666">GND</text>
+<rect x="284" y="578" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="589" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefaaa</text>
+<text x="310" y="600" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="970" x2="310" y2="1030" stroke="#333"/>
+<line x1="310" y1="1042" x2="310" y2="1058" stroke="#999" stroke-dasharray="4"/><text x="304" y="1072" fill="#666">GND</text>
+<rect x="284" y="1018" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1029" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefbbb</text>
+<text x="310" y="1040" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1520" x2="310" y2="1580" stroke="#333"/>
+<line x1="310" y1="1592" x2="310" y2="1608" stroke="#999" stroke-dasharray="4"/><text x="304" y="1622" fill="#666">GND</text>
+<rect x="284" y="1568" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1579" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccc</text>
+<text x="310" y="1590" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="1960" x2="310" y2="2020" stroke="#333"/>
+<line x1="310" y1="2032" x2="310" y2="2048" stroke="#999" stroke-dasharray="4"/><text x="304" y="2062" fill="#666">GND</text>
+<rect x="284" y="2008" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2019" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddd</text>
+<text x="310" y="2030" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2400" x2="310" y2="2460" stroke="#333"/>
+<line x1="310" y1="2472" x2="310" y2="2488" stroke="#999" stroke-dasharray="4"/><text x="304" y="2502" fill="#666">GND</text>
+<rect x="284" y="2448" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2459" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeee</text>
+<text x="310" y="2470" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2840" x2="310" y2="2900" stroke="#333"/>
+<line x1="310" y1="2912" x2="310" y2="2928" stroke="#999" stroke-dasharray="4"/><text x="304" y="2942" fill="#666">GND</text>
+<rect x="284" y="2888" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2899" text-anchor="middle" font-weight="bold" fill="#16a34a">Vreffff</text>
+<text x="310" y="2910" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="3170" x2="310" y2="3230" stroke="#333"/>
+<line x1="310" y1="3242" x2="310" y2="3258" stroke="#999" stroke-dasharray="4"/><text x="304" y="3272" fill="#666">GND</text>
+<rect x="284" y="3218" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3229" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefggg</text>
+<text x="310" y="3240" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="3500" x2="310" y2="3560" stroke="#333"/>
+<line x1="310" y1="3572" x2="310" y2="3588" stroke="#999" stroke-dasharray="4"/><text x="304" y="3602" fill="#666">GND</text>
+<rect x="284" y="3548" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3559" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefhhh</text>
+<text x="310" y="3570" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="3940" x2="310" y2="4000" stroke="#333"/>
+<line x1="310" y1="4012" x2="310" y2="4028" stroke="#999" stroke-dasharray="4"/><text x="304" y="4042" fill="#666">GND</text>
+<rect x="284" y="3988" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3999" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefiii</text>
+<text x="310" y="4010" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="4270" x2="310" y2="4330" stroke="#333"/>
+<line x1="310" y1="4342" x2="310" y2="4358" stroke="#999" stroke-dasharray="4"/><text x="304" y="4372" fill="#666">GND</text>
+<rect x="284" y="4318" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4329" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefjjj</text>
+<text x="310" y="4340" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="4600" x2="310" y2="4660" stroke="#333"/>
+<line x1="310" y1="4672" x2="310" y2="4688" stroke="#999" stroke-dasharray="4"/><text x="304" y="4702" fill="#666">GND</text>
+<rect x="284" y="4648" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4659" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefkkk</text>
+<text x="310" y="4670" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="4930" x2="310" y2="4990" stroke="#333"/>
+<line x1="310" y1="5002" x2="310" y2="5018" stroke="#999" stroke-dasharray="4"/><text x="304" y="5032" fill="#666">GND</text>
+<rect x="284" y="4978" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4989" text-anchor="middle" font-weight="bold" fill="#16a34a">Vreflll</text>
+<text x="310" y="5000" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="5370" x2="310" y2="5430" stroke="#333"/>
+<line x1="310" y1="5442" x2="310" y2="5458" stroke="#999" stroke-dasharray="4"/><text x="304" y="5472" fill="#666">GND</text>
+<rect x="284" y="5418" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5429" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefmmm</text>
+<text x="310" y="5440" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="5810" x2="310" y2="5870" stroke="#333"/>
+<line x1="310" y1="5882" x2="310" y2="5898" stroke="#999" stroke-dasharray="4"/><text x="304" y="5912" fill="#666">GND</text>
+<rect x="284" y="5858" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5869" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefnnn</text>
+<text x="310" y="5880" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="6140" x2="310" y2="6200" stroke="#333"/>
+<line x1="310" y1="6212" x2="310" y2="6228" stroke="#999" stroke-dasharray="4"/><text x="304" y="6242" fill="#666">GND</text>
+<rect x="284" y="6188" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6199" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefooo</text>
+<text x="310" y="6210" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="6580" x2="310" y2="6640" stroke="#333"/>
+<line x1="310" y1="6652" x2="310" y2="6668" stroke="#999" stroke-dasharray="4"/><text x="304" y="6682" fill="#666">GND</text>
+<rect x="284" y="6628" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6639" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefppp</text>
+<text x="310" y="6650" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="7020" x2="310" y2="7080" stroke="#333"/>
+<line x1="310" y1="7092" x2="310" y2="7108" stroke="#999" stroke-dasharray="4"/><text x="304" y="7122" fill="#666">GND</text>
+<rect x="284" y="7068" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7079" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefqqq</text>
+<text x="310" y="7090" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="7460" x2="310" y2="7520" stroke="#333"/>
+<line x1="310" y1="7532" x2="310" y2="7548" stroke="#999" stroke-dasharray="4"/><text x="304" y="7562" fill="#666">GND</text>
+<rect x="284" y="7508" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7519" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefrrr</text>
+<text x="310" y="7530" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="7900" x2="310" y2="7960" stroke="#333"/>
+<line x1="310" y1="7972" x2="310" y2="7988" stroke="#999" stroke-dasharray="4"/><text x="304" y="8002" fill="#666">GND</text>
+<rect x="284" y="7948" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7959" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefsss</text>
+<text x="310" y="7970" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="8340" x2="310" y2="8400" stroke="#333"/>
+<line x1="310" y1="8412" x2="310" y2="8428" stroke="#999" stroke-dasharray="4"/><text x="304" y="8442" fill="#666">GND</text>
+<rect x="284" y="8388" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8399" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefttt</text>
+<text x="310" y="8410" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="8780" x2="310" y2="8840" stroke="#333"/>
+<line x1="310" y1="8852" x2="310" y2="8868" stroke="#999" stroke-dasharray="4"/><text x="304" y="8882" fill="#666">GND</text>
+<rect x="284" y="8828" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8839" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefuuu</text>
+<text x="310" y="8850" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="9220" x2="310" y2="9280" stroke="#333"/>
+<line x1="310" y1="9292" x2="310" y2="9308" stroke="#999" stroke-dasharray="4"/><text x="304" y="9322" fill="#666">GND</text>
+<rect x="284" y="9268" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9279" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefvvv</text>
+<text x="310" y="9290" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="9660" x2="310" y2="9720" stroke="#333"/>
+<line x1="310" y1="9732" x2="310" y2="9748" stroke="#999" stroke-dasharray="4"/><text x="304" y="9762" fill="#666">GND</text>
+<rect x="284" y="9708" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9719" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefwww</text>
+<text x="310" y="9730" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="10100" x2="310" y2="10160" stroke="#333"/>
+<line x1="310" y1="10172" x2="310" y2="10188" stroke="#999" stroke-dasharray="4"/><text x="304" y="10202" fill="#666">GND</text>
+<rect x="284" y="10148" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10159" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefxxx</text>
+<text x="310" y="10170" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="10540" x2="310" y2="10600" stroke="#333"/>
+<line x1="310" y1="10612" x2="310" y2="10628" stroke="#999" stroke-dasharray="4"/><text x="304" y="10642" fill="#666">GND</text>
+<rect x="284" y="10588" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10599" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefyyy</text>
+<text x="310" y="10610" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="10980" x2="310" y2="11040" stroke="#333"/>
+<line x1="310" y1="11052" x2="310" y2="11068" stroke="#999" stroke-dasharray="4"/><text x="304" y="11082" fill="#666">GND</text>
+<rect x="284" y="11028" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11039" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefzzz</text>
+<text x="310" y="11050" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="640" x2="310" y2="700" stroke="#333"/>
+<line x1="310" y1="712" x2="310" y2="728" stroke="#999" stroke-dasharray="4"/><text x="304" y="742" fill="#666">GND</text>
+<rect x="284" y="688" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="699" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefaaaa</text>
+<text x="310" y="710" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="1080" x2="310" y2="1140" stroke="#333"/>
+<line x1="310" y1="1152" x2="310" y2="1168" stroke="#999" stroke-dasharray="4"/><text x="304" y="1182" fill="#666">GND</text>
+<rect x="284" y="1128" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1139" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefbbbb</text>
+<text x="310" y="1150" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="1630" x2="310" y2="1690" stroke="#333"/>
+<line x1="310" y1="1702" x2="310" y2="1718" stroke="#999" stroke-dasharray="4"/><text x="304" y="1732" fill="#666">GND</text>
+<rect x="284" y="1678" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1689" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefcccc</text>
+<text x="310" y="1700" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="2070" x2="310" y2="2130" stroke="#333"/>
+<line x1="310" y1="2142" x2="310" y2="2158" stroke="#999" stroke-dasharray="4"/><text x="304" y="2172" fill="#666">GND</text>
+<rect x="284" y="2118" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2129" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefdddd</text>
+<text x="310" y="2140" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2510" x2="310" y2="2570" stroke="#333"/>
+<line x1="310" y1="2582" x2="310" y2="2598" stroke="#999" stroke-dasharray="4"/><text x="304" y="2612" fill="#666">GND</text>
+<rect x="284" y="2558" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2569" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeee</text>
+<text x="310" y="2580" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2950" x2="310" y2="3010" stroke="#333"/>
+<line x1="310" y1="3022" x2="310" y2="3038" stroke="#999" stroke-dasharray="4"/><text x="304" y="3052" fill="#666">GND</text>
+<rect x="284" y="2998" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3009" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefffff</text>
+<text x="310" y="3020" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="3280" x2="310" y2="3340" stroke="#333"/>
+<line x1="310" y1="3352" x2="310" y2="3368" stroke="#999" stroke-dasharray="4"/><text x="304" y="3382" fill="#666">GND</text>
+<rect x="284" y="3328" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3339" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefgggg</text>
+<text x="310" y="3350" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="3610" x2="310" y2="3670" stroke="#333"/>
+<line x1="310" y1="3682" x2="310" y2="3698" stroke="#999" stroke-dasharray="4"/><text x="304" y="3712" fill="#666">GND</text>
+<rect x="284" y="3658" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3669" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefhhhh</text>
+<text x="310" y="3680" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="4050" x2="310" y2="4110" stroke="#333"/>
+<line x1="310" y1="4122" x2="310" y2="4138" stroke="#999" stroke-dasharray="4"/><text x="304" y="4152" fill="#666">GND</text>
+<rect x="284" y="4098" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4109" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefiiii</text>
+<text x="310" y="4120" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="4380" x2="310" y2="4440" stroke="#333"/>
+<line x1="310" y1="4452" x2="310" y2="4468" stroke="#999" stroke-dasharray="4"/><text x="304" y="4482" fill="#666">GND</text>
+<rect x="284" y="4428" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4439" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefjjjj</text>
+<text x="310" y="4450" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="4710" x2="310" y2="4770" stroke="#333"/>
+<line x1="310" y1="4782" x2="310" y2="4798" stroke="#999" stroke-dasharray="4"/><text x="304" y="4812" fill="#666">GND</text>
+<rect x="284" y="4758" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4769" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefkkkk</text>
+<text x="310" y="4780" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="5040" x2="310" y2="5100" stroke="#333"/>
+<line x1="310" y1="5112" x2="310" y2="5128" stroke="#999" stroke-dasharray="4"/><text x="304" y="5142" fill="#666">GND</text>
+<rect x="284" y="5088" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5099" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefllll</text>
+<text x="310" y="5110" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="5480" x2="310" y2="5540" stroke="#333"/>
+<line x1="310" y1="5552" x2="310" y2="5568" stroke="#999" stroke-dasharray="4"/><text x="304" y="5582" fill="#666">GND</text>
+<rect x="284" y="5528" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5539" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefmmmm</text>
+<text x="310" y="5550" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="5920" x2="310" y2="5980" stroke="#333"/>
+<line x1="310" y1="5992" x2="310" y2="6008" stroke="#999" stroke-dasharray="4"/><text x="304" y="6022" fill="#666">GND</text>
+<rect x="284" y="5968" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5979" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefnnnn</text>
+<text x="310" y="5990" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="6250" x2="310" y2="6310" stroke="#333"/>
+<line x1="310" y1="6322" x2="310" y2="6338" stroke="#999" stroke-dasharray="4"/><text x="304" y="6352" fill="#666">GND</text>
+<rect x="284" y="6298" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6309" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefoooo</text>
+<text x="310" y="6320" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="6690" x2="310" y2="6750" stroke="#333"/>
+<line x1="310" y1="6762" x2="310" y2="6778" stroke="#999" stroke-dasharray="4"/><text x="304" y="6792" fill="#666">GND</text>
+<rect x="284" y="6738" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6749" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefpppp</text>
+<text x="310" y="6760" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="7130" x2="310" y2="7190" stroke="#333"/>
+<line x1="310" y1="7202" x2="310" y2="7218" stroke="#999" stroke-dasharray="4"/><text x="304" y="7232" fill="#666">GND</text>
+<rect x="284" y="7178" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7189" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefqqqq</text>
+<text x="310" y="7200" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="7570" x2="310" y2="7630" stroke="#333"/>
+<line x1="310" y1="7642" x2="310" y2="7658" stroke="#999" stroke-dasharray="4"/><text x="304" y="7672" fill="#666">GND</text>
+<rect x="284" y="7618" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7629" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefrrrr</text>
+<text x="310" y="7640" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="8010" x2="310" y2="8070" stroke="#333"/>
+<line x1="310" y1="8082" x2="310" y2="8098" stroke="#999" stroke-dasharray="4"/><text x="304" y="8112" fill="#666">GND</text>
+<rect x="284" y="8058" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8069" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefssss</text>
+<text x="310" y="8080" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="8450" x2="310" y2="8510" stroke="#333"/>
+<line x1="310" y1="8522" x2="310" y2="8538" stroke="#999" stroke-dasharray="4"/><text x="304" y="8552" fill="#666">GND</text>
+<rect x="284" y="8498" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8509" text-anchor="middle" font-weight="bold" fill="#16a34a">Vreftttt</text>
+<text x="310" y="8520" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="8890" x2="310" y2="8950" stroke="#333"/>
+<line x1="310" y1="8962" x2="310" y2="8978" stroke="#999" stroke-dasharray="4"/><text x="304" y="8992" fill="#666">GND</text>
+<rect x="284" y="8938" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8949" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefuuuu</text>
+<text x="310" y="8960" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="9330" x2="310" y2="9390" stroke="#333"/>
+<line x1="310" y1="9402" x2="310" y2="9418" stroke="#999" stroke-dasharray="4"/><text x="304" y="9432" fill="#666">GND</text>
+<rect x="284" y="9378" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9389" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefvvvv</text>
+<text x="310" y="9400" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="9770" x2="310" y2="9830" stroke="#333"/>
+<line x1="310" y1="9842" x2="310" y2="9858" stroke="#999" stroke-dasharray="4"/><text x="304" y="9872" fill="#666">GND</text>
+<rect x="284" y="9818" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9829" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefwwww</text>
+<text x="310" y="9840" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="10210" x2="310" y2="10270" stroke="#333"/>
+<line x1="310" y1="10282" x2="310" y2="10298" stroke="#999" stroke-dasharray="4"/><text x="304" y="10312" fill="#666">GND</text>
+<rect x="284" y="10258" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10269" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefxxxx</text>
+<text x="310" y="10280" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="10650" x2="310" y2="10710" stroke="#333"/>
+<line x1="310" y1="10722" x2="310" y2="10738" stroke="#999" stroke-dasharray="4"/><text x="304" y="10752" fill="#666">GND</text>
+<rect x="284" y="10698" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10709" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefyyyy</text>
+<text x="310" y="10720" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="11090" x2="310" y2="11150" stroke="#333"/>
+<line x1="310" y1="11162" x2="310" y2="11178" stroke="#999" stroke-dasharray="4"/><text x="304" y="11192" fill="#666">GND</text>
+<rect x="284" y="11138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefzzzz</text>
+<text x="310" y="11160" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="750" x2="310" y2="810" stroke="#333"/>
+<line x1="310" y1="822" x2="310" y2="838" stroke="#999" stroke-dasharray="4"/><text x="304" y="852" fill="#666">GND</text>
+<rect x="284" y="798" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="809" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefaaaaa</text>
+<text x="310" y="820" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="1190" x2="310" y2="1250" stroke="#333"/>
+<line x1="310" y1="1262" x2="310" y2="1278" stroke="#999" stroke-dasharray="4"/><text x="304" y="1292" fill="#666">GND</text>
+<rect x="284" y="1238" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1249" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefbbbbb</text>
+<text x="310" y="1260" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="1740" x2="310" y2="1800" stroke="#333"/>
+<line x1="310" y1="1812" x2="310" y2="1828" stroke="#999" stroke-dasharray="4"/><text x="304" y="1842" fill="#666">GND</text>
+<rect x="284" y="1788" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1799" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="1810" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2180" x2="310" y2="2240" stroke="#333"/>
+<line x1="310" y1="2252" x2="310" y2="2268" stroke="#999" stroke-dasharray="4"/><text x="304" y="2282" fill="#666">GND</text>
+<rect x="284" y="2228" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2239" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2250" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="2620" x2="310" y2="2680" stroke="#333"/>
+<line x1="310" y1="2692" x2="310" y2="2708" stroke="#999" stroke-dasharray="4"/><text x="304" y="2722" fill="#666">GND</text>
+<rect x="284" y="2668" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2679" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2690" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="1740" x2="310" y2="1836" stroke="#333"/>
+<line x1="310" y1="1848" x2="310" y2="1864" stroke="#999" stroke-dasharray="4"/><text x="304" y="1878" fill="#666">GND</text>
+<rect x="284" y="1824" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1835" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="1846" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2180" x2="310" y2="2276" stroke="#333"/>
+<line x1="310" y1="2288" x2="310" y2="2304" stroke="#999" stroke-dasharray="4"/><text x="304" y="2318" fill="#666">GND</text>
+<rect x="284" y="2264" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2275" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2286" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="2620" x2="310" y2="2716" stroke="#333"/>
+<line x1="310" y1="2728" x2="310" y2="2744" stroke="#999" stroke-dasharray="4"/><text x="304" y="2758" fill="#666">GND</text>
+<rect x="284" y="2704" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2715" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2726" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="1740" x2="310" y2="1872" stroke="#333"/>
+<line x1="310" y1="1884" x2="310" y2="1900" stroke="#999" stroke-dasharray="4"/><text x="304" y="1914" fill="#666">GND</text>
+<rect x="284" y="1860" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1871" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="1882" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2180" x2="310" y2="2312" stroke="#333"/>
+<line x1="310" y1="2324" x2="310" y2="2340" stroke="#999" stroke-dasharray="4"/><text x="304" y="2354" fill="#666">GND</text>
+<rect x="284" y="2300" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2311" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2322" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="2620" x2="310" y2="2752" stroke="#333"/>
+<line x1="310" y1="2764" x2="310" y2="2780" stroke="#999" stroke-dasharray="4"/><text x="304" y="2794" fill="#666">GND</text>
+<rect x="284" y="2740" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2751" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2762" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="1740" x2="310" y2="1944" stroke="#333"/>
+<line x1="310" y1="1956" x2="310" y2="1972" stroke="#999" stroke-dasharray="4"/><text x="304" y="1986" fill="#666">GND</text>
+<rect x="284" y="1932" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1943" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="1954" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="2384" stroke="#333"/>
+<line x1="310" y1="2396" x2="310" y2="2412" stroke="#999" stroke-dasharray="4"/><text x="304" y="2426" fill="#666">GND</text>
+<rect x="284" y="2372" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2383" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2394" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="2824" stroke="#333"/>
+<line x1="310" y1="2836" x2="310" y2="2852" stroke="#999" stroke-dasharray="4"/><text x="304" y="2866" fill="#666">GND</text>
+<rect x="284" y="2812" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2823" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2834" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="1980" stroke="#333"/>
+<line x1="310" y1="1992" x2="310" y2="2008" stroke="#999" stroke-dasharray="4"/><text x="304" y="2022" fill="#666">GND</text>
+<rect x="284" y="1968" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="1979" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="1990" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="2420" stroke="#333"/>
+<line x1="310" y1="2432" x2="310" y2="2448" stroke="#999" stroke-dasharray="4"/><text x="304" y="2462" fill="#666">GND</text>
+<rect x="284" y="2408" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2419" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2430" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="2860" stroke="#333"/>
+<line x1="310" y1="2872" x2="310" y2="2888" stroke="#999" stroke-dasharray="4"/><text x="304" y="2902" fill="#666">GND</text>
+<rect x="284" y="2848" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2859" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2870" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="2052" stroke="#333"/>
+<line x1="310" y1="2064" x2="310" y2="2080" stroke="#999" stroke-dasharray="4"/><text x="304" y="2094" fill="#666">GND</text>
+<rect x="284" y="2040" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2051" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="2062" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="2492" stroke="#333"/>
+<line x1="310" y1="2504" x2="310" y2="2520" stroke="#999" stroke-dasharray="4"/><text x="304" y="2534" fill="#666">GND</text>
+<rect x="284" y="2480" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2491" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2502" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="2932" stroke="#333"/>
+<line x1="310" y1="2944" x2="310" y2="2960" stroke="#999" stroke-dasharray="4"/><text x="304" y="2974" fill="#666">GND</text>
+<rect x="284" y="2920" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2931" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2942" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="2088" stroke="#333"/>
+<line x1="310" y1="2100" x2="310" y2="2116" stroke="#999" stroke-dasharray="4"/><text x="304" y="2130" fill="#666">GND</text>
+<rect x="284" y="2076" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2087" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="2098" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="2528" stroke="#333"/>
+<line x1="310" y1="2540" x2="310" y2="2556" stroke="#999" stroke-dasharray="4"/><text x="304" y="2570" fill="#666">GND</text>
+<rect x="284" y="2516" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2527" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2538" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="2636" stroke="#333"/>
+<line x1="310" y1="2648" x2="310" y2="2664" stroke="#999" stroke-dasharray="4"/><text x="304" y="2678" fill="#666">GND</text>
+<rect x="284" y="2624" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2635" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="2646" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="2968" stroke="#333"/>
+<line x1="310" y1="2980" x2="310" y2="2996" stroke="#999" stroke-dasharray="4"/><text x="304" y="3010" fill="#666">GND</text>
+<rect x="284" y="2956" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2967" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="2978" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="2196" stroke="#333"/>
+<line x1="310" y1="2208" x2="310" y2="2224" stroke="#999" stroke-dasharray="4"/><text x="304" y="2238" fill="#666">GND</text>
+<rect x="284" y="2184" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="2195" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="2206" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="3068" stroke="#333"/>
+<line x1="310" y1="3080" x2="310" y2="3096" stroke="#999" stroke-dasharray="4"/><text x="304" y="3110" fill="#666">GND</text>
+<rect x="284" y="3056" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3067" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="3078" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="3184" stroke="#333"/>
+<line x1="310" y1="3196" x2="310" y2="3212" stroke="#999" stroke-dasharray="4"/><text x="304" y="3226" fill="#666">GND</text>
+<rect x="284" y="3172" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3183" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="3194" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="3276" stroke="#333"/>
+<line x1="310" y1="3288" x2="310" y2="3304" stroke="#999" stroke-dasharray="4"/><text x="304" y="3318" fill="#666">GND</text>
+<rect x="284" y="3264" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3275" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="3286" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="3392" stroke="#333"/>
+<line x1="310" y1="3404" x2="310" y2="3420" stroke="#999" stroke-dasharray="4"/><text x="304" y="3434" fill="#666">GND</text>
+<rect x="284" y="3380" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3391" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="3402" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="3508" stroke="#333"/>
+<line x1="310" y1="3520" x2="310" y2="3536" stroke="#999" stroke-dasharray="4"/><text x="304" y="3550" fill="#666">GND</text>
+<rect x="284" y="3496" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3507" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="3518" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="3600" stroke="#333"/>
+<line x1="310" y1="3612" x2="310" y2="3628" stroke="#999" stroke-dasharray="4"/><text x="304" y="3642" fill="#666">GND</text>
+<rect x="284" y="3588" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3599" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="3610" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="3716" stroke="#333"/>
+<line x1="310" y1="3728" x2="310" y2="3744" stroke="#999" stroke-dasharray="4"/><text x="304" y="3758" fill="#666">GND</text>
+<rect x="284" y="3704" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3715" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="3726" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="3824" stroke="#333"/>
+<line x1="310" y1="3836" x2="310" y2="3852" stroke="#999" stroke-dasharray="4"/><text x="304" y="3866" fill="#666">GND</text>
+<rect x="284" y="3812" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3823" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="3834" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="3940" stroke="#333"/>
+<line x1="310" y1="3952" x2="310" y2="3968" stroke="#999" stroke-dasharray="4"/><text x="304" y="3982" fill="#666">GND</text>
+<rect x="284" y="3928" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3939" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="3950" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="3636" stroke="#333"/>
+<line x1="310" y1="3648" x2="310" y2="3664" stroke="#999" stroke-dasharray="4"/><text x="304" y="3678" fill="#666">GND</text>
+<rect x="284" y="3624" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="3635" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="3646" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="4040" stroke="#333"/>
+<line x1="310" y1="4052" x2="310" y2="4068" stroke="#999" stroke-dasharray="4"/><text x="304" y="4082" fill="#666">GND</text>
+<rect x="284" y="4028" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4039" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="4050" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="4156" stroke="#333"/>
+<line x1="310" y1="4168" x2="310" y2="4184" stroke="#999" stroke-dasharray="4"/><text x="304" y="4198" fill="#666">GND</text>
+<rect x="284" y="4144" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4155" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="4166" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="4284" stroke="#333"/>
+<line x1="310" y1="4296" x2="310" y2="4312" stroke="#999" stroke-dasharray="4"/><text x="304" y="4326" fill="#666">GND</text>
+<rect x="284" y="4272" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4283" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="4294" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="4076" stroke="#333"/>
+<line x1="310" y1="4088" x2="310" y2="4104" stroke="#999" stroke-dasharray="4"/><text x="304" y="4118" fill="#666">GND</text>
+<rect x="284" y="4064" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4075" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="4086" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="4372" stroke="#333"/>
+<line x1="310" y1="4384" x2="310" y2="4400" stroke="#999" stroke-dasharray="4"/><text x="304" y="4414" fill="#666">GND</text>
+<rect x="284" y="4360" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4371" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="4382" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="4500" stroke="#333"/>
+<line x1="310" y1="4512" x2="310" y2="4528" stroke="#999" stroke-dasharray="4"/><text x="304" y="4542" fill="#666">GND</text>
+<rect x="284" y="4488" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4499" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="4510" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="4616" stroke="#333"/>
+<line x1="310" y1="4628" x2="310" y2="4644" stroke="#999" stroke-dasharray="4"/><text x="304" y="4658" fill="#666">GND</text>
+<rect x="284" y="4604" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4615" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="4626" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="4724" stroke="#333"/>
+<line x1="310" y1="4736" x2="310" y2="4752" stroke="#999" stroke-dasharray="4"/><text x="304" y="4766" fill="#666">GND</text>
+<rect x="284" y="4712" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4723" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="4734" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="4408" stroke="#333"/>
+<line x1="310" y1="4420" x2="310" y2="4436" stroke="#999" stroke-dasharray="4"/><text x="304" y="4450" fill="#666">GND</text>
+<rect x="284" y="4396" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4407" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="4418" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="4824" stroke="#333"/>
+<line x1="310" y1="4836" x2="310" y2="4852" stroke="#999" stroke-dasharray="4"/><text x="304" y="4866" fill="#666">GND</text>
+<rect x="284" y="4812" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4823" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="4834" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="4940" stroke="#333"/>
+<line x1="310" y1="4952" x2="310" y2="4968" stroke="#999" stroke-dasharray="4"/><text x="304" y="4982" fill="#666">GND</text>
+<rect x="284" y="4928" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="4939" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="4950" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="5056" stroke="#333"/>
+<line x1="310" y1="5068" x2="310" y2="5084" stroke="#999" stroke-dasharray="4"/><text x="304" y="5098" fill="#666">GND</text>
+<rect x="284" y="5044" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5055" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="5066" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="5148" stroke="#333"/>
+<line x1="310" y1="5160" x2="310" y2="5176" stroke="#999" stroke-dasharray="4"/><text x="304" y="5190" fill="#666">GND</text>
+<rect x="284" y="5136" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5147" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="5158" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="5264" stroke="#333"/>
+<line x1="310" y1="5276" x2="310" y2="5292" stroke="#999" stroke-dasharray="4"/><text x="304" y="5306" fill="#666">GND</text>
+<rect x="284" y="5252" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5263" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="5274" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="5380" stroke="#333"/>
+<line x1="310" y1="5392" x2="310" y2="5408" stroke="#999" stroke-dasharray="4"/><text x="304" y="5422" fill="#666">GND</text>
+<rect x="284" y="5368" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5379" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="5390" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="5472" stroke="#333"/>
+<line x1="310" y1="5484" x2="310" y2="5500" stroke="#999" stroke-dasharray="4"/><text x="304" y="5514" fill="#666">GND</text>
+<rect x="284" y="5460" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5471" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="5482" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="5588" stroke="#333"/>
+<line x1="310" y1="5600" x2="310" y2="5616" stroke="#999" stroke-dasharray="4"/><text x="304" y="5630" fill="#666">GND</text>
+<rect x="284" y="5576" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5587" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="5598" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="5696" stroke="#333"/>
+<line x1="310" y1="5708" x2="310" y2="5724" stroke="#999" stroke-dasharray="4"/><text x="304" y="5738" fill="#666">GND</text>
+<rect x="284" y="5684" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5695" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="5706" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="5812" stroke="#333"/>
+<line x1="310" y1="5824" x2="310" y2="5840" stroke="#999" stroke-dasharray="4"/><text x="304" y="5854" fill="#666">GND</text>
+<rect x="284" y="5800" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5811" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="5822" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="5508" stroke="#333"/>
+<line x1="310" y1="5520" x2="310" y2="5536" stroke="#999" stroke-dasharray="4"/><text x="304" y="5550" fill="#666">GND</text>
+<rect x="284" y="5496" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5507" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="5518" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="5912" stroke="#333"/>
+<line x1="310" y1="5924" x2="310" y2="5940" stroke="#999" stroke-dasharray="4"/><text x="304" y="5954" fill="#666">GND</text>
+<rect x="284" y="5900" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5911" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="5922" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="6028" stroke="#333"/>
+<line x1="310" y1="6040" x2="310" y2="6056" stroke="#999" stroke-dasharray="4"/><text x="304" y="6070" fill="#666">GND</text>
+<rect x="284" y="6016" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6027" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="6038" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="6156" stroke="#333"/>
+<line x1="310" y1="6168" x2="310" y2="6184" stroke="#999" stroke-dasharray="4"/><text x="304" y="6198" fill="#666">GND</text>
+<rect x="284" y="6144" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6155" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="6166" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="5948" stroke="#333"/>
+<line x1="310" y1="5960" x2="310" y2="5976" stroke="#999" stroke-dasharray="4"/><text x="304" y="5990" fill="#666">GND</text>
+<rect x="284" y="5936" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="5947" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="5958" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="6244" stroke="#333"/>
+<line x1="310" y1="6256" x2="310" y2="6272" stroke="#999" stroke-dasharray="4"/><text x="304" y="6286" fill="#666">GND</text>
+<rect x="284" y="6232" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6243" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="6254" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="6372" stroke="#333"/>
+<line x1="310" y1="6384" x2="310" y2="6400" stroke="#999" stroke-dasharray="4"/><text x="304" y="6414" fill="#666">GND</text>
+<rect x="284" y="6360" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6371" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="6382" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="6452" stroke="#333"/>
+<line x1="310" y1="6464" x2="310" y2="6480" stroke="#999" stroke-dasharray="4"/><text x="304" y="6494" fill="#666">GND</text>
+<rect x="284" y="6440" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6451" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="6462" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="6488" stroke="#333"/>
+<line x1="310" y1="6500" x2="310" y2="6516" stroke="#999" stroke-dasharray="4"/><text x="304" y="6530" fill="#666">GND</text>
+<rect x="284" y="6476" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6487" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="6498" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="6568" stroke="#333"/>
+<line x1="310" y1="6580" x2="310" y2="6596" stroke="#999" stroke-dasharray="4"/><text x="304" y="6610" fill="#666">GND</text>
+<rect x="284" y="6556" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6567" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="6578" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="6696" stroke="#333"/>
+<line x1="310" y1="6708" x2="310" y2="6724" stroke="#999" stroke-dasharray="4"/><text x="304" y="6738" fill="#666">GND</text>
+<rect x="284" y="6684" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6695" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="6706" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="6812" stroke="#333"/>
+<line x1="310" y1="6824" x2="310" y2="6840" stroke="#999" stroke-dasharray="4"/><text x="304" y="6854" fill="#666">GND</text>
+<rect x="284" y="6800" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6811" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="6822" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="6604" stroke="#333"/>
+<line x1="310" y1="6616" x2="310" y2="6632" stroke="#999" stroke-dasharray="4"/><text x="304" y="6646" fill="#666">GND</text>
+<rect x="284" y="6592" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6603" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="6614" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="6912" stroke="#333"/>
+<line x1="310" y1="6924" x2="310" y2="6940" stroke="#999" stroke-dasharray="4"/><text x="304" y="6954" fill="#666">GND</text>
+<rect x="284" y="6900" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="6911" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="6922" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="7028" stroke="#333"/>
+<line x1="310" y1="7040" x2="310" y2="7056" stroke="#999" stroke-dasharray="4"/><text x="304" y="7070" fill="#666">GND</text>
+<rect x="284" y="7016" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7027" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="7038" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="7144" stroke="#333"/>
+<line x1="310" y1="7156" x2="310" y2="7172" stroke="#999" stroke-dasharray="4"/><text x="304" y="7186" fill="#666">GND</text>
+<rect x="284" y="7132" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7143" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="7154" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="7236" stroke="#333"/>
+<line x1="310" y1="7248" x2="310" y2="7264" stroke="#999" stroke-dasharray="4"/><text x="304" y="7278" fill="#666">GND</text>
+<rect x="284" y="7224" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7235" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="7246" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="7352" stroke="#333"/>
+<line x1="310" y1="7364" x2="310" y2="7380" stroke="#999" stroke-dasharray="4"/><text x="304" y="7394" fill="#666">GND</text>
+<rect x="284" y="7340" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7351" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="7362" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="7460" stroke="#333"/>
+<line x1="310" y1="7472" x2="310" y2="7488" stroke="#999" stroke-dasharray="4"/><text x="304" y="7502" fill="#666">GND</text>
+<rect x="284" y="7448" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7459" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="7470" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="7576" stroke="#333"/>
+<line x1="310" y1="7588" x2="310" y2="7604" stroke="#999" stroke-dasharray="4"/><text x="304" y="7618" fill="#666">GND</text>
+<rect x="284" y="7564" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7575" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="7586" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="7668" stroke="#333"/>
+<line x1="310" y1="7680" x2="310" y2="7696" stroke="#999" stroke-dasharray="4"/><text x="304" y="7710" fill="#666">GND</text>
+<rect x="284" y="7656" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7667" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="7678" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="7784" stroke="#333"/>
+<line x1="310" y1="7796" x2="310" y2="7812" stroke="#999" stroke-dasharray="4"/><text x="304" y="7826" fill="#666">GND</text>
+<rect x="284" y="7772" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7783" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="7794" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="7900" stroke="#333"/>
+<line x1="310" y1="7912" x2="310" y2="7928" stroke="#999" stroke-dasharray="4"/><text x="304" y="7942" fill="#666">GND</text>
+<rect x="284" y="7888" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7899" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="7910" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="7704" stroke="#333"/>
+<line x1="310" y1="7716" x2="310" y2="7732" stroke="#999" stroke-dasharray="4"/><text x="304" y="7746" fill="#666">GND</text>
+<rect x="284" y="7692" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7703" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="7714" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="8000" stroke="#333"/>
+<line x1="310" y1="8012" x2="310" y2="8028" stroke="#999" stroke-dasharray="4"/><text x="304" y="8042" fill="#666">GND</text>
+<rect x="284" y="7988" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="7999" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="8010" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="8116" stroke="#333"/>
+<line x1="310" y1="8128" x2="310" y2="8144" stroke="#999" stroke-dasharray="4"/><text x="304" y="8158" fill="#666">GND</text>
+<rect x="284" y="8104" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8115" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="8126" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="8244" stroke="#333"/>
+<line x1="310" y1="8256" x2="310" y2="8272" stroke="#999" stroke-dasharray="4"/><text x="304" y="8286" fill="#666">GND</text>
+<rect x="284" y="8232" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8243" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="8254" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="8036" stroke="#333"/>
+<line x1="310" y1="8048" x2="310" y2="8064" stroke="#999" stroke-dasharray="4"/><text x="304" y="8078" fill="#666">GND</text>
+<rect x="284" y="8024" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8035" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="8046" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="8324" stroke="#333"/>
+<line x1="310" y1="8336" x2="310" y2="8352" stroke="#999" stroke-dasharray="4"/><text x="304" y="8366" fill="#666">GND</text>
+<rect x="284" y="8312" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8323" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="8334" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="8368" stroke="#333"/>
+<line x1="310" y1="8380" x2="310" y2="8396" stroke="#999" stroke-dasharray="4"/><text x="304" y="8410" fill="#666">GND</text>
+<rect x="284" y="8356" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8367" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="8378" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="8460" stroke="#333"/>
+<line x1="310" y1="8472" x2="310" y2="8488" stroke="#999" stroke-dasharray="4"/><text x="304" y="8502" fill="#666">GND</text>
+<rect x="284" y="8448" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8459" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="8470" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="8576" stroke="#333"/>
+<line x1="310" y1="8588" x2="310" y2="8604" stroke="#999" stroke-dasharray="4"/><text x="304" y="8618" fill="#666">GND</text>
+<rect x="284" y="8564" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8575" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="8586" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="8656" stroke="#333"/>
+<line x1="310" y1="8668" x2="310" y2="8684" stroke="#999" stroke-dasharray="4"/><text x="304" y="8698" fill="#666">GND</text>
+<rect x="284" y="8644" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8655" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="8666" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="8784" stroke="#333"/>
+<line x1="310" y1="8796" x2="310" y2="8812" stroke="#999" stroke-dasharray="4"/><text x="304" y="8826" fill="#666">GND</text>
+<rect x="284" y="8772" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8783" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="8794" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="8900" stroke="#333"/>
+<line x1="310" y1="8912" x2="310" y2="8928" stroke="#999" stroke-dasharray="4"/><text x="304" y="8942" fill="#666">GND</text>
+<rect x="284" y="8888" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8899" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="8910" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="8692" stroke="#333"/>
+<line x1="310" y1="8704" x2="310" y2="8720" stroke="#999" stroke-dasharray="4"/><text x="304" y="8734" fill="#666">GND</text>
+<rect x="284" y="8680" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8691" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="8702" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="9000" stroke="#333"/>
+<line x1="310" y1="9012" x2="310" y2="9028" stroke="#999" stroke-dasharray="4"/><text x="304" y="9042" fill="#666">GND</text>
+<rect x="284" y="8988" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="8999" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="9010" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="9116" stroke="#333"/>
+<line x1="310" y1="9128" x2="310" y2="9144" stroke="#999" stroke-dasharray="4"/><text x="304" y="9158" fill="#666">GND</text>
+<rect x="284" y="9104" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9115" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="9126" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="9224" stroke="#333"/>
+<line x1="310" y1="9236" x2="310" y2="9252" stroke="#999" stroke-dasharray="4"/><text x="304" y="9266" fill="#666">GND</text>
+<rect x="284" y="9212" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9223" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="9234" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="9340" stroke="#333"/>
+<line x1="310" y1="9352" x2="310" y2="9368" stroke="#999" stroke-dasharray="4"/><text x="304" y="9382" fill="#666">GND</text>
+<rect x="284" y="9328" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9339" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="9350" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="9432" stroke="#333"/>
+<line x1="310" y1="9444" x2="310" y2="9460" stroke="#999" stroke-dasharray="4"/><text x="304" y="9474" fill="#666">GND</text>
+<rect x="284" y="9420" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9431" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="9442" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="9548" stroke="#333"/>
+<line x1="310" y1="9560" x2="310" y2="9576" stroke="#999" stroke-dasharray="4"/><text x="304" y="9590" fill="#666">GND</text>
+<rect x="284" y="9536" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9547" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="9558" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="9664" stroke="#333"/>
+<line x1="310" y1="9676" x2="310" y2="9692" stroke="#999" stroke-dasharray="4"/><text x="304" y="9706" fill="#666">GND</text>
+<rect x="284" y="9652" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9663" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="9674" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="9468" stroke="#333"/>
+<line x1="310" y1="9480" x2="310" y2="9496" stroke="#999" stroke-dasharray="4"/><text x="304" y="9510" fill="#666">GND</text>
+<rect x="284" y="9456" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9467" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="9478" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="9764" stroke="#333"/>
+<line x1="310" y1="9776" x2="310" y2="9792" stroke="#999" stroke-dasharray="4"/><text x="304" y="9806" fill="#666">GND</text>
+<rect x="284" y="9752" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9763" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="9774" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="9880" stroke="#333"/>
+<line x1="310" y1="9892" x2="310" y2="9908" stroke="#999" stroke-dasharray="4"/><text x="304" y="9922" fill="#666">GND</text>
+<rect x="284" y="9868" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9879" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="9890" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="9972" stroke="#333"/>
+<line x1="310" y1="9984" x2="310" y2="10000" stroke="#999" stroke-dasharray="4"/><text x="304" y="10014" fill="#666">GND</text>
+<rect x="284" y="9960" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="9971" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="9982" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="10016" stroke="#333"/>
+<line x1="310" y1="10028" x2="310" y2="10044" stroke="#999" stroke-dasharray="4"/><text x="304" y="10058" fill="#666">GND</text>
+<rect x="284" y="10004" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10015" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10026" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="10088" stroke="#333"/>
+<line x1="310" y1="10100" x2="310" y2="10116" stroke="#999" stroke-dasharray="4"/><text x="304" y="10130" fill="#666">GND</text>
+<rect x="284" y="10076" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10087" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10098" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="10204" stroke="#333"/>
+<line x1="310" y1="10216" x2="310" y2="10232" stroke="#999" stroke-dasharray="4"/><text x="304" y="10246" fill="#666">GND</text>
+<rect x="284" y="10192" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10203" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="10214" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="10332" stroke="#333"/>
+<line x1="310" y1="10344" x2="310" y2="10360" stroke="#999" stroke-dasharray="4"/><text x="304" y="10374" fill="#666">GND</text>
+<rect x="284" y="10320" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10331" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="10342" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="10124" stroke="#333"/>
+<line x1="310" y1="10136" x2="310" y2="10152" stroke="#999" stroke-dasharray="4"/><text x="304" y="10166" fill="#666">GND</text>
+<rect x="284" y="10112" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10123" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10134" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="10420" stroke="#333"/>
+<line x1="310" y1="10432" x2="310" y2="10448" stroke="#999" stroke-dasharray="4"/><text x="304" y="10462" fill="#666">GND</text>
+<rect x="284" y="10408" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10419" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="10430" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="10548" stroke="#333"/>
+<line x1="310" y1="10560" x2="310" y2="10576" stroke="#999" stroke-dasharray="4"/><text x="304" y="10590" fill="#666">GND</text>
+<rect x="284" y="10536" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10547" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="10558" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="10664" stroke="#333"/>
+<line x1="310" y1="10676" x2="310" y2="10692" stroke="#999" stroke-dasharray="4"/><text x="304" y="10706" fill="#666">GND</text>
+<rect x="284" y="10652" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10663" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10674" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="10456" stroke="#333"/>
+<line x1="310" y1="10468" x2="310" y2="10484" stroke="#999" stroke-dasharray="4"/><text x="304" y="10498" fill="#666">GND</text>
+<rect x="284" y="10444" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10455" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="10466" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="10764" stroke="#333"/>
+<line x1="310" y1="10776" x2="310" y2="10792" stroke="#999" stroke-dasharray="4"/><text x="304" y="10806" fill="#666">GND</text>
+<rect x="284" y="10752" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10763" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="10774" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="10880" stroke="#333"/>
+<line x1="310" y1="10892" x2="310" y2="10908" stroke="#999" stroke-dasharray="4"/><text x="304" y="10922" fill="#666">GND</text>
+<rect x="284" y="10868" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10879" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10890" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="10988" stroke="#333"/>
+<line x1="310" y1="11000" x2="310" y2="11016" stroke="#999" stroke-dasharray="4"/><text x="304" y="11030" fill="#666">GND</text>
+<rect x="284" y="10976" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="10987" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="10998" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="11104" stroke="#333"/>
+<line x1="310" y1="11116" x2="310" y2="11132" stroke="#999" stroke-dasharray="4"/><text x="304" y="11146" fill="#666">GND</text>
+<rect x="284" y="11092" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11103" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11114" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="11196" stroke="#333"/>
+<line x1="310" y1="11208" x2="310" y2="11224" stroke="#999" stroke-dasharray="4"/><text x="304" y="11238" fill="#666">GND</text>
+<rect x="284" y="11184" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11195" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11206" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="11240" stroke="#333"/>
+<line x1="310" y1="11252" x2="310" y2="11268" stroke="#999" stroke-dasharray="4"/><text x="304" y="11282" fill="#666">GND</text>
+<rect x="284" y="11228" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11239" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11250" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="11284" stroke="#333"/>
+<line x1="310" y1="11296" x2="310" y2="11312" stroke="#999" stroke-dasharray="4"/><text x="304" y="11326" fill="#666">GND</text>
+<rect x="284" y="11272" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11283" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11294" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="11340" stroke="#333"/>
+<line x1="310" y1="11352" x2="310" y2="11368" stroke="#999" stroke-dasharray="4"/><text x="304" y="11382" fill="#666">GND</text>
+<rect x="284" y="11328" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11339" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11350" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="11384" stroke="#333"/>
+<line x1="310" y1="11396" x2="310" y2="11412" stroke="#999" stroke-dasharray="4"/><text x="304" y="11426" fill="#666">GND</text>
+<rect x="284" y="11372" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11383" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11394" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="11428" stroke="#333"/>
+<line x1="310" y1="11440" x2="310" y2="11456" stroke="#999" stroke-dasharray="4"/><text x="304" y="11470" fill="#666">GND</text>
+<rect x="284" y="11416" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11427" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11438" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="11484" stroke="#333"/>
+<line x1="310" y1="11496" x2="310" y2="11512" stroke="#999" stroke-dasharray="4"/><text x="304" y="11526" fill="#666">GND</text>
+<rect x="284" y="11472" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11483" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11494" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="11528" stroke="#333"/>
+<line x1="310" y1="11540" x2="310" y2="11556" stroke="#999" stroke-dasharray="4"/><text x="304" y="11570" fill="#666">GND</text>
+<rect x="284" y="11516" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11527" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11538" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="11564" stroke="#333"/>
+<line x1="310" y1="11576" x2="310" y2="11592" stroke="#999" stroke-dasharray="4"/><text x="304" y="11606" fill="#666">GND</text>
+<rect x="284" y="11552" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11563" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11574" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="11608" stroke="#333"/>
+<line x1="310" y1="11620" x2="310" y2="11636" stroke="#999" stroke-dasharray="4"/><text x="304" y="11650" fill="#666">GND</text>
+<rect x="284" y="11596" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11607" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11618" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="11664" stroke="#333"/>
+<line x1="310" y1="11676" x2="310" y2="11692" stroke="#999" stroke-dasharray="4"/><text x="304" y="11706" fill="#666">GND</text>
+<rect x="284" y="11652" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11663" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11674" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="11708" stroke="#333"/>
+<line x1="310" y1="11720" x2="310" y2="11736" stroke="#999" stroke-dasharray="4"/><text x="304" y="11750" fill="#666">GND</text>
+<rect x="284" y="11696" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11707" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11718" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="11752" stroke="#333"/>
+<line x1="310" y1="11764" x2="310" y2="11780" stroke="#999" stroke-dasharray="4"/><text x="304" y="11794" fill="#666">GND</text>
+<rect x="284" y="11740" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11751" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11762" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="11808" stroke="#333"/>
+<line x1="310" y1="11820" x2="310" y2="11836" stroke="#999" stroke-dasharray="4"/><text x="304" y="11850" fill="#666">GND</text>
+<rect x="284" y="11796" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11807" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11818" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="11852" stroke="#333"/>
+<line x1="310" y1="11864" x2="310" y2="11880" stroke="#999" stroke-dasharray="4"/><text x="304" y="11894" fill="#666">GND</text>
+<rect x="284" y="11840" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11851" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="11862" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="11896" stroke="#333"/>
+<line x1="310" y1="11908" x2="310" y2="11924" stroke="#999" stroke-dasharray="4"/><text x="304" y="11938" fill="#666">GND</text>
+<rect x="284" y="11884" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11895" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="11906" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="11952" stroke="#333"/>
+<line x1="310" y1="11964" x2="310" y2="11980" stroke="#999" stroke-dasharray="4"/><text x="304" y="11994" fill="#666">GND</text>
+<rect x="284" y="11940" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11951" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="11962" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="11996" stroke="#333"/>
+<line x1="310" y1="12008" x2="310" y2="12024" stroke="#999" stroke-dasharray="4"/><text x="304" y="12038" fill="#666">GND</text>
+<rect x="284" y="11984" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="11995" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12006" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="12032" stroke="#333"/>
+<line x1="310" y1="12044" x2="310" y2="12060" stroke="#999" stroke-dasharray="4"/><text x="304" y="12074" fill="#666">GND</text>
+<rect x="284" y="12020" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12031" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12042" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="12076" stroke="#333"/>
+<line x1="310" y1="12088" x2="310" y2="12104" stroke="#999" stroke-dasharray="4"/><text x="304" y="12118" fill="#666">GND</text>
+<rect x="284" y="12064" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12075" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12086" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="12132" stroke="#333"/>
+<line x1="310" y1="12144" x2="310" y2="12160" stroke="#999" stroke-dasharray="4"/><text x="304" y="12174" fill="#666">GND</text>
+<rect x="284" y="12120" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12131" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12142" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="12176" stroke="#333"/>
+<line x1="310" y1="12188" x2="310" y2="12204" stroke="#999" stroke-dasharray="4"/><text x="304" y="12218" fill="#666">GND</text>
+<rect x="284" y="12164" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12175" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12186" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="12220" stroke="#333"/>
+<line x1="310" y1="12232" x2="310" y2="12248" stroke="#999" stroke-dasharray="4"/><text x="304" y="12262" fill="#666">GND</text>
+<rect x="284" y="12208" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12219" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12230" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="12276" stroke="#333"/>
+<line x1="310" y1="12288" x2="310" y2="12304" stroke="#999" stroke-dasharray="4"/><text x="304" y="12318" fill="#666">GND</text>
+<rect x="284" y="12264" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12275" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12286" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="12320" stroke="#333"/>
+<line x1="310" y1="12332" x2="310" y2="12348" stroke="#999" stroke-dasharray="4"/><text x="304" y="12362" fill="#666">GND</text>
+<rect x="284" y="12308" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12319" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12330" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="12364" stroke="#333"/>
+<line x1="310" y1="12376" x2="310" y2="12392" stroke="#999" stroke-dasharray="4"/><text x="304" y="12406" fill="#666">GND</text>
+<rect x="284" y="12352" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12363" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12374" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="12420" stroke="#333"/>
+<line x1="310" y1="12432" x2="310" y2="12448" stroke="#999" stroke-dasharray="4"/><text x="304" y="12462" fill="#666">GND</text>
+<rect x="284" y="12408" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12419" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12430" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="12464" stroke="#333"/>
+<line x1="310" y1="12476" x2="310" y2="12492" stroke="#999" stroke-dasharray="4"/><text x="304" y="12506" fill="#666">GND</text>
+<rect x="284" y="12452" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12463" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12474" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="12500" stroke="#333"/>
+<line x1="310" y1="12512" x2="310" y2="12528" stroke="#999" stroke-dasharray="4"/><text x="304" y="12542" fill="#666">GND</text>
+<rect x="284" y="12488" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12499" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12510" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="12544" stroke="#333"/>
+<line x1="310" y1="12556" x2="310" y2="12572" stroke="#999" stroke-dasharray="4"/><text x="304" y="12586" fill="#666">GND</text>
+<rect x="284" y="12532" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12543" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12554" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="12600" stroke="#333"/>
+<line x1="310" y1="12612" x2="310" y2="12628" stroke="#999" stroke-dasharray="4"/><text x="304" y="12642" fill="#666">GND</text>
+<rect x="284" y="12588" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12599" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12610" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="12644" stroke="#333"/>
+<line x1="310" y1="12656" x2="310" y2="12672" stroke="#999" stroke-dasharray="4"/><text x="304" y="12686" fill="#666">GND</text>
+<rect x="284" y="12632" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12643" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12654" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="12688" stroke="#333"/>
+<line x1="310" y1="12700" x2="310" y2="12716" stroke="#999" stroke-dasharray="4"/><text x="304" y="12730" fill="#666">GND</text>
+<rect x="284" y="12676" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12687" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12698" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="12744" stroke="#333"/>
+<line x1="310" y1="12756" x2="310" y2="12772" stroke="#999" stroke-dasharray="4"/><text x="304" y="12786" fill="#666">GND</text>
+<rect x="284" y="12732" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12743" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12754" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="12788" stroke="#333"/>
+<line x1="310" y1="12800" x2="310" y2="12816" stroke="#999" stroke-dasharray="4"/><text x="304" y="12830" fill="#666">GND</text>
+<rect x="284" y="12776" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12787" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12798" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="12832" stroke="#333"/>
+<line x1="310" y1="12844" x2="310" y2="12860" stroke="#999" stroke-dasharray="4"/><text x="304" y="12874" fill="#666">GND</text>
+<rect x="284" y="12820" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12831" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="12842" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="12888" stroke="#333"/>
+<line x1="310" y1="12900" x2="310" y2="12916" stroke="#999" stroke-dasharray="4"/><text x="304" y="12930" fill="#666">GND</text>
+<rect x="284" y="12876" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12887" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="12898" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="12932" stroke="#333"/>
+<line x1="310" y1="12944" x2="310" y2="12960" stroke="#999" stroke-dasharray="4"/><text x="304" y="12974" fill="#666">GND</text>
+<rect x="284" y="12920" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12931" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12942" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<line x1="310" y1="2180" x2="310" y2="12968" stroke="#333"/>
+<line x1="310" y1="12980" x2="310" y2="12996" stroke="#999" stroke-dasharray="4"/><text x="304" y="13010" fill="#666">GND</text>
+<rect x="284" y="12956" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="12967" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="12978" text-anchor="middle" font-size="9" fill="#333">DC 0.05</text>
+<line x1="310" y1="2620" x2="310" y2="13012" stroke="#333"/>
+<line x1="310" y1="13024" x2="310" y2="13040" stroke="#999" stroke-dasharray="4"/><text x="304" y="13054" fill="#666">GND</text>
+<rect x="284" y="13000" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13011" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="13022" text-anchor="middle" font-size="9" fill="#333">DC 0.95</text>
+<line x1="310" y1="1740" x2="310" y2="13068" stroke="#333"/>
+<line x1="310" y1="13080" x2="310" y2="13096" stroke="#999" stroke-dasharray="4"/><text x="304" y="13110" fill="#666">GND</text>
+<rect x="284" y="13056" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13067" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="13078" text-anchor="middle" font-size="9" fill="#333">DC 0.85</text>
+<line x1="310" y1="2180" x2="310" y2="13112" stroke="#333"/>
+<line x1="310" y1="13124" x2="310" y2="13140" stroke="#999" stroke-dasharray="4"/><text x="304" y="13154" fill="#666">GND</text>
+<rect x="284" y="13100" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13111" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="13122" text-anchor="middle" font-size="9" fill="#333">DC 0.75</text>
+<line x1="310" y1="2620" x2="310" y2="13156" stroke="#333"/>
+<line x1="310" y1="13168" x2="310" y2="13184" stroke="#999" stroke-dasharray="4"/><text x="304" y="13198" fill="#666">GND</text>
+<rect x="284" y="13144" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13155" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="13166" text-anchor="middle" font-size="9" fill="#333">DC 0.65</text>
+<line x1="310" y1="1740" x2="310" y2="13212" stroke="#333"/>
+<line x1="310" y1="13224" x2="310" y2="13240" stroke="#999" stroke-dasharray="4"/><text x="304" y="13254" fill="#666">GND</text>
+<rect x="284" y="13200" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13211" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="13222" text-anchor="middle" font-size="9" fill="#333">DC 0.55</text>
+<line x1="310" y1="2180" x2="310" y2="13256" stroke="#333"/>
+<line x1="310" y1="13268" x2="310" y2="13284" stroke="#999" stroke-dasharray="4"/><text x="304" y="13298" fill="#666">GND</text>
+<rect x="284" y="13244" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13255" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="13266" text-anchor="middle" font-size="9" fill="#333">DC 0.45</text>
+<line x1="310" y1="2620" x2="310" y2="13300" stroke="#333"/>
+<line x1="310" y1="13312" x2="310" y2="13328" stroke="#999" stroke-dasharray="4"/><text x="304" y="13342" fill="#666">GND</text>
+<rect x="284" y="13288" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13299" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefeeeee</text>
+<text x="310" y="13310" text-anchor="middle" font-size="9" fill="#333">DC 0.35</text>
+<line x1="310" y1="1740" x2="310" y2="13356" stroke="#333"/>
+<line x1="310" y1="13368" x2="310" y2="13384" stroke="#999" stroke-dasharray="4"/><text x="304" y="13398" fill="#666">GND</text>
+<rect x="284" y="13344" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13355" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefccccc</text>
+<text x="310" y="13366" text-anchor="middle" font-size="9" fill="#333">DC 0.25</text>
+<line x1="310" y1="2180" x2="310" y2="13400" stroke="#333"/>
+<line x1="310" y1="13412" x2="310" y2="13428" stroke="#999" stroke-dasharray="4"/><text x="304" y="13442" fill="#666">GND</text>
+<rect x="284" y="13388" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="13399" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefddddd</text>
+<text x="310" y="13410" text-anchor="middle" font-size="9" fill="#333">DC 0.15</text>
+<circle cx="110" cy="90" r="5" fill="#111"/><text x="118" y="82" fill="#111" font-weight="bold">vref</text>
+<circle cx="310" cy="90" r="5" fill="#111"/><text x="318" y="82" fill="#111" font-weight="bold">vctrl</text>
+<circle cx="310" cy="200" r="5" fill="#111"/><text x="318" y="192" fill="#111" font-weight="bold">vdd</text>
+<circle cx="310" cy="310" r="5" fill="#111"/><text x="318" y="302" fill="#111" font-weight="bold">vddc</text>
+<circle cx="310" cy="420" r="5" fill="#111"/><text x="318" y="412" fill="#111" font-weight="bold">vrefaa</text>
+<circle cx="310" cy="530" r="5" fill="#111"/><text x="318" y="522" fill="#111" font-weight="bold">vrefaaa</text>
+<circle cx="310" cy="640" r="5" fill="#111"/><text x="318" y="632" fill="#111" font-weight="bold">vrefaaaa</text>
+<circle cx="310" cy="750" r="5" fill="#111"/><text x="318" y="742" fill="#111" font-weight="bold">vrefaaaaa</text>
+<circle cx="310" cy="860" r="5" fill="#111"/><text x="318" y="852" fill="#111" font-weight="bold">vrefbb</text>
+<circle cx="310" cy="970" r="5" fill="#111"/><text x="318" y="962" fill="#111" font-weight="bold">vrefbbb</text>
+<circle cx="310" cy="1080" r="5" fill="#111"/><text x="318" y="1072" fill="#111" font-weight="bold">vrefbbbb</text>
+<circle cx="310" cy="1190" r="5" fill="#111"/><text x="318" y="1182" fill="#111" font-weight="bold">vrefbbbbb</text>
+<circle cx="310" cy="1300" r="5" fill="#111"/><text x="318" y="1292" fill="#111" font-weight="bold">vrefc</text>
+<circle cx="310" cy="1410" r="5" fill="#111"/><text x="318" y="1402" fill="#111" font-weight="bold">vrefcc</text>
+<circle cx="310" cy="1520" r="5" fill="#111"/><text x="318" y="1512" fill="#111" font-weight="bold">vrefccc</text>
+<circle cx="310" cy="1630" r="5" fill="#111"/><text x="318" y="1622" fill="#111" font-weight="bold">vrefcccc</text>
+<circle cx="310" cy="1740" r="5" fill="#111"/><text x="318" y="1732" fill="#111" font-weight="bold">vrefccccc</text>
+<circle cx="310" cy="1850" r="5" fill="#111"/><text x="318" y="1842" fill="#111" font-weight="bold">vrefdd</text>
+<circle cx="310" cy="1960" r="5" fill="#111"/><text x="318" y="1952" fill="#111" font-weight="bold">vrefddd</text>
+<circle cx="310" cy="2070" r="5" fill="#111"/><text x="318" y="2062" fill="#111" font-weight="bold">vrefdddd</text>
+<circle cx="310" cy="2180" r="5" fill="#111"/><text x="318" y="2172" fill="#111" font-weight="bold">vrefddddd</text>
+<circle cx="310" cy="2290" r="5" fill="#111"/><text x="318" y="2282" fill="#111" font-weight="bold">vrefee</text>
+<circle cx="310" cy="2400" r="5" fill="#111"/><text x="318" y="2392" fill="#111" font-weight="bold">vrefeee</text>
+<circle cx="310" cy="2510" r="5" fill="#111"/><text x="318" y="2502" fill="#111" font-weight="bold">vrefeeee</text>
+<circle cx="310" cy="2620" r="5" fill="#111"/><text x="318" y="2612" fill="#111" font-weight="bold">vrefeeeee</text>
+<circle cx="310" cy="2730" r="5" fill="#111"/><text x="318" y="2722" fill="#111" font-weight="bold">vrefff</text>
+<circle cx="310" cy="2840" r="5" fill="#111"/><text x="318" y="2832" fill="#111" font-weight="bold">vreffff</text>
+<circle cx="310" cy="2950" r="5" fill="#111"/><text x="318" y="2942" fill="#111" font-weight="bold">vrefffff</text>
+<circle cx="310" cy="3060" r="5" fill="#111"/><text x="318" y="3052" fill="#111" font-weight="bold">vrefgg</text>
+<circle cx="310" cy="3170" r="5" fill="#111"/><text x="318" y="3162" fill="#111" font-weight="bold">vrefggg</text>
+<circle cx="310" cy="3280" r="5" fill="#111"/><text x="318" y="3272" fill="#111" font-weight="bold">vrefgggg</text>
+<circle cx="310" cy="3390" r="5" fill="#111"/><text x="318" y="3382" fill="#111" font-weight="bold">vrefhh</text>
+<circle cx="310" cy="3500" r="5" fill="#111"/><text x="318" y="3492" fill="#111" font-weight="bold">vrefhhh</text>
+<circle cx="310" cy="3610" r="5" fill="#111"/><text x="318" y="3602" fill="#111" font-weight="bold">vrefhhhh</text>
+<circle cx="310" cy="3720" r="5" fill="#111"/><text x="318" y="3712" fill="#111" font-weight="bold">vrefi</text>
+<circle cx="310" cy="3830" r="5" fill="#111"/><text x="318" y="3822" fill="#111" font-weight="bold">vrefii</text>
+<circle cx="310" cy="3940" r="5" fill="#111"/><text x="318" y="3932" fill="#111" font-weight="bold">vrefiii</text>
+<circle cx="310" cy="4050" r="5" fill="#111"/><text x="318" y="4042" fill="#111" font-weight="bold">vrefiiii</text>
+<circle cx="310" cy="4160" r="5" fill="#111"/><text x="318" y="4152" fill="#111" font-weight="bold">vrefjj</text>
+<circle cx="310" cy="4270" r="5" fill="#111"/><text x="318" y="4262" fill="#111" font-weight="bold">vrefjjj</text>
+<circle cx="310" cy="4380" r="5" fill="#111"/><text x="318" y="4372" fill="#111" font-weight="bold">vrefjjjj</text>
+<circle cx="310" cy="4490" r="5" fill="#111"/><text x="318" y="4482" fill="#111" font-weight="bold">vrefkk</text>
+<circle cx="310" cy="4600" r="5" fill="#111"/><text x="318" y="4592" fill="#111" font-weight="bold">vrefkkk</text>
+<circle cx="310" cy="4710" r="5" fill="#111"/><text x="318" y="4702" fill="#111" font-weight="bold">vrefkkkk</text>
+<circle cx="310" cy="4820" r="5" fill="#111"/><text x="318" y="4812" fill="#111" font-weight="bold">vrefll</text>
+<circle cx="310" cy="4930" r="5" fill="#111"/><text x="318" y="4922" fill="#111" font-weight="bold">vreflll</text>
+<circle cx="310" cy="5040" r="5" fill="#111"/><text x="318" y="5032" fill="#111" font-weight="bold">vrefllll</text>
+<circle cx="310" cy="5150" r="5" fill="#111"/><text x="318" y="5142" fill="#111" font-weight="bold">vrefm</text>
+<circle cx="310" cy="5260" r="5" fill="#111"/><text x="318" y="5252" fill="#111" font-weight="bold">vrefmm</text>
+<circle cx="310" cy="5370" r="5" fill="#111"/><text x="318" y="5362" fill="#111" font-weight="bold">vrefmmm</text>
+<circle cx="310" cy="5480" r="5" fill="#111"/><text x="318" y="5472" fill="#111" font-weight="bold">vrefmmmm</text>
+<circle cx="310" cy="5590" r="5" fill="#111"/><text x="318" y="5582" fill="#111" font-weight="bold">vrefn</text>
+<circle cx="310" cy="5700" r="5" fill="#111"/><text x="318" y="5692" fill="#111" font-weight="bold">vrefnn</text>
+<circle cx="310" cy="5810" r="5" fill="#111"/><text x="318" y="5802" fill="#111" font-weight="bold">vrefnnn</text>
+<circle cx="310" cy="5920" r="5" fill="#111"/><text x="318" y="5912" fill="#111" font-weight="bold">vrefnnnn</text>
+<circle cx="310" cy="6030" r="5" fill="#111"/><text x="318" y="6022" fill="#111" font-weight="bold">vrefoo</text>
+<circle cx="310" cy="6140" r="5" fill="#111"/><text x="318" y="6132" fill="#111" font-weight="bold">vrefooo</text>
+<circle cx="310" cy="6250" r="5" fill="#111"/><text x="318" y="6242" fill="#111" font-weight="bold">vrefoooo</text>
+<circle cx="310" cy="6360" r="5" fill="#111"/><text x="318" y="6352" fill="#111" font-weight="bold">vrefp</text>
+<circle cx="310" cy="6470" r="5" fill="#111"/><text x="318" y="6462" fill="#111" font-weight="bold">vrefpp</text>
+<circle cx="310" cy="6580" r="5" fill="#111"/><text x="318" y="6572" fill="#111" font-weight="bold">vrefppp</text>
+<circle cx="310" cy="6690" r="5" fill="#111"/><text x="318" y="6682" fill="#111" font-weight="bold">vrefpppp</text>
+<circle cx="310" cy="6800" r="5" fill="#111"/><text x="318" y="6792" fill="#111" font-weight="bold">vrefq</text>
+<circle cx="310" cy="6910" r="5" fill="#111"/><text x="318" y="6902" fill="#111" font-weight="bold">vrefqq</text>
+<circle cx="310" cy="7020" r="5" fill="#111"/><text x="318" y="7012" fill="#111" font-weight="bold">vrefqqq</text>
+<circle cx="310" cy="7130" r="5" fill="#111"/><text x="318" y="7122" fill="#111" font-weight="bold">vrefqqqq</text>
+<circle cx="310" cy="7240" r="5" fill="#111"/><text x="318" y="7232" fill="#111" font-weight="bold">vrefr</text>
+<circle cx="310" cy="7350" r="5" fill="#111"/><text x="318" y="7342" fill="#111" font-weight="bold">vrefrr</text>
+<circle cx="310" cy="7460" r="5" fill="#111"/><text x="318" y="7452" fill="#111" font-weight="bold">vrefrrr</text>
+<circle cx="310" cy="7570" r="5" fill="#111"/><text x="318" y="7562" fill="#111" font-weight="bold">vrefrrrr</text>
+<circle cx="310" cy="7680" r="5" fill="#111"/><text x="318" y="7672" fill="#111" font-weight="bold">vrefs</text>
+<circle cx="310" cy="7790" r="5" fill="#111"/><text x="318" y="7782" fill="#111" font-weight="bold">vrefss</text>
+<circle cx="310" cy="7900" r="5" fill="#111"/><text x="318" y="7892" fill="#111" font-weight="bold">vrefsss</text>
+<circle cx="310" cy="8010" r="5" fill="#111"/><text x="318" y="8002" fill="#111" font-weight="bold">vrefssss</text>
+<circle cx="310" cy="8120" r="5" fill="#111"/><text x="318" y="8112" fill="#111" font-weight="bold">vreft</text>
+<circle cx="310" cy="8230" r="5" fill="#111"/><text x="318" y="8222" fill="#111" font-weight="bold">vreftt</text>
+<circle cx="310" cy="8340" r="5" fill="#111"/><text x="318" y="8332" fill="#111" font-weight="bold">vrefttt</text>
+<circle cx="310" cy="8450" r="5" fill="#111"/><text x="318" y="8442" fill="#111" font-weight="bold">vreftttt</text>
+<circle cx="310" cy="8560" r="5" fill="#111"/><text x="318" y="8552" fill="#111" font-weight="bold">vrefu</text>
+<circle cx="310" cy="8670" r="5" fill="#111"/><text x="318" y="8662" fill="#111" font-weight="bold">vrefuu</text>
+<circle cx="310" cy="8780" r="5" fill="#111"/><text x="318" y="8772" fill="#111" font-weight="bold">vrefuuu</text>
+<circle cx="310" cy="8890" r="5" fill="#111"/><text x="318" y="8882" fill="#111" font-weight="bold">vrefuuuu</text>
+<circle cx="310" cy="9000" r="5" fill="#111"/><text x="318" y="8992" fill="#111" font-weight="bold">vrefv</text>
+<circle cx="310" cy="9110" r="5" fill="#111"/><text x="318" y="9102" fill="#111" font-weight="bold">vrefvv</text>
+<circle cx="310" cy="9220" r="5" fill="#111"/><text x="318" y="9212" fill="#111" font-weight="bold">vrefvvv</text>
+<circle cx="310" cy="9330" r="5" fill="#111"/><text x="318" y="9322" fill="#111" font-weight="bold">vrefvvvv</text>
+<circle cx="310" cy="9440" r="5" fill="#111"/><text x="318" y="9432" fill="#111" font-weight="bold">vrefw</text>
+<circle cx="310" cy="9550" r="5" fill="#111"/><text x="318" y="9542" fill="#111" font-weight="bold">vrefww</text>
+<circle cx="310" cy="9660" r="5" fill="#111"/><text x="318" y="9652" fill="#111" font-weight="bold">vrefwww</text>
+<circle cx="310" cy="9770" r="5" fill="#111"/><text x="318" y="9762" fill="#111" font-weight="bold">vrefwwww</text>
+<circle cx="310" cy="9880" r="5" fill="#111"/><text x="318" y="9872" fill="#111" font-weight="bold">vrefx</text>
+<circle cx="310" cy="9990" r="5" fill="#111"/><text x="318" y="9982" fill="#111" font-weight="bold">vrefxx</text>
+<circle cx="310" cy="10100" r="5" fill="#111"/><text x="318" y="10092" fill="#111" font-weight="bold">vrefxxx</text>
+<circle cx="310" cy="10210" r="5" fill="#111"/><text x="318" y="10202" fill="#111" font-weight="bold">vrefxxxx</text>
+<circle cx="310" cy="10320" r="5" fill="#111"/><text x="318" y="10312" fill="#111" font-weight="bold">vrefy</text>
+<circle cx="310" cy="10430" r="5" fill="#111"/><text x="318" y="10422" fill="#111" font-weight="bold">vrefyy</text>
+<circle cx="310" cy="10540" r="5" fill="#111"/><text x="318" y="10532" fill="#111" font-weight="bold">vrefyyy</text>
+<circle cx="310" cy="10650" r="5" fill="#111"/><text x="318" y="10642" fill="#111" font-weight="bold">vrefyyyy</text>
+<circle cx="310" cy="10760" r="5" fill="#111"/><text x="318" y="10752" fill="#111" font-weight="bold">vrefz</text>
+<circle cx="310" cy="10870" r="5" fill="#111"/><text x="318" y="10862" fill="#111" font-weight="bold">vrefzz</text>
+<circle cx="310" cy="10980" r="5" fill="#111"/><text x="318" y="10972" fill="#111" font-weight="bold">vrefzzz</text>
+<circle cx="310" cy="11090" r="5" fill="#111"/><text x="318" y="11082" fill="#111" font-weight="bold">vrefzzzz</text>
+</svg>

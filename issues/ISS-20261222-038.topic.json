@@ -1,0 +1,31 @@
+{
+  "name": "Type-II Charge-Pump PLL Jitter Budget Co-Optimization",
+  "process": "28 nm CMOS, 1.0 V/1.8 V dual supply, typical corner TT at 25°C",
+  "brief": "loop filter capacitors <= 200 pF total；charge pump current <= 200 µA；reference frequency fixed at 100 MHz",
+  "specs": [
+    {
+      "name": "output_jitter_rms_ps",
+      "op": "<=",
+      "target": 1.5,
+      "unit": "ps"
+    },
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 500,
+      "unit": "cycles"
+    },
+    {
+      "name": "cp_current_mismatch_pct",
+      "op": "<=",
+      "target": 2.0,
+      "unit": "%"
+    },
+    {
+      "name": "vco_kvco_var_pct",
+      "op": "<=",
+      "target": 20.0,
+      "unit": "%"
+    }
+  ]
+}

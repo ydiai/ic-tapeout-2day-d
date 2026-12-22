@@ -257,5 +257,12 @@
     "theme": "type-II charge-pump PLL jitter budget and phase-domain dynamics",
     "domain": "mixed",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-038",
+    "title": "Type-II Charge-Pump PLL Jitter Budget Co-Optimization",
+    "theme": "PLL jitter budget and lock time trade-off",
+    "domain": "mixed",
+    "date": "2026-12-22"
   }
 ]
