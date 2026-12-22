@@ -1,0 +1,46 @@
+{
+  "name": "Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization",
+  "process": "28 nm CMOS, 0.9 V/1.8 V dual supply, typical corner",
+  "brief": "total PLL analog area <= 0.08 mm^2；charge-pump supply current <= 2 mA at lock；reference frequency fixed at 100 MHz",
+  "specs": [
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 200,
+      "unit": "cycles"
+    },
+    {
+      "name": "steady_phase_err_cycles",
+      "op": "<=",
+      "target": 2,
+      "unit": "cycles"
+    },
+    {
+      "name": "vco_kvco_mv_per_v",
+      "op": "between",
+      "target": [
+        80,
+        150
+      ],
+      "unit": "mV/V"
+    },
+    {
+      "name": "cp_current_ua",
+      "op": "between",
+      "target": [
+        10,
+        100
+      ],
+      "unit": "uA"
+    },
+    {
+      "name": "loop_bw_khz",
+      "op": "between",
+      "target": [
+        200,
+        800
+      ],
+      "unit": "kHz"
+    }
+  ]
+}

@@ -264,5 +264,12 @@
     "theme": "PLL jitter budget and lock time trade-off",
     "domain": "mixed",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-039",
+    "title": "Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization",
+    "theme": "type-II charge-pump PLL lock time and phase error trade-off",
+    "domain": "mixed",
+    "date": "2026-12-22"
   }
 ]

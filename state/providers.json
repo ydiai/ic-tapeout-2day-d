@@ -23,7 +23,7 @@
   },
   "tokens": {
     "groq": 75435,
-    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 101671,
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 128480,
     "openrouter": 6926,
     "zhipu:glm-4.7-flash": 15671,
     "gemini:gemini-3.8-flash": 4100,

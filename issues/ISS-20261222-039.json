@@ -1,0 +1,98 @@
+{
+  "title": "Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization",
+  "domain": "mixed",
+  "theme": "type-II charge-pump PLL lock time and phase error trade-off",
+  "scenario": "A 2 GHz-class AI accelerator needs a fast-locking clock multiplier for per-core DVFS. The PLL must lock within a tight cycle budget after a frequency hop while maintaining small steady-state phase error to the reference. Charge-pump current, loop filter, and VCO gain interact: faster lock increases reference spur and phase error, while low phase error slows lock. Verify with transistor-level mixed-signal simulation.",
+  "difficulty": 4,
+  "process_assumption": "28 nm CMOS, 0.9 V/1.8 V dual supply, typical corner",
+  "specs": [
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 200,
+      "unit": "cycles",
+      "cond": "frequency hop from 1.0 GHz to 1.6 GHz output, reference 100 MHz, from enable to phase error within steady-state bound"
+    },
+    {
+      "name": "steady_phase_err_cycles",
+      "op": "<=",
+      "target": 2,
+      "unit": "cycles",
+      "cond": "after lock, measured at 1.6 GHz output vs 100 MHz reference over 10 us"
+    },
+    {
+      "name": "vco_kvco_mv_per_v",
+      "op": "between",
+      "target": [
+        80,
+        150
+      ],
+      "unit": "mV/V",
+      "cond": "VCO control voltage swept 0.4 V to 1.4 V at 25 C"
+    },
+    {
+      "name": "cp_current_ua",
+      "op": "between",
+      "target": [
+        10,
+        100
+      ],
+      "unit": "uA",
+      "cond": "charge-pump source/sink current at nominal control voltage"
+    },
+    {
+      "name": "loop_bw_khz",
+      "op": "between",
+      "target": [
+        200,
+        800
+      ],
+      "unit": "kHz",
+      "cond": "closed-loop unity-gain bandwidth from linear phase-domain model"
+    }
+  ],
+  "corners": [
+    "TT 25 C 0.9 V",
+    "FF 125 C 1.0 V",
+    "SS -40 C 0.8 V"
+  ],
+  "constraints": [
+    "total PLL analog area <= 0.08 mm^2",
+    "charge-pump supply current <= 2 mA at lock",
+    "reference frequency fixed at 100 MHz"
+  ],
+  "tradeoffs": [
+    "Increasing CP current or loop bandwidth reduces lock cycles but raises steady-state phase error and reference spur; reducing VCO gain improves phase error but slows lock and narrows tuning range."
+  ],
+  "pitfalls": [
+    "Charge-pump current mismatch causing residual phase offset and limit cycling",
+    "VCO control voltage saturation at loop corners preventing lock"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Transistor-level netlist with ideal 100 MHz reference, charge pump, passive loop filter, VCO, and frequency divider. Run transient simulation at each PVT corner. Measure enable-to-lock cycles by counting reference cycles until output phase error stays within bound for 10 us. Sweep CP current and loop filter values to find feasible region satisfying both lock time and phase error.",
+    "metrics": [
+      "lock_cycles",
+      "steady_phase_err_cycles",
+      "vco_kvco_mv_per_v",
+      "cp_current_ua",
+      "loop_bw_khz"
+    ]
+  },
+  "deliverables": [
+    "spice netlist and testbench",
+    "corner simulation results",
+    "design note with CP current and loop filter selection"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 24,
+  "hints": [
+    "Use a linear phase-domain model to pre-size loop bandwidth before transistor-level simulation.",
+    "Check VCO control voltage headroom at SS corner to avoid saturation during lock."
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-039",
+  "warnings": [],
+  "validated": true
+}

@@ -1,0 +1,203 @@
+{
+  "issue_id": "ISS-20261222-039",
+  "title": "Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "`let vco_kvco_mv_per_v = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到",
+        "`let loop_bw_khz = 常數` 是硬寫答案；結果必須由量測（meas）或向量運算得到"
+      ],
+      "raw": {
+        "chars": 3100,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization (28 nm, 0.9/1.8 V dual supply) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ * ---------- ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "lock_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "steady_phase_err_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_mv_per_v",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "loop_bw_khz",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 3456,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization (28 nm, 0.9/1.8 V dual supply) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ * ---------- ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "lock_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "steady_phase_err_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_mv_per_v",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "loop_bw_khz",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 3236,
+        "fences": 2,
+        "head": "```spice ⏎ * Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization (28 nm, 0.9/1.8 V dual supply) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ * ---------- Models ----------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "lock_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "steady_phase_err_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_mv_per_v",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "loop_bw_khz",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 200,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "steady_phase_err_cycles",
+      "op": "<=",
+      "target": 2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vco_kvco_mv_per_v",
+      "op": "between",
+      "target": [
+        80,
+        150
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "cp_current_ua",
+      "op": "between",
+      "target": [
+        10,
+        100
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "loop_bw_khz",
+      "op": "between",
+      "target": [
+        200,
+        800
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

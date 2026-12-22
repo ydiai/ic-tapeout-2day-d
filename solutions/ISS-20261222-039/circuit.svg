@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 430" width="1050" font-family="sans-serif" font-size="12">
+<rect width="1050" height="430" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">Mixed-Signal PLL Lock-Time vs Phase-Error Co-Optimization</text>
+<text x="10" y="422" fill="#666" font-size="10">連接圖：依網表連線自動排版（元件為色塊，非正式電路符號）；虛線接地＝GND</text>
+<line x1="110" y1="90" x2="110" y2="150" stroke="#333"/>
+<line x1="110" y1="162" x2="110" y2="178" stroke="#999" stroke-dasharray="4"/><text x="104" y="192" fill="#666">GND</text>
+<rect x="84" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="110" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd18</text>
+<text x="110" y="160" text-anchor="middle" font-size="9" fill="#333">DC {1.8*VDD_SCALE}</text>
+<line x1="710" y1="310" x2="710" y2="370" stroke="#333"/>
+<line x1="710" y1="382" x2="710" y2="398" stroke="#999" stroke-dasharray="4"/><text x="704" y="412" fill="#666">GND</text>
+<rect x="684" y="358" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="710" y="369" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd9</text>
+<text x="710" y="380" text-anchor="middle" font-size="9" fill="#333">DC {0.9*VDD_SCALE}</text>
+<line x1="910" y1="310" x2="910" y2="370" stroke="#333"/>
+<line x1="910" y1="382" x2="910" y2="398" stroke="#999" stroke-dasharray="4"/><text x="904" y="412" fill="#666">GND</text>
+<rect x="884" y="358" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="910" y="369" text-anchor="middle" font-weight="bold" fill="#16a34a">Vrefclk</text>
+<text x="910" y="380" text-anchor="middle" font-size="9" fill="#333">PULSE(0 {0.9*VDD_SCALE</text>
+<line x1="910" y1="200" x2="910.0" y2="200.0" stroke="#333"/>
+<line x1="910" y1="310" x2="910.0" y2="200.0" stroke="#333"/>
+<line x1="910" y1="90" x2="910.0" y2="200.0" stroke="#333"/>
+<line x1="910.0" y1="212.0" x2="910.0" y2="228.0" stroke="#999" stroke-dasharray="4"/><text x="904.0" y="242.0" fill="#666">GND</text>
+<rect x="884.0" y="188.0" width="52" height="24" rx="4" fill="#db2777" fill-opacity="0.15" stroke="#db2777"/>
+<text x="910.0" y="199.0" text-anchor="middle" font-weight="bold" fill="#db2777">Epd</text>
+<text x="910.0" y="210.0" text-anchor="middle" font-size="9" fill="#333">1</text>
+<line x1="110" y1="90" x2="243.33333333333334" y2="163.33333333333334" stroke="#333"/>
+<line x1="310" y1="310" x2="243.33333333333334" y2="163.33333333333334" stroke="#333"/>
+<line x1="310" y1="90" x2="243.33333333333334" y2="163.33333333333334" stroke="#333"/>
+<line x1="243.33333333333334" y1="175.33333333333334" x2="243.33333333333334" y2="191.33333333333334" stroke="#999" stroke-dasharray="4"/><text x="237.33333333333334" y="205.33333333333334" fill="#666">GND</text>
+<rect x="217.33333333333334" y="151.33333333333334" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="243.33333333333334" y="162.33333333333334" text-anchor="middle" font-weight="bold" fill="#dc2626">Mcp1</text>
+<text x="243.33333333333334" y="173.33333333333334" text-anchor="middle" font-size="9" fill="#333">NM W=20u</text>
+<line x1="310" y1="310" x2="310.0" y2="200.0" stroke="#333"/>
+<line x1="310" y1="90" x2="310.0" y2="200.0" stroke="#333"/>
+<line x1="310.0" y1="212.0" x2="310.0" y2="228.0" stroke="#999" stroke-dasharray="4"/><text x="304.0" y="242.0" fill="#666">GND</text>
+<rect x="284.0" y="188.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="199.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Mcp2</text>
+<text x="310.0" y="210.0" text-anchor="middle" font-size="9" fill="#333">NM W=20u</text>
+<line x1="310" y1="90" x2="310" y2="150" stroke="#333"/>
+<line x1="310" y1="162" x2="310" y2="178" stroke="#999" stroke-dasharray="4"/><text x="304" y="192" fill="#666">GND</text>
+<rect x="284" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vcpbias</text>
+<text x="310" y="160" text-anchor="middle" font-size="9" fill="#333">DC 0.6</text>
+<line x1="310" y1="310" x2="243.33333333333334" y2="200.0" stroke="#333"/>
+<line x1="110" y1="90" x2="243.33333333333334" y2="200.0" stroke="#333"/>
+<line x1="310" y1="200" x2="243.33333333333334" y2="200.0" stroke="#333"/>
+<line x1="243.33333333333334" y1="212.0" x2="243.33333333333334" y2="228.0" stroke="#999" stroke-dasharray="4"/><text x="237.33333333333334" y="242.0" fill="#666">GND</text>
+<rect x="217.33333333333334" y="188.0" width="52" height="24" rx="4" fill="#475569" fill-opacity="0.15" stroke="#475569"/>
+<text x="243.33333333333334" y="199.0" text-anchor="middle" font-weight="bold" fill="#475569">Ssrc</text>
+<text x="243.33333333333334" y="210.0" text-anchor="middle" font-size="9" fill="#333">SWM</text>
+<line x1="310" y1="310" x2="310.0" y2="255.0" stroke="#333"/>
+<line x1="310" y1="200" x2="310.0" y2="255.0" stroke="#333"/>
+<line x1="310.0" y1="267.0" x2="310.0" y2="283.0" stroke="#999" stroke-dasharray="4"/><text x="304.0" y="297.0" fill="#666">GND</text>
+<rect x="284.0" y="243.0" width="52" height="24" rx="4" fill="#475569" fill-opacity="0.15" stroke="#475569"/>
+<text x="310.0" y="254.0" text-anchor="middle" font-weight="bold" fill="#475569">Ssink</text>
+<text x="310.0" y="265.0" text-anchor="middle" font-size="9" fill="#333">SWM</text>
+<line x1="310" y1="200" x2="310" y2="296" stroke="#333"/>
+<line x1="310" y1="308" x2="310" y2="324" stroke="#999" stroke-dasharray="4"/><text x="304" y="338" fill="#666">GND</text>
+<rect x="284" y="284" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="295" text-anchor="middle" font-weight="bold" fill="#16a34a">Vcpctrl</text>
+<text x="310" y="306" text-anchor="middle" font-size="9" fill="#333">PWL(0 0</text>
+<line x1="310" y1="310" x2="410.0" y2="200.0" stroke="#333"/>
+<line x1="510" y1="90" x2="410.0" y2="200.0" stroke="#333"/>
+<rect x="384.0" y="188.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="410.0" y="199.0" text-anchor="middle" font-weight="bold" fill="#d97706">R1</text>
+<text x="410.0" y="210.0" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="510" y1="90" x2="510" y2="150" stroke="#333"/>
+<line x1="510" y1="162" x2="510" y2="178" stroke="#999" stroke-dasharray="4"/><text x="504" y="192" fill="#666">GND</text>
+<rect x="484" y="138" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="510" y="149" text-anchor="middle" font-weight="bold" fill="#2563eb">C1</text>
+<text x="510" y="160" text-anchor="middle" font-size="9" fill="#333">100p</text>
+<line x1="510" y1="90" x2="510" y2="186" stroke="#333"/>
+<line x1="510" y1="198" x2="510" y2="214" stroke="#999" stroke-dasharray="4"/><text x="504" y="228" fill="#666">GND</text>
+<rect x="484" y="174" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="510" y="185" text-anchor="middle" font-weight="bold" fill="#2563eb">C2</text>
+<text x="510" y="196" text-anchor="middle" font-size="9" fill="#333">10p</text>
+<line x1="510" y1="90" x2="510" y2="222" stroke="#333"/>
+<line x1="510" y1="234" x2="510" y2="250" stroke="#999" stroke-dasharray="4"/><text x="504" y="264" fill="#666">GND</text>
+<rect x="484" y="210" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="510" y="221" text-anchor="middle" font-weight="bold" fill="#16a34a">Vc</text>
+<text x="510" y="232" text-anchor="middle" font-size="9" fill="#333">DC 0.9</text>
+<line x1="710" y1="90" x2="660.0" y2="172.5" stroke="#333"/>
+<line x1="710" y1="200" x2="660.0" y2="172.5" stroke="#333"/>
+<line x1="510" y1="90" x2="660.0" y2="172.5" stroke="#333"/>
+<line x1="710" y1="310" x2="660.0" y2="172.5" stroke="#333"/>
+<rect x="634.0" y="160.5" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="660.0" y="171.5" text-anchor="middle" font-weight="bold" fill="#dc2626">Mvco1</text>
+<text x="660.0" y="182.5" text-anchor="middle" font-size="9" fill="#333">NM W=40u</text>
+<line x1="710" y1="200" x2="660.0" y2="208.5" stroke="#333"/>
+<line x1="710" y1="90" x2="660.0" y2="208.5" stroke="#333"/>
+<line x1="510" y1="90" x2="660.0" y2="208.5" stroke="#333"/>
+<line x1="710" y1="310" x2="660.0" y2="208.5" stroke="#333"/>
+<rect x="634.0" y="196.5" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="660.0" y="207.5" text-anchor="middle" font-weight="bold" fill="#dc2626">Mvco2</text>
+<text x="660.0" y="218.5" text-anchor="middle" font-size="9" fill="#333">NM W=40u</text>
+<line x1="710" y1="90" x2="710" y2="258" stroke="#333"/>
+<line x1="710" y1="270" x2="710" y2="286" stroke="#999" stroke-dasharray="4"/><text x="704" y="300" fill="#666">GND</text>
+<rect x="684" y="246" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="710" y="257" text-anchor="middle" font-weight="bold" fill="#2563eb">Cvco1</text>
+<text x="710" y="268" text-anchor="middle" font-size="9" fill="#333">20f</text>
+<line x1="710" y1="200" x2="710" y2="296" stroke="#333"/>
+<line x1="710" y1="308" x2="710" y2="324" stroke="#999" stroke-dasharray="4"/><text x="704" y="338" fill="#666">GND</text>
+<rect x="684" y="284" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="710" y="295" text-anchor="middle" font-weight="bold" fill="#2563eb">Cvco2</text>
+<text x="710" y="306" text-anchor="middle" font-size="9" fill="#333">20f</text>
+<line x1="710" y1="90" x2="710.0" y2="416.0" stroke="#333"/>
+<line x1="710" y1="310" x2="710.0" y2="416.0" stroke="#333"/>
+<rect x="684.0" y="404.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="710.0" y="415.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rvco1</text>
+<text x="710.0" y="426.0" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="710" y1="200" x2="710.0" y2="471.0" stroke="#333"/>
+<line x1="710" y1="310" x2="710.0" y2="471.0" stroke="#333"/>
+<rect x="684.0" y="459.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="710.0" y="470.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rvco2</text>
+<text x="710.0" y="481.0" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="710" y1="90" x2="710" y2="330" stroke="#333"/>
+<line x1="710" y1="342" x2="710" y2="358" stroke="#999" stroke-dasharray="4"/><text x="704" y="372" fill="#666">GND</text>
+<rect x="684" y="318" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="710" y="329" text-anchor="middle" font-weight="bold" fill="#16a34a">Ikick</text>
+<text x="710" y="340" text-anchor="middle" font-size="9" fill="#333">PULSE(0 1m</text>
+<line x1="910" y1="90" x2="910.0" y2="90.0" stroke="#333"/>
+<line x1="910" y1="90" x2="910.0" y2="90.0" stroke="#333"/>
+<line x1="910.0" y1="102.0" x2="910.0" y2="118.0" stroke="#999" stroke-dasharray="4"/><text x="904.0" y="132.0" fill="#666">GND</text>
+<rect x="884.0" y="78.0" width="52" height="24" rx="4" fill="#475569" fill-opacity="0.15" stroke="#475569"/>
+<text x="910.0" y="89.0" text-anchor="middle" font-weight="bold" fill="#475569">Sd1</text>
+<text x="910.0" y="100.0" text-anchor="middle" font-size="9" fill="#333">SWM</text>
+<line x1="910" y1="90" x2="910" y2="150" stroke="#333"/>
+<line x1="910" y1="162" x2="910" y2="178" stroke="#999" stroke-dasharray="4"/><text x="904" y="192" fill="#666">GND</text>
+<rect x="884" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="910" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdivctrl</text>
+<text x="910" y="160" text-anchor="middle" font-size="9" fill="#333">PWL(0 0</text>
+<circle cx="110" cy="90" r="5" fill="#111"/><text x="118" y="82" fill="#111" font-weight="bold">vdd18</text>
+<circle cx="710" cy="90" r="5" fill="#111"/><text x="718" y="82" fill="#111" font-weight="bold">vcoout</text>
+<circle cx="710" cy="200" r="5" fill="#111"/><text x="718" y="192" fill="#111" font-weight="bold">vcox</text>
+<circle cx="710" cy="310" r="5" fill="#111"/><text x="718" y="302" fill="#111" font-weight="bold">vdd9</text>
+<circle cx="910" cy="90" r="5" fill="#111"/><text x="918" y="82" fill="#111" font-weight="bold">divclk</text>
+<circle cx="910" cy="200" r="5" fill="#111"/><text x="918" y="192" fill="#111" font-weight="bold">pdout</text>
+<circle cx="910" cy="310" r="5" fill="#111"/><text x="918" y="302" fill="#111" font-weight="bold">refclk</text>
+<circle cx="310" cy="90" r="5" fill="#111"/><text x="318" y="82" fill="#111" font-weight="bold">cpbias</text>
+<circle cx="310" cy="200" r="5" fill="#111"/><text x="318" y="192" fill="#111" font-weight="bold">cpctrl</text>
+<circle cx="310" cy="310" r="5" fill="#111"/><text x="318" y="302" fill="#111" font-weight="bold">cpout</text>
+<circle cx="510" cy="90" r="5" fill="#111"/><text x="518" y="82" fill="#111" font-weight="bold">vctrl</text>
+</svg>
