@@ -1,0 +1,168 @@
+{
+  "issue_id": "ISS-20261222-036",
+  "title": "Type-II Charge-Pump PLL Jitter Budget for 3.2 GHz AI Accelerator Clock",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "tb 需有 `parameter SEED = 1;`"
+      ],
+      "raw": {
+        "chars": 13682,
+        "fences": 4,
+        "head": "```systemverilog ⏎ // 設計說明： ⏎ // 1. 純數位行為模型：CP 充放電積分控制電壓，VCO 以 kvco 將控制電壓轉為頻率，分頻回授與參考比較產生 UP/DOWN 脈衝寬度正比於相位誤差。 ⏎ // 2. 雜訊模型：CP source/sink 失配（±2% 內）產生淨電流誤差，疊加於控制電壓並經 ",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "lock_time_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_period_jitter_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_mismatch_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "tb 需有 `parameter SEED = 1;`"
+      ],
+      "raw": {
+        "chars": 10478,
+        "fences": 6,
+        "head": "```systemverilog ⏎ // Type-II Charge-Pump PLL Jitter Budget Behavioural Model ⏎ // 28 nm CMOS, 0.9 V / 1.8 V dual supply, 100 MHz ref -> 3.2 GHz output ⏎ // Metrics: ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "lock_time_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_period_jitter_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_mismatch_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 8176,
+        "fences": 2,
+        "head": "```systemverilog ⏎ // 設計：Type-II Charge-Pump PLL 行為模型（含 CP 上/下電流失配、VCO 增益偏移、環路濾波器極零點） ⏎ // 檢查：lock_time_cycles / output_period_jitter_ps / cp_current_mismatch_pct /",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "lock_time_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_period_jitter_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_current_mismatch_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_kvco_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 1000,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "output_period_jitter_ps",
+      "op": "<=",
+      "target": 15,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "cp_current_mismatch_pct",
+      "op": "<=",
+      "target": 2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vco_kvco_error_ppm",
+      "op": "<=",
+      "target": 500,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

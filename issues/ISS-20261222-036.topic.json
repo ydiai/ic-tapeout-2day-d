@@ -1,0 +1,31 @@
+{
+  "name": "Type-II Charge-Pump PLL Jitter Budget for 3.2 GHz AI Accelerator Clock",
+  "process": "28 nm CMOS, 0.9 V/1.8 V dual supply",
+  "brief": "charge pump current <= 100 uA；loop filter capacitor <= 20 pF；reference frequency fixed at 100 MHz",
+  "specs": [
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 1000,
+      "unit": "cycles"
+    },
+    {
+      "name": "output_period_jitter_ps",
+      "op": "<=",
+      "target": 15,
+      "unit": "ps"
+    },
+    {
+      "name": "cp_current_mismatch_pct",
+      "op": "<=",
+      "target": 2,
+      "unit": "percent"
+    },
+    {
+      "name": "vco_kvco_error_ppm",
+      "op": "<=",
+      "target": 500,
+      "unit": "ppm"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "title": "Type-II Charge-Pump PLL Jitter Budget for 3.2 GHz AI Accelerator Clock",
+  "domain": "mixed",
+  "theme": "PLL Jitter Budget & Lock Time",
+  "scenario": "為 AI 加速器核心設計一個 Type-II Charge-Pump PLL，將 100 MHz 參考時脈倍頻至 3.2 GHz。系統要求在 1000 個參考週期內鎖定，且輸出週期抖動必須嚴格控制。設計需在 CP 電流、環路濾波器電容與 VCO 增益之間取捨，以滿足抖動預算與鎖定時間的衝突需求。",
+  "difficulty": 4,
+  "process_assumption": "28 nm CMOS, 0.9 V/1.8 V dual supply",
+  "specs": [
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 1000,
+      "unit": "cycles",
+      "cond": "from power-on to frequency within 100 ppm"
+    },
+    {
+      "name": "output_period_jitter_ps",
+      "op": "<=",
+      "target": 15,
+      "unit": "ps",
+      "cond": "rms period jitter at 3.2 GHz output"
+    },
+    {
+      "name": "cp_current_mismatch_pct",
+      "op": "<=",
+      "target": 2,
+      "unit": "percent",
+      "cond": "source vs sink current mismatch at 50 uA"
+    },
+    {
+      "name": "vco_kvco_error_ppm",
+      "op": "<=",
+      "target": 500,
+      "unit": "ppm",
+      "cond": "VCO gain deviation from nominal 200 MHz/V"
+    }
+  ],
+  "corners": [
+    "TT 25C 0.9V",
+    "SS -40C 0.81V",
+    "FF 125C 0.99V"
+  ],
+  "constraints": [
+    "charge pump current <= 100 uA",
+    "loop filter capacitor <= 20 pF",
+    "reference frequency fixed at 100 MHz"
+  ],
+  "tradeoffs": [
+    "較大 CP 電流可加快鎖定但增加參考雜訊與電荷注入抖動；較大環路濾波器電容可濾除 CP 雜訊但延長鎖定時間；VCO 增益過高會放大控制電壓雜訊，過低則鎖定範圍不足。"
+  ],
+  "pitfalls": [
+    "忽略 CP source/sink 失配導致參考雜訊疊加於輸出抖動",
+    "環路濾波器極點與零點配置不當導致鎖定過程振盪或永不收斂"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "搭建 Verilog-AMS 行為模型或純數位事件模擬，產生 100 MHz 參考時脈與理想分頻回授，監控 PLL 輸出週期與相位誤差。統計從啟動到輸出頻率誤差小於 100 ppm 所需的參考週期數；在鎖定穩態後，量測連續輸出週期的峰峰值與 RMS 抖動；同時記錄 CP 上電與下電電流差異，以及 VCO 控制電壓對頻率的增益偏移。",
+    "metrics": [
+      "lock_time_cycles",
+      "output_period_jitter_ps",
+      "cp_current_mismatch_pct",
+      "vco_kvco_error_ppm"
+    ]
+  },
+  "deliverables": [
+    "PLL 行為模型 Verilog 檔",
+    "測試平台與腳本",
+    "設計筆記含抖動預算分配與鎖定時間分析"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 24,
+  "hints": [
+    "使用線性相位域模型估算參考雜訊、CP 雜訊與 VCO 雜訊對輸出抖動的貢獻",
+    "優先滿足鎖定時間規格，再調整環路濾波器以降低抖動至預算內"
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-036",
+  "warnings": [
+    "未通過檢查（已用盡重試）：與既有題目「Type-II Charge-Pump PLL Jitter Budget for 2.5 GHz AI Accelerator Clock」過於相似"
+  ],
+  "validated": false
+}
