@@ -215,5 +215,12 @@
     "theme": "Bandgap reference design for AI accelerator power domains",
     "domain": "analog",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261222-032",
+    "title": "Multi‑Domain Type‑II Charge‑Pump PLL for 3.2 GHz AI Accelerator with Adaptive Jitter Allocation",
+    "theme": "type-ii_charge_pump_pll_jitter_budget",
+    "domain": "mixed",
+    "date": "2026-12-22"
   }
 ]

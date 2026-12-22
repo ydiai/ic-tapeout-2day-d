@@ -1,0 +1,196 @@
+{
+  "issue_id": "ISS-20261222-032",
+  "title": "Multi‑Domain Type‑II Charge‑Pump PLL for 3.2 GHz AI Accelerator with Adaptive Jitter Allocation",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [
+        "tb 需有 `parameter SEED = 1;`"
+      ],
+      "raw": {
+        "chars": 1921,
+        "fences": 2,
+        "head": "```systemverilog ⏎ // solution.sv : simple algorithmic PLL metric estimator for verification ⏎ module pll_metric_estimator; ⏎   //--- Parameters ---------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "ref_noise_dbm_hz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_mismatch_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_phase_noise_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "jitter_rms_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 4432,
+        "fences": 2,
+        "head": "```systemverilog ⏎ // solution.sv : Multi‑Domain Type‑II CP‑PLL (behavioural model) + self‑check testbench ⏎ // ----------------------------------------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "ref_noise_dbm_hz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_mismatch_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_phase_noise_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "jitter_rms_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "groq/openai/gpt-oss-120b",
+      "static": [],
+      "raw": {
+        "chars": 4581,
+        "fences": 2,
+        "head": "```systemverilog name=solution.sv ⏎ // Multi‑Domain Type‑II CP‑PLL behavioural model with self‑check testbench ⏎ // ------------------------------------------------",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "ref_noise_dbm_hz",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "cp_mismatch_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "vco_phase_noise_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "jitter_rms_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "ref_noise_dbm_hz",
+      "op": "<=",
+      "target": -150,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "cp_mismatch_ppm",
+      "op": "<=",
+      "target": 30,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "vco_phase_noise_db",
+      "op": "between",
+      "target": [
+        -100,
+        -95
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "lock_time_ns",
+      "op": "<=",
+      "target": 2,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "jitter_rms_ps",
+      "op": "<=",
+      "target": 45,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

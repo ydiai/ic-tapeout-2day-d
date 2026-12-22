@@ -1,0 +1,40 @@
+{
+  "name": "Multi‑Domain Type‑II Charge‑Pump PLL for 3.2 GHz AI Accelerator with Adaptive Jitter Allocation",
+  "process": "0.18 µm CMOS, 8‑metal stack, 1.2 V core supply",
+  "brief": "area_um2: 120000；total_power_mw: 250；pin_count: 48",
+  "specs": [
+    {
+      "name": "ref_noise_dbm_hz",
+      "op": "<=",
+      "target": -150,
+      "unit": "dBm/Hz"
+    },
+    {
+      "name": "cp_mismatch_ppm",
+      "op": "<=",
+      "target": 30,
+      "unit": "ppm"
+    },
+    {
+      "name": "vco_phase_noise_db",
+      "op": "between",
+      "target": [
+        -100,
+        -95
+      ],
+      "unit": "dBc/Hz"
+    },
+    {
+      "name": "lock_time_ns",
+      "op": "<=",
+      "target": 2,
+      "unit": "ns"
+    },
+    {
+      "name": "jitter_rms_ps",
+      "op": "<=",
+      "target": 45,
+      "unit": "ps"
+    }
+  ]
+}
