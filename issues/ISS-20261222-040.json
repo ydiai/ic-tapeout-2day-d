@@ -1,0 +1,95 @@
+{
+  "title": "Bandgap Reference with Startup Latch-Up Immunity and Load Transient",
+  "domain": "analog",
+  "theme": "bandgap reference",
+  "scenario": "A 1.8V analog supply rail shared with a switching GPU power domain exhibits 100 mVpp ripple at 2 MHz. The bandgap must hold Vref within tolerance while a mixed-signal load steps from 0 to 1 mA in 10 ns. The core bias cell must also self-start from zero current without latching into a dead state across -40 to 125 C.",
+  "difficulty": 4,
+  "process_assumption": "28 nm bulk CMOS, 1.8 V analog supply, typical/ff/ss corners",
+  "specs": [
+    {
+      "name": "vref_nom_mv",
+      "op": "between",
+      "target": [
+        790,
+        810
+      ],
+      "unit": "mV",
+      "cond": "27 C, 1.8 V, no load"
+    },
+    {
+      "name": "vref_tc_ppm_c",
+      "op": "<=",
+      "target": 50,
+      "unit": "ppm/C",
+      "cond": "-40 to 125 C, 1.8 V"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "unit": "dB",
+      "cond": "100 mVpp ripple at 1 MHz, 1.8 V"
+    },
+    {
+      "name": "load_reg_mv",
+      "op": "<=",
+      "target": 10,
+      "unit": "mV",
+      "cond": "0 to 1 mA step in 10 ns, 1.8 V"
+    },
+    {
+      "name": "startup_time_us",
+      "op": "<=",
+      "target": 50,
+      "unit": "us",
+      "cond": "supply ramp 0 to 1.8 V in 1 us, -40 to 125 C"
+    }
+  ],
+  "corners": [
+    "tt 27 C 1.8 V",
+    "ss -40 C 1.62 V",
+    "ff 125 C 1.98 V"
+  ],
+  "constraints": [
+    "no external BJT or resistor trimming",
+    "startup circuit static current < 1 uA after Vref settles",
+    "total core area < 0.02 mm^2"
+  ],
+  "tradeoffs": [
+    "increasing PSRR bandwidth with a feedforward capacitor degrades load transient settling and increases startup latch-up risk",
+    "strong startup current improves cold start but raises quiescent current and may shift Vref TC",
+    "larger output capacitor improves load regulation but slows startup and reduces phase margin"
+  ],
+  "pitfalls": [
+    "bandgap core latches into zero-current off state at cold temperature during slow supply ramp",
+    "startup clamp remains active after regulation, creating a DC load that shifts Vref and worsens TC",
+    "PSRR capacitor creates a right-half-plane zero or pole that destabilizes the error amplifier under load step"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Run .tran with supply ramp for startup, .ac for PSRR from supply node to Vref, and .tran with a piecewise linear current load step for load regulation. Extract Vref DC at multiple temperatures for TC. Verify startup node releases after Vref reaches 90% of final value.",
+    "metrics": [
+      "vref_nom_mv",
+      "vref_tc_ppm_c",
+      "psrr_1mhz_db",
+      "load_reg_mv",
+      "startup_time_us"
+    ]
+  },
+  "deliverables": [
+    "spice netlist",
+    "testbench script",
+    "measurement report"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 24,
+  "hints": [
+    "Use a self-biased startup branch with a comparator-like latch release so it turns off after Vref is valid.",
+    "Add a Miller compensation capacitor sized for unity-gain stability under both no-load and 1 mA load."
+  ],
+  "source": "auto",
+  "date": "2026-12-22",
+  "id": "ISS-20261222-040",
+  "warnings": [],
+  "validated": true
+}

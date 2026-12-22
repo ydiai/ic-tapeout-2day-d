@@ -1,0 +1,40 @@
+{
+  "name": "Bandgap Reference with Startup Latch-Up Immunity and Load Transient",
+  "process": "28 nm bulk CMOS, 1.8 V analog supply, typical/ff/ss corners",
+  "brief": "no external BJT or resistor trimming；startup circuit static current < 1 uA after Vref settles；total core area < 0.02 mm^2",
+  "specs": [
+    {
+      "name": "vref_nom_mv",
+      "op": "between",
+      "target": [
+        790,
+        810
+      ],
+      "unit": "mV"
+    },
+    {
+      "name": "vref_tc_ppm_c",
+      "op": "<=",
+      "target": 50,
+      "unit": "ppm/C"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "unit": "dB"
+    },
+    {
+      "name": "load_reg_mv",
+      "op": "<=",
+      "target": 10,
+      "unit": "mV"
+    },
+    {
+      "name": "startup_time_us",
+      "op": "<=",
+      "target": 50,
+      "unit": "us"
+    }
+  ]
+}
