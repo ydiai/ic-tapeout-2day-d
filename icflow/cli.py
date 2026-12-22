@@ -8,7 +8,7 @@ import sys
 
 from . import day1, day2, issue_agent, mailer, solver_agent
 from .common import STATE, cfg, rw_json, wjson
-from .ledger import Ledger
+from .ledger import BudgetExceeded, Ledger
 from .llm import get_llm
 
 
@@ -135,8 +135,11 @@ def main(argv=None):
             text = Path(a.spec_file).read_text(encoding="utf-8") if a.spec_file else a.spec_text
             if a.mode == "user" and not text.strip():
                 sys.exit("user 模式需要 --spec-file 或 --spec-text")
-            issue = issue_agent.generate(get_llm(a.mock, Ledger("issue", c["budget"]["issue_tokens"])), a.mode, a.domain, text,
-                                         a.min_difficulty or c["issue"]["min_difficulty"], date)
+            try:
+                issue = issue_agent.generate(get_llm(a.mock, Ledger("issue", c["budget"]["issue_tokens"])), a.mode, a.domain, text,
+                                             a.min_difficulty or c["issue"]["min_difficulty"], date)
+            except BudgetExceeded as ex:
+                sys.exit(f"出題階段今日 token 額度用完：{ex}\n→ 明天（UTC 日）重置；或在 repo Variable 設 IC_ISSUE_TOKENS（例如 60000）臨時調高")
             md = issue_agent.save(issue)
             print(f"出題：{issue['id']} [{issue['domain']}] {issue['title']} validated={issue['validated']}")
         res = solver_agent.solve(get_llm(a.mock, Ledger("solve", c["budget"]["solve_tokens"])), issue)

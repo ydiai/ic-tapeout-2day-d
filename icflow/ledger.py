@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import os
 
 from .common import STATE, rw_json, wjson
 
@@ -14,7 +15,8 @@ class BudgetExceeded(Exception):
 
 class Ledger:
     def __init__(self, key: str, cap: int):
-        self.key, self.cap = key, cap
+        self.key = key
+        self.cap = int(os.environ.get(f"IC_{key.upper()}_TOKENS", "").strip() or cap)     # 可用 repo Variable IC_ISSUE_TOKENS / IC_SOLVE_TOKENS / IC_DAY1_TOKENS… 臨時調高
         self.day = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
         raw = rw_json(P, {}) or {}
         # 新格式：{"2026-12-20": {"solve": 123}}；舊格式（無日期的累計值）一律忽略，避免永久佔用額度

@@ -232,6 +232,15 @@ class Provider:
             payload["reasoning_effort"] = os.environ.get("IC_REASONING", "low")   # 推理太長會把 max_tokens 吃光 → 內容為空
         if self.name == "zhipu" and os.environ.get("ZHIPU_THINKING", "disabled").strip():
             payload["thinking"] = {"type": os.environ.get("ZHIPU_THINKING", "disabled").strip()}   # 關閉思考，避免吃光 max_tokens；設成空字串則不送此欄位
+        if self.name == "nvidia":
+            # NVIDIA 上的免費模型多為推理型：思考會先吃輸出額度（content 為空、finish=length）→ 預設至少給 4500，省去「空回應再加倍重試」的浪費
+            payload["max_tokens"] = max(payload["max_tokens"], int(os.environ.get("NVIDIA_MIN_TOKENS", "") or 4500))
+            extra = os.environ.get("NVIDIA_EXTRA_BODY", "").strip()      # 選用：JSON，併入請求（例如該模型 API Reference 上關閉/限制思考的參數）
+            if extra:
+                try:
+                    payload.update(json.loads(extra))
+                except ValueError:
+                    print("[llm] NVIDIA_EXTRA_BODY 不是合法 JSON，已忽略", file=sys.stderr)
         headers = {"Authorization": f"Bearer {self.key}"}
         if self.name == "openrouter":
             headers.update({"X-Title": "ic-tapeout-2day"})

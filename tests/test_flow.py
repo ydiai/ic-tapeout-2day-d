@@ -1096,3 +1096,23 @@ def test_iverilog_rejects_freq_mtbf_ns_latency_specs_but_allows_cycles(tmp_path,
            {"name": "mtbf_write_read_cycles", "op": ">=", "target": 1e9, "unit": "cycles"}, {"name": "data_errors", "op": "==", "target": 0, "unit": "count"}]
     e = "\n".join(ia.validate(mk(bad), 4))
     assert "時脈頻率" in e and "ns/ps 延遲" in e and "MTBF" in e
+
+
+def test_ledger_env_override_and_nvidia_min_tokens(monkeypatch, tmp_path):
+    import json as _j
+    from icflow import ledger as LG, llm as L
+    monkeypatch.setattr(LG, "P", tmp_path / "t.json")
+    assert LG.Ledger("issue", 30000).cap == 30000
+    monkeypatch.setenv("IC_ISSUE_TOKENS", "60000")
+    assert LG.Ledger("issue", 30000).cap == 60000
+    monkeypatch.setenv("NVIDIA_API_KEY", "x"); monkeypatch.setenv("NVIDIA_MIN_INTERVAL", "0")
+    monkeypatch.setenv("NVIDIA_EXTRA_BODY", '{"foo": 1}')
+    monkeypatch.setattr(L, "STATE_FILE", tmp_path / "p.json")
+    seen = {}
+    def fake(url, headers, payload, timeout=120.0):
+        seen.update(payload)
+        return 200, {}, _j.dumps({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}], "usage": {"total_tokens": 9}})
+    monkeypatch.setattr(L, "_http_post", fake)
+    p = L.Provider("nvidia"); st = {"calls": {}}
+    assert p.call("s", "u", 2300, st)[0] == "ok"
+    assert seen["max_tokens"] == 4500 and seen["foo"] == 1
