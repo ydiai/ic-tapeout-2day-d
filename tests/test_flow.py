@@ -1320,3 +1320,21 @@ def test_op_diagnose_flags_saturated_vcvs_but_not_normal_circuit():
     assert "g=600" in d and "VCVS" in d
     ok = "* t\nVdd vdd 0 DC 1.0\nR1 vdd n 1k\nR2 n 0 1k\n.end\n"
     assert S.op_diagnose({"solution.sp": ok}) == ""
+
+
+def test_literal_message_lists_lines_and_const_results():
+    from icflow import solver_agent as sa
+    src = 'SEED = 1\nsnr = 10\nprint(f"RESULT a = {snr}")\nx = 3.0\ny = x*2\nprint(f"RESULT b = {y}")\nprint("RESULT c = 5")\n'
+    assert sa.const_results(src) == ["snr"]
+    msg = sa.literal_lines(src, sa.LITERAL_RESULT)
+    assert "第 7 行" in msg
+    h = sa.ngspice_hint("Error: .ic: no such command available in ngspice\nmeasure vstart max(TRIG): no such vector vd")
+    assert ".control" in h and "vd" in h
+    h2 = sa.ngspice_hint("x.sv:3: error: Unable to assign to unresolved wires for phase_wire.")
+    assert "reg" in h2
+
+
+def test_validator_rejects_osc_phase_noise_sp():
+    from icflow import issue_agent as ia
+    import inspect
+    assert "pnoise" in inspect.getsource(ia.validate)

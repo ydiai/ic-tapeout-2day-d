@@ -28,6 +28,46 @@ BAN_SV = re.compile(r"\$(system|fopen|fwrite|fdisplay|readmem|writemem|dumpfile|
 BAN_PY = re.compile(r"(?m)^\s*(import|from)\s+(os|sys|subprocess|socket|shutil|ctypes|requests|urllib|http|pathlib|importlib|multiprocessing)\b|\b(eval|exec|open|__import__|compile)\s*\(")
 LITERAL_RESULT = re.compile(r"RESULT\s+\w+\s*[=:]\s*[-+]?\d")
 LITERAL_SV = re.compile(r"RESULT[^\"]*\"\s*,\s*[-+]?\d")
+
+
+def const_results(src: str) -> list[str]:
+    """py：RESULT 印出的變數若整份程式只被指定過數字常數（沒有任何計算），回傳其名稱——那是設計參數回報，不是量測。"""
+    import ast
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return []
+    assigns, printed = {}, set()
+    for nd in ast.walk(tree):
+        if isinstance(nd, ast.Assign):
+            for t in nd.targets:
+                if isinstance(t, ast.Name):
+                    assigns.setdefault(t.id, []).append(isinstance(nd.value, ast.Constant) and isinstance(nd.value.value, (int, float)))
+        elif isinstance(nd, ast.AugAssign) and isinstance(nd.target, ast.Name):
+            assigns.setdefault(nd.target.id, []).append(False)
+        elif isinstance(nd, ast.JoinedStr):
+            head = "".join(v.value for v in nd.values if isinstance(v, ast.Constant) and isinstance(v.value, str))
+            if "RESULT" in head:
+                for v in nd.values:
+                    if isinstance(v, ast.FormattedValue):
+                        for x in ast.walk(v.value):
+                            if isinstance(x, ast.Name):
+                                printed.add(x.id)
+    return sorted(n for n in printed if n in assigns and all(assigns[n]))
+
+
+def literal_lines(src: str, *pats) -> str:
+    """列出含硬寫數字的 RESULT 行（行號＋內容），讓模型知道改哪裡。"""
+    out = []
+    for n, line in enumerate(src.splitlines(), 1):
+        t = line.replace('"%', '"')
+        if any(p.search(t) for p in pats):
+            out.append(f"第 {n} 行：{line.strip()[:90]}")
+    return "；".join(out[:4])
+
+
+LIT_FIX = ("（RESULT 後面必須印『變數/量測值』，不可是數字字面量；結構性參數請先 `localparam/integer NAME = N;` 再印 NAME，"
+           "但仍需用電路行為算出，不可把設計值當量測值）")
 EXT = {"sp": ".sp", "sv": ".sv", "py": ".py"}
 
 SYSTEM_HEAD = """你是資深 IC 設計工程師，要解一道設計難題 issue，並讓解答被工具驗收。只輸出一個 fenced code block（外加最多 5 行註解說明設計）。
@@ -36,7 +76,7 @@ SYSTEM_HEAD = """你是資深 IC 設計工程師，要解一道設計難題 issu
 RULES = {"sp": """- sp（ngspice）：```spice name=solution.sp。第一行請放標題註解（`* title`）。網表需含「各恰好一行」`.param VDD_SCALE=1.0` 與 `.temp 27`（驗收程式會改它們跑 SS_hot/FF_cold 三個 corner；
   電源電壓請乘 VDD_SCALE，且運算式必須放在大括號內，例如 `Vdd vdd 0 DC {1.8*VDD_SCALE}`，不可寫 `DC 1.8*VDD_SCALE`；純 VCVS/被動電路沒有電源也可以完全不用電源）。模型內嵌，不得 .include 外部檔、shell/write/plot。量測以 `meas` 直接用 spec 名稱當名稱，或 `echo "RESULT name = $&var"`（必須來自變數，不得寫數字）。.control 結尾 quit。元件名稱不可重複（SPICE 不分大小寫，例如 RL 與 rl 視為同一個；差分負載請用 RLp、RLn）。
 """, "sv": """- sv（iverilog -g2012）：```systemverilog name=solution.sv（可多個區塊：設計 + 自檢 testbench module tb）。tb 需有 `parameter SEED = 1;` 並用它初始化隨機：先 `integer seed; initial seed = SEED;`，之後一律 `$urandom(seed)`（括號內必須是 integer 變數，**不可直接寫 parameter/常數**，否則 iverilog 報 "$urandom's seed must be an integer/time variable or a register"）；
-  結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
+  註解請用簡短英文、整份檔案盡量 ≤300 行（過長會被截斷而整輪作廢）；結尾 $finish；用 $display("RESULT name = %f", var) 輸出（var 是變數，不得寫數字常數）。
 
 iverilog -g2012 的限制（常見語法錯誤來源）：不要用 class/queue/動態陣列/randomize()/SVA(assert property)/`iff` 事件控制/`++` 以外的複合指定在 l-value 位置的花式寫法；testbench 以簡單的 `initial` + `always #5 clk=~clk` + 任務(task)寫法為主；`logic`/`int`/`always_ff`/`always_comb`/`typedef enum` 可用。每個 `begin` 要有 `end`，宣告（reg/wire/integer）放在區塊開頭。
 """, "py": """- py（純標準函式庫，不得 import os/sys/subprocess/網路；不得 open/eval/exec）：```python name=solution.py。用 `seed = int(sys.argv[1])` 的替代方式：頂端寫 `import sys` 不被允許，
@@ -200,6 +240,17 @@ def ngspice_hint(log: str) -> str:
     if mf:
         out.append(f"根因：這些 meas 失敗了：{', '.join(mf[:6])}（沒有找到觸發/目標交越點，常見於電路根本沒有振盪、TD/閾值/邊緣設錯、或 .tran 時間太短）。"
                    "後面 `let` 運算與 RESULT 出現的「vector xxx is not available」「RHS invalid」「no such variable」都是它連鎖造成的，不用單獨修；請先讓這些 meas 成功")
+    if re.search(r"\.ic: no such command|ic: no such command", log):
+        out.append("`.ic` 是網表指令，不能寫在 `.control ... .endc` 裡；請放在 .control 之外（例如 `.ic v(out)=0`），或改用 `.nodeset`")
+    if re.search(r"Unable to assign to unresolved wires", log):
+        out.append("iverilog「Unable to assign to unresolved wires」：被 `always/initial` 賦值的訊號宣告成 wire 了。程序式賦值的訊號請宣告為 `reg`/`logic`；"
+                   "只有 `assign` 連續指定才用 wire。請檢查報錯行的訊號宣告")
+    nsv = list(dict.fromkeys(re.findall(r"no such vector (\w+)", log)))
+    if nsv:
+        out.append(f"meas 找不到向量 {', '.join(nsv[:4])}：meas 只能引用該分析（tran/ac）裡存在的節點名稱；差分量請先 `let`，或改量實際存在的節點 v(節點名)")
+    if re.search(r"meas \w+ \w+ when [^\n]*failed", log):
+        out.append("`meas … when v(x)=<數字>` 失敗：該節點在暫態內從未穿越這個數值（常是電路沒起動、節點卡在 0，或層級是硬寫字面量而實際值不同）。"
+                   "層級請用 `let thr = 0.9*op1.vref_v` 算出後以 `$&thr` 帶入；若節點始終不動，這是電路本身沒起動，要修電路而不是修 meas")
     if "Static variable initialization requires explicit lifetime" in log:
         out.append("iverilog 警告：在 begin/end、task、function 內不能「宣告同時給初值」（`int x = 0;` / `real t = 0.0;`）。"
                    "請把宣告放在區塊最前面、不給初值，再另起一行指定（`integer x; ... x = 0;`），或把變數宣告移到 module 層級並在 initial 內指定")
@@ -231,7 +282,7 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
         if len(re.findall(r"(?im)^\s*\.temp\s+[-+]?[\d.]+\s*$", src)) != 1:
             e.append("需要恰好一行 `.temp 27`")
         if LITERAL_RESULT.search(src):
-            e.append("RESULT 行含數字常數（硬寫答案）；請改用 meas / $&變數")
+            e.append("RESULT 行含數字常數（硬寫答案）：" + literal_lines(src, LITERAL_RESULT) + "；請改用 meas / $&變數")
         for n, line in enumerate(src.splitlines(), 1):
             if re.match(r"(?i)\s*\.param\s+VDD_SCALE\s*=", line) or line.lstrip().startswith(("*", ";")):
                 continue
@@ -258,14 +309,14 @@ def static_checks(files: dict, fmt: str, metrics: list[str]) -> list[str]:
         if not re.search(r"parameter\s+SEED\b", src):
             e.append("tb 需有 `parameter SEED = 1;`")
         if LITERAL_RESULT.search(src.replace('"%', '"')) or LITERAL_SV.search(src):
-            e.append("RESULT 輸出含數字常數（硬寫答案）")
+            e.append("RESULT 輸出含數字常數（硬寫答案）：" + literal_lines(src, LITERAL_RESULT, LITERAL_SV) + LIT_FIX)
     else:
         if BAN_PY.search(src):
             e.append("含不允許的 import/呼叫（os/sys/subprocess/open/eval/exec…）")
         if not re.match(r"\s*(#.*\n|\s*\n)*\s*SEED\s*=\s*\d+", src):
             e.append("檔案需以 `SEED = 1` 開頭")
         if LITERAL_RESULT.search(src):
-            e.append("RESULT 含數字常數（硬寫答案）")
+            e.append("RESULT 含數字常數（硬寫答案）：" + literal_lines(src, LITERAL_RESULT) + LIT_FIX)
     return e
 
 
@@ -612,6 +663,11 @@ def save(res: dict, issue: dict) -> Path:
     for r in b["rows"]:
         L.append(f"| `{r['name']}` | {r['op']} | {r['target']} {r.get('unit', '')} | {r['worst'] if r['worst'] is not None else '—'} | "
                  f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']}{' ⚠數值不合理' if r.get('why') else ''} |")
+    py_src = "\n".join(v for k, v in b["files"].items() if k.endswith(".py"))
+    cr = const_results(py_src) if py_src else []
+    if cr:
+        L += ["", f"- ⚠ 下列 RESULT 變數在程式裡只被指定過數字常數、沒有任何計算：{', '.join(f'`{x}`' for x in cr)}。"
+                  "它們是「設計參數回報」而非量測結果，即使判 PASS 也不代表經過驗證（跨 seed 數值完全相同是典型徵兆）"]
     if res.get("library"):
         L += ["", f"- 參考範例庫：{', '.join(res['library'])}（僅示範寫法，設計與數值由解答自行完成）"]
     if figs:

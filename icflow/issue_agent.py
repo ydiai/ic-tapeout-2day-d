@@ -208,6 +208,8 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
                 e.append(f"{sp['name']}: 類比/RF 電路沒有時脈，「週期數」沒有明確定義；請改用時間單位（us/ns，例如 startup_time_us、settling_time_ns）")
     if issue["solver_format"] == "sp":
         for n in names:
+            if re.search(r"phase_noise|^pn_|pnoise|_pn_", n):
+                e.append(f"{n}: ngspice 沒有 PSS/pnoise，振盪器相位雜訊無法量測；請改成可由暫態量測的指標（振盪頻率、調諧範圍 %、振幅、起振時間、功耗、Kvco）")
             if re.search(r"jitter", n):
                 e.append(f"{n}: ngspice 沒有暫態雜訊/PSS，無法量測抖動（只能用公式假算）；請改成可由 DC/AC/暫態直接量測的指標（鎖定週期數、控制電壓漣波、電流失配 %、Kvco 變化 % 等）")
     if issue["solver_format"] == "sv" or acc.get("tool") == "iverilog":
