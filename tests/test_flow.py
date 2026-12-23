@@ -1283,3 +1283,9 @@ def test_clean_log_removes_noise_keeps_errors():
 def test_when_expression_threshold_hint():
     from icflow import solver_agent as S
     assert "$&thr" in S.ngspice_hint("Error: measure  tst  when(WHEN) : out of interval\n")
+
+
+def test_when_hint_mentions_tran_window():
+    from icflow import solver_agent as S
+    h = S.ngspice_hint("Error: measure  tst  when(WHEN) : out of interval\n")
+    assert "視窗" in h and "規格未達" in h

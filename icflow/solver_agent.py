@@ -183,7 +183,7 @@ def ngspice_hint(log: str) -> str:
                    "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
     if re.search(r"measure\s+\S+\s+when\(WHEN\)\s*:\s*out of interval", log):
         out.append("`meas ... when v(x)=<準位>` 失敗：在分析區間內該節點從未到達這個準位（或第 N 次穿越不存在）。檢查：①準位是否高於該節點實際穩態值（先 echo 出穩態值）；"
-                   "②.tran 時間是否夠長；③rise/fall 方向與次數；④電路是否根本沒啟動（Vref 停在 0）。若準位是運算式（如 `when v(vref)=0.9*op1.vref_v`）一定會失敗，meas 不會計算運算式：先 `let thr = 0.9*op1.vref_v`，再 `meas tran tst when v(vref)=$&thr rise=1`")
+                   "②.tran 視窗是否夠長：準位寫對了但視窗太短，一樣是 out of interval。啟動型指標請先估算時間（輸出節點由電流 I 對電容 C 充電：t≈C·V/I，例如 100 nF、3 µA、0.3 V ≈ 10 ms），視窗至少取其 3 倍；視窗拉長後若仍到不了準位，代表真實啟動時間更長 → 這是『規格未達』，要改設計（縮小輸出電容/加大充電電流），不是繼續想辦法量到；③rise/fall 方向與次數；④電路是否根本沒啟動（Vref 停在 0）。若準位是運算式（如 `when v(vref)=0.9*op1.vref_v`）一定會失敗，meas 不會計算運算式：先 `let thr = 0.9*op1.vref_v`，再 `meas tran tst when v(vref)=$&thr rise=1`")
     tt = re.search(r"Timestep too small.*?trouble with ([^\n]+)", log, re.S)
     if tt or "run simulation(s) aborted" in log:
         out.append(f"暫態在起始時間點就不收斂（{tt.group(1).strip() if tt else '某元件'}）：多半是偏置點有問題（BJT/MOS 沒有直流路徑、電源是瞬間階躍、全零狀態的退化解）。"
