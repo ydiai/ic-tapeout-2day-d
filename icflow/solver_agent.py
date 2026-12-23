@@ -694,4 +694,3 @@ def selftest_issue(fmt: str, date: dt.date) -> dict:
         "date": date.isoformat(),
         "acceptance": {"tool": {"sp": "ngspice", "sv": "iverilog", "py": "python"}[fmt], "testbench_sketch": "selftest", "metrics": [x[0] for x in sp]},
     }
-```[cite: 1]
