@@ -1,0 +1,164 @@
+{
+  "issue_id": "ISS-20261223-041-r5",
+  "title": "Bandgap Reference with PSRR and Startup Trade-off",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1535,
+        "fences": 2,
+        "head": "```spice name=design.sp ⏎ * 28nm Bandgap Reference: Banba current-mode core + VCVS error amp + startup resistor + RC PSRR filter ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .mo",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": 77.3815,
+          "status": "PASS"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1250,
+        "fences": 2,
+        "head": "```spice ⏎ * 28nm Bandgap Reference: Banba core + VCVS error amp + startup resistor + RC PSRR filter ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model QN NPN (IS=1e-16 BF=100 ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": 160.541,
+          "status": "FAIL"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": 77.3815,
+          "status": "PASS"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": 17.2299,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1250,
+        "fences": 2,
+        "head": "```spice ⏎ * 28nm Bandgap Reference: Banba core + VCVS error amp + startup resistor + RC PSRR filter ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model QN NPN (IS=1e-16 BF=100 ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": 160.541,
+          "status": "FAIL"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": 77.3815,
+          "status": "PASS"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": 17.2299,
+          "status": "FAIL"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 50,
+      "worst": 160.541,
+      "per_scenario": [
+        157.307,
+        160.541,
+        155.41
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "worst": 77.3815,
+      "per_scenario": [
+        77.5552,
+        77.3815,
+        77.6963
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "startup_max_cycles",
+      "op": "<=",
+      "target": 200,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iq_quiescent_ua",
+      "op": "<=",
+      "target": 5,
+      "worst": 17.2299,
+      "per_scenario": [
+        17.1162,
+        16.8981,
+        17.2299
+      ],
+      "status": "FAIL"
+    }
+  ]
+}

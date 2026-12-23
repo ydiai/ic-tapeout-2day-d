@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 870" width="450" font-family="sans-serif" font-size="12">
+<rect width="450" height="870" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">Bandgap Reference with PSRR and Startup Trade-off</text>
+<text x="10" y="862" fill="#666" font-size="10">連接圖：依網表連線自動排版（元件為色塊，非正式電路符號）；虛線接地＝GND</text>
+<line x1="310" y1="530" x2="310" y2="590" stroke="#333"/>
+<line x1="310" y1="602" x2="310" y2="618" stroke="#999" stroke-dasharray="4"/><text x="304" y="632" fill="#666">GND</text>
+<rect x="284" y="578" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="310" y="589" text-anchor="middle" font-weight="bold" fill="#16a34a">Vdd</text>
+<text x="310" y="600" text-anchor="middle" font-size="9" fill="#333">DC {1.0*VDD_SCALE}</text>
+<line x1="110" y1="90" x2="110" y2="150" stroke="#333"/>
+<line x1="110" y1="162" x2="110" y2="178" stroke="#999" stroke-dasharray="4"/><text x="104" y="192" fill="#666">GND</text>
+<rect x="84" y="138" width="52" height="24" rx="4" fill="#16a34a" fill-opacity="0.15" stroke="#16a34a"/>
+<text x="110" y="149" text-anchor="middle" font-weight="bold" fill="#16a34a">Vsc</text>
+<text x="110" y="160" text-anchor="middle" font-size="9" fill="#333">DC {VDD_SCALE}</text>
+<line x1="310" y1="420" x2="310.0" y2="236.66666666666666" stroke="#333"/>
+<line x1="310" y1="200" x2="310.0" y2="236.66666666666666" stroke="#333"/>
+<line x1="310" y1="90" x2="310.0" y2="236.66666666666666" stroke="#333"/>
+<line x1="310.0" y1="248.66666666666666" x2="310.0" y2="264.66666666666663" stroke="#999" stroke-dasharray="4"/><text x="304.0" y="278.66666666666663" fill="#666">GND</text>
+<rect x="284.0" y="224.66666666666666" width="52" height="24" rx="4" fill="#db2777" fill-opacity="0.15" stroke="#db2777"/>
+<text x="310.0" y="235.66666666666666" text-anchor="middle" font-weight="bold" fill="#db2777">Eamp</text>
+<text x="310.0" y="246.66666666666666" text-anchor="middle" font-size="9" fill="#333">1000</text>
+<line x1="310" y1="90" x2="310.0" y2="392.5" stroke="#333"/>
+<line x1="310" y1="420" x2="310.0" y2="392.5" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="392.5" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="392.5" stroke="#333"/>
+<rect x="284.0" y="380.5" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="391.5" text-anchor="middle" font-weight="bold" fill="#dc2626">Mp1</text>
+<text x="310.0" y="402.5" text-anchor="middle" font-size="9" fill="#333">PM W=10u</text>
+<line x1="310" y1="200" x2="310.0" y2="456.0" stroke="#333"/>
+<line x1="310" y1="420" x2="310.0" y2="456.0" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="456.0" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="456.0" stroke="#333"/>
+<rect x="284.0" y="444.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="455.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Mp2</text>
+<text x="310.0" y="466.0" text-anchor="middle" font-size="9" fill="#333">PM W=10u</text>
+<line x1="310" y1="640" x2="310.0" y2="530.0" stroke="#333"/>
+<line x1="310" y1="420" x2="310.0" y2="530.0" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="530.0" stroke="#333"/>
+<line x1="310" y1="530" x2="310.0" y2="530.0" stroke="#333"/>
+<rect x="284.0" y="518.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="529.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Mp3</text>
+<text x="310.0" y="540.0" text-anchor="middle" font-size="9" fill="#333">PM W=10u</text>
+<line x1="310" y1="90" x2="310" y2="150" stroke="#333"/>
+<line x1="310" y1="162" x2="310" y2="178" stroke="#999" stroke-dasharray="4"/><text x="304" y="192" fill="#666">GND</text>
+<rect x="284" y="138" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310" y="149" text-anchor="middle" font-weight="bold" fill="#d97706">R2a</text>
+<text x="310" y="160" text-anchor="middle" font-size="9" fill="#333">200k</text>
+<line x1="310" y1="200" x2="310" y2="296" stroke="#333"/>
+<line x1="310" y1="308" x2="310" y2="324" stroke="#999" stroke-dasharray="4"/><text x="304" y="338" fill="#666">GND</text>
+<rect x="284" y="284" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310" y="295" text-anchor="middle" font-weight="bold" fill="#d97706">R2b</text>
+<text x="310" y="306" text-anchor="middle" font-size="9" fill="#333">200k</text>
+<line x1="310" y1="200" x2="310.0" y2="651.0" stroke="#333"/>
+<line x1="310" y1="310" x2="310.0" y2="651.0" stroke="#333"/>
+<rect x="284.0" y="639.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310.0" y="650.0" text-anchor="middle" font-weight="bold" fill="#d97706">R1</text>
+<text x="310.0" y="661.0" text-anchor="middle" font-size="9" fill="#333">21k</text>
+<line x1="310" y1="90" x2="310.0" y2="90.0" stroke="#333"/>
+<line x1="310" y1="90" x2="310.0" y2="90.0" stroke="#333"/>
+<line x1="310.0" y1="102.0" x2="310.0" y2="118.0" stroke="#999" stroke-dasharray="4"/><text x="304.0" y="132.0" fill="#666">GND</text>
+<rect x="284.0" y="78.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="89.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Q1</text>
+<text x="310.0" y="100.0" text-anchor="middle" font-size="9" fill="#333">QN 1</text>
+<line x1="310" y1="310" x2="310.0" y2="346.0" stroke="#333"/>
+<line x1="310" y1="310" x2="310.0" y2="346.0" stroke="#333"/>
+<line x1="310.0" y1="358.0" x2="310.0" y2="374.0" stroke="#999" stroke-dasharray="4"/><text x="304.0" y="388.0" fill="#666">GND</text>
+<rect x="284.0" y="334.0" width="52" height="24" rx="4" fill="#dc2626" fill-opacity="0.15" stroke="#dc2626"/>
+<text x="310.0" y="345.0" text-anchor="middle" font-weight="bold" fill="#dc2626">Q2</text>
+<text x="310.0" y="356.0" text-anchor="middle" font-size="9" fill="#333">QN 8</text>
+<line x1="310" y1="640" x2="310" y2="700" stroke="#333"/>
+<line x1="310" y1="712" x2="310" y2="728" stroke="#999" stroke-dasharray="4"/><text x="304" y="742" fill="#666">GND</text>
+<rect x="284" y="688" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310" y="699" text-anchor="middle" font-weight="bold" fill="#d97706">R3</text>
+<text x="310" y="710" text-anchor="middle" font-size="9" fill="#333">100k</text>
+<line x1="310" y1="640" x2="310.0" y2="767.0" stroke="#333"/>
+<line x1="310" y1="750" x2="310.0" y2="767.0" stroke="#333"/>
+<rect x="284.0" y="755.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310.0" y="766.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rf</text>
+<text x="310.0" y="777.0" text-anchor="middle" font-size="9" fill="#333">1k</text>
+<line x1="310" y1="750" x2="310" y2="810" stroke="#333"/>
+<line x1="310" y1="822" x2="310" y2="838" stroke="#999" stroke-dasharray="4"/><text x="304" y="852" fill="#666">GND</text>
+<rect x="284" y="798" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="310" y="809" text-anchor="middle" font-weight="bold" fill="#2563eb">Cf</text>
+<text x="310" y="820" text-anchor="middle" font-size="9" fill="#333">100p</text>
+<line x1="310" y1="750" x2="310" y2="846" stroke="#333"/>
+<line x1="310" y1="858" x2="310" y2="874" stroke="#999" stroke-dasharray="4"/><text x="304" y="888" fill="#666">GND</text>
+<rect x="284" y="834" width="52" height="24" rx="4" fill="#2563eb" fill-opacity="0.15" stroke="#2563eb"/>
+<text x="310" y="845" text-anchor="middle" font-weight="bold" fill="#2563eb">Cl</text>
+<text x="310" y="856" text-anchor="middle" font-size="9" fill="#333">1p</text>
+<line x1="310" y1="530" x2="310.0" y2="490.0" stroke="#333"/>
+<line x1="310" y1="90" x2="310.0" y2="490.0" stroke="#333"/>
+<rect x="284.0" y="478.0" width="52" height="24" rx="4" fill="#d97706" fill-opacity="0.15" stroke="#d97706"/>
+<text x="310.0" y="489.0" text-anchor="middle" font-weight="bold" fill="#d97706">Rst</text>
+<text x="310.0" y="500.0" text-anchor="middle" font-size="9" fill="#333">20Meg</text>
+<circle cx="310" cy="90" r="5" fill="#111"/><text x="318" y="82" fill="#111" font-weight="bold">a</text>
+<circle cx="310" cy="200" r="5" fill="#111"/><text x="318" y="192" fill="#111" font-weight="bold">b</text>
+<circle cx="310" cy="310" r="5" fill="#111"/><text x="318" y="302" fill="#111" font-weight="bold">c</text>
+<circle cx="310" cy="420" r="5" fill="#111"/><text x="318" y="412" fill="#111" font-weight="bold">g</text>
+<circle cx="310" cy="530" r="5" fill="#111"/><text x="318" y="522" fill="#111" font-weight="bold">vdd</text>
+<circle cx="310" cy="640" r="5" fill="#111"/><text x="318" y="632" fill="#111" font-weight="bold">vref</text>
+<circle cx="310" cy="750" r="5" fill="#111"/><text x="318" y="742" fill="#111" font-weight="bold">vref_f</text>
+<circle cx="110" cy="90" r="5" fill="#111"/><text x="118" y="82" fill="#111" font-weight="bold">sc</text>
+</svg>
