@@ -1,0 +1,31 @@
+{
+  "name": "Wide-Range LC-Tank VCO with Amplitude Stabilization",
+  "process": "22 nm bulk CMOS, 0.9 V supply, MIM varactor Q=12 at 28 GHz, 5 metal layers",
+  "brief": "core area <= 0.04 mm^2；supply current <= 8 mA；no external components off-chip",
+  "specs": [
+    {
+      "name": "tuning_range_percent",
+      "op": ">=",
+      "target": 35,
+      "unit": "percent"
+    },
+    {
+      "name": "pn_1mhz_dbc_hz",
+      "op": "<=",
+      "target": -110,
+      "unit": "dbc_hz"
+    },
+    {
+      "name": "amplitude_ripple_mv",
+      "op": "<=",
+      "target": 50,
+      "unit": "mv"
+    },
+    {
+      "name": "startup_margin_db",
+      "op": ">=",
+      "target": 6,
+      "unit": "db"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Wide-Range LC-Tank VCO with Amplitude Stabilization",
+  "domain": "rf",
+  "theme": "LC-tank VCO with wide tuning range",
+  "scenario": "A 28 GHz mmWave transceiver front-end requires a wideband LC-tank VCO to cover multiple 5G NR channels without PLL re-calibration. The VCO must maintain oscillation amplitude across a 35% tuning range while keeping phase noise at 1 MHz offset below -110 dBc/Hz. Wide varactor tuning degrades tank Q and amplitude stability, creating a trade-off between tuning range, phase noise, and start-up margin under process corners.",
+  "difficulty": 4,
+  "process_assumption": "22 nm bulk CMOS, 0.9 V supply, MIM varactor Q=12 at 28 GHz, 5 metal layers",
+  "specs": [
+    {
+      "name": "tuning_range_percent",
+      "op": ">=",
+      "target": 35,
+      "unit": "percent",
+      "cond": "varctrl 0.1 V to 0.8 V, TT corner"
+    },
+    {
+      "name": "pn_1mhz_dbc_hz",
+      "op": "<=",
+      "target": -110,
+      "unit": "dbc_hz",
+      "cond": "center frequency, 1 MHz offset, TT corner"
+    },
+    {
+      "name": "amplitude_ripple_mv",
+      "op": "<=",
+      "target": 50,
+      "unit": "mv",
+      "cond": "across full tuning range, TT corner"
+    },
+    {
+      "name": "startup_margin_db",
+      "op": ">=",
+      "target": 6,
+      "unit": "db",
+      "cond": "cold start, SS corner, 0.9 V supply"
+    }
+  ],
+  "corners": [
+    "TT 25C 0.9V",
+    "SS -40C 0.81V",
+    "FF 125C 0.99V"
+  ],
+  "constraints": [
+    "core area <= 0.04 mm^2",
+    "supply current <= 8 mA",
+    "no external components off-chip"
+  ],
+  "tradeoffs": [
+    "Wider varactor swing increases tuning range but lowers tank Q, worsening phase noise and amplitude ripple; stronger negative-gm improves start-up margin but increases current consumption and phase noise."
+  ],
+  "pitfalls": [
+    "Varactor tuning non-linearity causes amplitude collapse at band edges",
+    "Negative-gm device enters triode at FF corner, killing start-up margin"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Transient simulate VCO start-up from zero initial conditions at SS corner to verify oscillation builds within margin; run .noise analysis at center frequency to extract phase noise at 1 MHz offset; sweep varctrl voltage across range and measure oscillation frequency and peak-to-peak amplitude at tank output.",
+    "metrics": [
+      "tuning_range_percent",
+      "pn_1mhz_dbc_hz",
+      "amplitude_ripple_mv",
+      "startup_margin_db"
+    ]
+  },
+  "deliverables": [
+    "spice netlist",
+    "simulation results",
+    "design note"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 24,
+  "hints": [
+    "Use switched varactor banks for coarse tuning and continuous varactors for fine tuning to preserve Q",
+    "Add amplitude control loop to stabilize negative-gm across PVT"
+  ],
+  "source": "auto",
+  "date": "2026-12-23",
+  "id": "ISS-20261223-044",
+  "warnings": [],
+  "validated": true
+}
