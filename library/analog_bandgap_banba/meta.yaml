@@ -32,6 +32,7 @@ expect:
   t_start_us:
   - 0.2
   - 2.0
+caveat: 範例靜態電流約 185 uA、PSRR 約 44 dB、啟動約 0.6 us，只為示範寫法，不是任何題目的答案；若題目要求更低電流（如 5 uA），必須把 R2/R1/R3 等比例放大（電流∝1/R）並重新調 R1 使 TC 最小，不可直接沿用範例數值
 lessons:
 - Vref = R3·(Vbe/R2 + ΔVbe/R1)：Vbe 為 CTAT、ΔVbe=VT·ln8 為 PTAT；R1 決定 PTAT 比重，調到 TC 極小（本例 R1≈2.1k）
 - 帶隙有「全零電流」的退化解：必須加啟動電阻（Rst vdd a 20Meg）或等效啟動電路，否則 DC/暫態可能停在 0 V

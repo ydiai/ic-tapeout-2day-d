@@ -181,6 +181,9 @@ def ngspice_hint(log: str) -> str:
         out.append(f"直流工作點中 {', '.join(dict.fromkeys(dead))} 全為 0：電路停在「零狀態」（帶隙/自偏置電路的退化解，電流都是 0）。"
                    "必須加起動電路（例如從 vdd 經大電阻/二極體對 ref 或偏壓節點灌入小電流），或用 `.nodeset v(ref)=0.6` 引導 DC 解到正確的工作點；"
                    "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
+    if re.search(r"measure\s+\S+\s+when\(WHEN\)\s*:\s*out of interval", log):
+        out.append("`meas ... when v(x)=<準位>` 失敗：在分析區間內該節點從未到達這個準位（或第 N 次穿越不存在）。檢查：①準位是否高於該節點實際穩態值（先 echo 出穩態值）；"
+                   "②.tran 時間是否夠長；③rise/fall 方向與次數；④電路是否根本沒啟動（Vref 停在 0）。建議準位用實際穩態值的 90% 計算，不要寫死")
     tt = re.search(r"Timestep too small.*?trouble with ([^\n]+)", log, re.S)
     if tt or "run simulation(s) aborted" in log:
         out.append(f"暫態在起始時間點就不收斂（{tt.group(1).strip() if tt else '某元件'}）：多半是偏置點有問題（BJT/MOS 沒有直流路徑、電源是瞬間階躍、全零狀態的退化解）。"
@@ -429,6 +432,11 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict
         if len(mm) == 3 and abs(mm["vmax"] - mm["vmin"]) < 1e-6 and abs(mm["vmax"] - mm["vsup"]) < 1e-3:
             txt += ("；⚠ vmax=vmin=供電電壓：你量振幅的節點是電源（或被理想電源/交流接地釘住的節點），不是振盪節點。"
                     "請改量集極/諧振槽上的節點（例如 `meas tran vmax max v(c)`），振幅才有意義")
+    for r in rows:
+        pos = [v for v in (r.get("per_scenario") or []) if v is not None and v > 0]
+        if len(pos) >= 2 and max(pos) / min(pos) > 10 and r["status"] != "PASS":
+            txt += (f"；⚠ {r['name']} 各情境差超過 10 倍（{r['per_scenario']}）：電路在某個 corner 掉到不同的工作點或啟動失敗，"
+                    "不是參數微調能解決。請檢查差很多的那個 corner（SS_hot/FF_cold 的 VDD_SCALE 與 .temp）的直流工作點與啟動電路")
     names = {r["name"]: r for r in rows}
     va = names.get("vamp_vpp")
     if va and va["worst"] is not None and va["worst"] <= 1e-6 and any(

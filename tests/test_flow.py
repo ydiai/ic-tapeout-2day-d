@@ -1247,3 +1247,25 @@ def test_timestep_too_small_hint_and_bandgap_example_present():
     assert "啟動電阻" in h and "q1" in h.lower() and "PWL" in h
     ids = [m["id"] for m in library.load_all()] if hasattr(library, "load_all") else []
     assert not ids or "analog_bandgap_banba" in ids
+
+
+def test_when_out_of_interval_hint_and_corner_spread_feedback():
+    from icflow import solver_agent as S
+    h = S.ngspice_hint("Error: measure  tst  when(WHEN) : out of interval\n")
+    assert "從未到達" in h
+    rows = [{"name": "vref_tc_ppm_per_c", "op": "<=", "target": 50, "per_scenario": [12.2, 1379.7, 12.4], "worst": 1379.7, "status": "FAIL"}]
+    fb = S._feedback([], [{"ok": True, "log": "", "scenario": "TT", "results": {}}], rows, None)
+    assert "超過 10 倍" in fb and "corner" in fb
+    from icflow import library
+    t, ids = library.reference_text({"solver_format": "sp", "domain": "analog", "title": "bandgap reference", "specs": [{"name": "vref_tc_ppm_per_c"}], "theme": "bandgap", "scenario": "bandgap", "constraints": [], "acceptance": {"metrics": []}})
+    assert "analog_bandgap_banba" in ids and "範例的數值限制" in t
+
+
+def test_analog_sp_cycles_specs_rejected(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    def mk(domain, name, unit):
+        sp = [{"name": name, "op": "<=", "target": 200, "unit": unit}, {"name": "vref_v", "op": "between", "target": [0.5, 0.7], "unit": "V"}]
+        return _issue(solver_format="sp", domain=domain, specs=sp, acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]})
+    assert any("沒有時脈" in x for x in ia.validate(mk("analog", "startup_max_cycles", "cycles"), 4))
+    assert not any("沒有時脈" in x for x in ia.validate(mk("analog", "startup_time_us", "us"), 4))
+    assert not any("沒有時脈" in x for x in ia.validate(mk("mixed", "lock_cycles", "cycles"), 4))     # 混合訊號（有時脈的 DLL/ADC 等）不擋

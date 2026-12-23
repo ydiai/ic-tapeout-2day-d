@@ -54,6 +54,7 @@ def reference_text(issue: dict, k: int = 2, max_chars: int = 7000, lib: Path | N
     picks, parts, used, total = select(issue, k, lib), [], [], 0
     for m in picks:
         body = (f"## 範例 {m['id']}｜{m['title']}\n用途：{m['summary']}\n要點：\n" + "\n".join(f"- {x}" for x in m.get("lessons", [])) +
+                (f"\n⚠ 範例的數值限制：{m['caveat']}" if m.get("caveat") else "") +
                 f"\n```{LANG[m['format']]} name=design.{m['format']}\n{m['code'].rstrip()}\n```")
         if total + len(body) > max_chars and parts:
             continue
