@@ -1,0 +1,34 @@
+{
+  "name": "Second-Order Delta-Sigma Modulator SNR vs Stability Co-Design",
+  "process": "28 nm CMOS, 1.8 V analog supply, 500 MHz sampling clock, ideal opamps with finite DC gain 60 dB and GBW 1 GHz, 1-bit quantizer with hysteresis",
+  "brief": "total analog power <= 5 mW；active area <= 0.05 mm^2；supply rails: 1.8 V analog, 1.0 V digital",
+  "specs": [
+    {
+      "name": "snr_db",
+      "op": ">=",
+      "target": 70,
+      "unit": "dB"
+    },
+    {
+      "name": "stable_input_pp",
+      "op": ">=",
+      "target": 90,
+      "unit": "pp"
+    },
+    {
+      "name": "quant_hyst_mv",
+      "op": "<=",
+      "target": 10,
+      "unit": "mV"
+    },
+    {
+      "name": "loop_gain_dc_db",
+      "op": "between",
+      "target": [
+        40,
+        60
+      ],
+      "unit": "dB"
+    }
+  ]
+}

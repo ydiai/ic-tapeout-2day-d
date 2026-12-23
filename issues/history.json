@@ -285,5 +285,12 @@
     "theme": "bandgap reference under supply ripple",
     "domain": "analog",
     "date": "2026-12-23"
+  },
+  {
+    "id": "ISS-20261223-042",
+    "title": "Second-Order Delta-Sigma Modulator SNR vs Stability Co-Design",
+    "theme": "second-order delta-sigma modulator",
+    "domain": "mixed",
+    "date": "2026-12-23"
   }
 ]

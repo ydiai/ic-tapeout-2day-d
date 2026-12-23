@@ -1,0 +1,167 @@
+{
+  "issue_id": "ISS-20261223-042",
+  "title": "Second-Order Delta-Sigma Modulator SNR vs Stability Co-Design",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 7630,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # 2nd-order CT Delta-Sigma Modulator behavioral model (discrete-time equivalent) ⏎ # Includes opamp finite DC gain/GBW, 1-bit ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "snr_db",
+          "worst": 54.73,
+          "status": "FAIL"
+        },
+        {
+          "name": "stable_input_pp",
+          "worst": 92.0,
+          "status": "PASS"
+        },
+        {
+          "name": "quant_hyst_mv",
+          "worst": 8.0,
+          "status": "PASS"
+        },
+        {
+          "name": "loop_gain_dc_db",
+          "worst": 50.0,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 7034,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # 2nd-order CT Delta-Sigma Modulator co-design behavioral model ⏎ # Discrete-time Z-domain equivalent with opamp finite DC gai",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "snr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "stable_input_pp",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "quant_hyst_mv",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "loop_gain_dc_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 7615,
+        "fences": 2,
+        "head": "```python ⏎ SEED = 1 ⏎ # 2nd-order CT Delta-Sigma Modulator behavioral model (discrete-time equivalent) ⏎ # Includes opamp finite DC gain/GBW, 1-bit quantizer hystere",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "snr_db",
+          "worst": 54.73,
+          "status": "FAIL"
+        },
+        {
+          "name": "stable_input_pp",
+          "worst": 92.0,
+          "status": "PASS"
+        },
+        {
+          "name": "quant_hyst_mv",
+          "worst": 8.0,
+          "status": "PASS"
+        },
+        {
+          "name": "loop_gain_dc_db",
+          "worst": 50.0,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "snr_db",
+      "op": ">=",
+      "target": 70,
+      "worst": 54.73,
+      "per_scenario": [
+        54.73,
+        54.73,
+        54.73
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "stable_input_pp",
+      "op": ">=",
+      "target": 90,
+      "worst": 92.0,
+      "per_scenario": [
+        92.0,
+        92.0,
+        92.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "quant_hyst_mv",
+      "op": "<=",
+      "target": 10,
+      "worst": 8.0,
+      "per_scenario": [
+        8.0,
+        8.0,
+        8.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "loop_gain_dc_db",
+      "op": "between",
+      "target": [
+        40,
+        60
+      ],
+      "worst": 50.0,
+      "per_scenario": [
+        50.0,
+        50.0,
+        50.0
+      ],
+      "status": "PASS"
+    }
+  ]
+}
