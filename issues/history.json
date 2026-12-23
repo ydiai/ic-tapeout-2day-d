@@ -306,5 +306,12 @@
     "theme": "LC-tank VCO with wide tuning range",
     "domain": "rf",
     "date": "2026-12-23"
+  },
+  {
+    "id": "ISS-20261223-045",
+    "title": "8-Phase DLL Clock Deskew with False-Lock Guard",
+    "theme": "8-phase DLL for clock deskew",
+    "domain": "mixed",
+    "date": "2026-12-23"
   }
 ]

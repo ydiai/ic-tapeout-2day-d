@@ -1,0 +1,34 @@
+{
+  "name": "8-Phase DLL Clock Deskew with False-Lock Guard",
+  "process": "TSMC-like 7 nm FinFET, 0.8 V core / 1.1 V I/O, 1 GHz reference clock",
+  "brief": "total digital area <= 0.04 mm^2；static power <= 8 mW at 1 GHz；no external RC components",
+  "specs": [
+    {
+      "name": "inter_phase_err_ps",
+      "op": "<=",
+      "target": 45,
+      "unit": "ps"
+    },
+    {
+      "name": "duty_cycle_err_pct",
+      "op": "<=",
+      "target": 3,
+      "unit": "%"
+    },
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 2048,
+      "unit": "cycles"
+    },
+    {
+      "name": "false_lock_events",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "count"
+    }
+  ]
+}

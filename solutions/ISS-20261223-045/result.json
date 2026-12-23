@@ -1,0 +1,140 @@
+{
+  "issue_id": "ISS-20261223-045",
+  "title": "8-Phase DLL Clock Deskew with False-Lock Guard",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 11992 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 11992,
+        "fences": 4,
+        "head": "```systemverilog ⏎ // 設計說明：8-Phase DLL Clock Deskew with False-Lock Guard ⏎ // 1. 8 個延遲單元串成環狀延遲線，總延遲鎖定到 1 個參考週期 (1 ns @1GHz) ⏎ // 2. 相位偵測器比較 ref 與第 8 個相位，產生 up/down 調",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "inter_phase_err_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "duty_cycle_err_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "false_lock_events",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 9468,
+        "fences": 2,
+        "head": "```systemverilog name=solution.sv ⏎ // 設計說明：8-Phase DLL Clock Deskew with False-Lock Guard ⏎ // 1. 8 級對稱延遲線串成環，總延遲鎖定到 1 個參考週期 (1 ns @1GHz)，每相 125 ps ⏎ // 2. 相位偵測器比較 r",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "inter_phase_err_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "duty_cycle_err_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "false_lock_events",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "note": "額度不足：solve 今日（UTC 2026-12-23）額度 200000 tokens 不足（已用 193297，本次預估 9236）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "inter_phase_err_ps",
+      "op": "<=",
+      "target": 45,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "duty_cycle_err_pct",
+      "op": "<=",
+      "target": 3,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 2048,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "false_lock_events",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

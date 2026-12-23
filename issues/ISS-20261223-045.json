@@ -1,0 +1,88 @@
+{
+  "title": "8-Phase DLL Clock Deskew with False-Lock Guard",
+  "domain": "mixed",
+  "theme": "8-phase DLL for clock deskew",
+  "scenario": "GPU core clock tree needs eight evenly spaced phases for I/O sampling. PVT skew and duty-cycle distortion cause inter-phase error. DLL must lock without false-lock on harmonic edges and stay within phase budget across corners.",
+  "difficulty": 4,
+  "process_assumption": "TSMC-like 7 nm FinFET, 0.8 V core / 1.1 V I/O, 1 GHz reference clock",
+  "specs": [
+    {
+      "name": "inter_phase_err_ps",
+      "op": "<=",
+      "target": 45,
+      "unit": "ps",
+      "cond": "locked, TT, 25 C, 0.8 V"
+    },
+    {
+      "name": "duty_cycle_err_pct",
+      "op": "<=",
+      "target": 3,
+      "unit": "%",
+      "cond": "locked, all corners"
+    },
+    {
+      "name": "lock_cycles",
+      "op": "<=",
+      "target": 2048,
+      "unit": "cycles",
+      "cond": "cold start, TT"
+    },
+    {
+      "name": "false_lock_events",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "count",
+      "cond": "SS/FF, -40/125 C, supply +/-10%（原規格 == 0 count，判定容許 ±1%）"
+    }
+  ],
+  "corners": [
+    "TT 25C 0.8V",
+    "SS -40C 0.72V",
+    "FF 125C 0.88V"
+  ],
+  "constraints": [
+    "total digital area <= 0.04 mm^2",
+    "static power <= 8 mW at 1 GHz",
+    "no external RC components",
+    "reset-to-lock must be autonomous"
+  ],
+  "tradeoffs": [
+    "finer delay-cell steps reduce inter-phase error but increase lock time and jitter accumulation",
+    "aggressive false-lock detection shortens unlock window but risks false re-lock during legitimate phase jumps",
+    "wider phase detector capture range eases locking but degrades steady-state phase error"
+  ],
+  "pitfalls": [
+    "DLL locks to harmonic (2x or 1/2 reference) instead of fundamental phase",
+    "delay-cell mismatch accumulates across 8 phases, violating inter-phase error at process corners",
+    "duty-cycle distortion from asymmetric delay cells creates sampling window collapse"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "Event-driven Verilog testbench instantiates behavioral 8-phase DLL with delay cells, phase detector, and false-lock guard. Apply 1 GHz reference with injected PVT skew and duty distortion. Monitor phase error, duty error, lock cycles, and false-lock count across SS/TT/FF corners.",
+    "metrics": [
+      "inter_phase_err_ps",
+      "duty_cycle_err_pct",
+      "lock_cycles",
+      "false_lock_events"
+    ]
+  },
+  "deliverables": [
+    "RTL/SystemVerilog DLL model",
+    "testbench and corner sweep script",
+    "lock-time and phase-error report"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 40,
+  "hints": [
+    "Model delay-cell mismatch as Gaussian random variation per corner",
+    "Implement false-lock guard by comparing phase detector history over multiple cycles before asserting lock"
+  ],
+  "source": "auto",
+  "date": "2026-12-23",
+  "id": "ISS-20261223-045",
+  "warnings": [],
+  "validated": true
+}
