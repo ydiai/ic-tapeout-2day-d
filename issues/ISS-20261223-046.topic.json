@@ -1,0 +1,34 @@
+{
+  "name": "Digital Bang-Bang LDO Controller Limit-Cycle and Dynamic Load Optimization",
+  "process": "16nm FinFET CMOS, VDD=0.9V, VREF=0.75V, Load step 10mA to 200mA",
+  "brief": "Max PMOS Power FET Array Size = 64 thermometer-coded segments；Digital Controller Clock Frequency = 2.0 GHz；Max Area < 1200 gate equivalents",
+  "specs": [
+    {
+      "name": "steady_state_limit_cycle_amplitude_codes",
+      "op": "<=",
+      "target": 2,
+      "unit": "codes"
+    },
+    {
+      "name": "transient_recovery_latency_cycles",
+      "op": "<=",
+      "target": 12,
+      "unit": "cycles"
+    },
+    {
+      "name": "undershoot_max_codes",
+      "op": "<=",
+      "target": 4,
+      "unit": "codes"
+    },
+    {
+      "name": "false_trigger_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "errors"
+    }
+  ]
+}

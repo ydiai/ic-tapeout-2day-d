@@ -313,5 +313,12 @@
     "theme": "8-phase DLL for clock deskew",
     "domain": "mixed",
     "date": "2026-12-23"
+  },
+  {
+    "id": "ISS-20261223-046",
+    "title": "Digital Bang-Bang LDO Controller Limit-Cycle and Dynamic Load Optimization",
+    "theme": "digital LDO controller (bang-bang) limit-cycle control",
+    "domain": "mixed",
+    "date": "2026-12-23"
   }
 ]

@@ -1,0 +1,105 @@
+{
+  "issue_id": "ISS-20261223-046",
+  "title": "Digital Bang-Bang LDO Controller Limit-Cycle and Dynamic Load Optimization",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 2,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 5810,
+        "fences": 2,
+        "head": "```systemverilog ⏎ `timescale 1ns/1ps ⏎ module dldo_controller #( ⏎   parameter int NSEG   = 64, ⏎   parameter int VREF   = 750, ⏎   parameter int WIN    = 2, ⏎   parameter",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "steady_state_limit_cycle_amplitude_codes",
+          "worst": 38.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "transient_recovery_latency_cycles",
+          "worst": 9.0,
+          "status": "PASS"
+        },
+        {
+          "name": "undershoot_max_codes",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "false_trigger_count",
+          "worst": 1.0,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "note": "額度不足：solve 今日（UTC 2026-12-23）額度 200000 tokens 不足（已用 196540，本次預估 6877）"
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "steady_state_limit_cycle_amplitude_codes",
+      "op": "<=",
+      "target": 2,
+      "worst": 38.0,
+      "per_scenario": [
+        38.0,
+        38.0,
+        38.0
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "transient_recovery_latency_cycles",
+      "op": "<=",
+      "target": 12,
+      "worst": 9.0,
+      "per_scenario": [
+        9.0,
+        9.0,
+        9.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "undershoot_max_codes",
+      "op": "<=",
+      "target": 4,
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "false_trigger_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "worst": 1.0,
+      "per_scenario": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "status": "FAIL"
+    }
+  ]
+}

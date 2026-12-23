@@ -1,0 +1,84 @@
+{
+  "title": "Digital Bang-Bang LDO Controller Limit-Cycle and Dynamic Load Optimization",
+  "domain": "mixed",
+  "theme": "digital LDO controller (bang-bang) limit-cycle control",
+  "scenario": "在先進 GPU 核心電源管線中，使用 Digital LDO (DLDO) 提供低壓大電流供電。傳統 Bang-Bang 控制器因比較器延遲與數位量化，在穩態下會產生嚴重的 Limit-Cycle 突波 (Limit-Cycle Ripple)，但在高負載階躍 (Load Transient) 時又需要極快的 Bang-Bang 響應以防止 Undershoot。\n本設計挑戰要求設計一組 RTL 控制邏輯，動態調節開關元件數量 (Power FET switch array) 與開關步階 (Step size)，在負載階躍時快速重建電壓，並在穩態時將 Limit-Cycle 震盪限制在極小範圍內。",
+  "difficulty": 4,
+  "process_assumption": "16nm FinFET CMOS, VDD=0.9V, VREF=0.75V, Load step 10mA to 200mA",
+  "specs": [
+    {
+      "name": "steady_state_limit_cycle_amplitude_codes",
+      "op": "<=",
+      "target": 2,
+      "unit": "codes",
+      "cond": "Steady-state operation, measured over 500 clock cycles"
+    },
+    {
+      "name": "transient_recovery_latency_cycles",
+      "op": "<=",
+      "target": 12,
+      "unit": "cycles",
+      "cond": "10mA to 200mA load step, time to re-enter +/-2 code window"
+    },
+    {
+      "name": "undershoot_max_codes",
+      "op": "<=",
+      "target": 4,
+      "unit": "codes",
+      "cond": "Peak voltage code dip during max load step"
+    },
+    {
+      "name": "false_trigger_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "errors",
+      "cond": "No illegal switch code jumps or overflow across 2000 cycles（原規格 == 0 errors，判定容許 ±1%）"
+    }
+  ],
+  "corners": [
+    "Typical (1.00V, 25C, TT)",
+    "Fast_Load_Step (0.95V, 125C, FF, step_rate=1 cycle)",
+    "Slow_Load_Step (0.85V, -40C, SS, step_rate=5 cycles)"
+  ],
+  "constraints": [
+    "Max PMOS Power FET Array Size = 64 thermometer-coded segments",
+    "Digital Controller Clock Frequency = 2.0 GHz",
+    "Max Area < 1200 gate equivalents"
+  ],
+  "tradeoffs": [
+    "增大 Bang-Bang 反應步階可縮短 transient_recovery_latency_cycles 並減少 undershoot_max_codes，但會在穩態引發較大的 steady_state_limit_cycle_amplitude_codes。",
+    "強效的數位濾波/阻尼可抑制 Limit-Cycle，但會拉長負載階躍時的動態響應時間。"
+  ],
+  "pitfalls": [
+    "未考慮比較器鎖存延遲，導致 Bang-Bang 控制在穩態出現 Phase-Lag 放大震盪。",
+    "負載突降 (Load Release) 時未限制極性切換速率，引發功率開關環狀震盪 (Ring-around) 與 Code 越界。"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "以 SystemVerilog TB 模擬數位比較器與簡單離散 PMOS-RC 負載模型。TB 觸發 10mA->200mA 的極端負載變化，記錄動態恢復週期數與最大 Code 缺口；隨後維持恆定負載 500 個時脈週期，統計量化 Code Peak-to-Peak 變動幅度與有無異常跳變。",
+    "metrics": [
+      "steady_state_limit_cycle_amplitude_codes",
+      "transient_recovery_latency_cycles",
+      "undershoot_max_codes",
+      "false_trigger_count"
+    ]
+  },
+  "deliverables": [
+    "dldo_ctrl.sv (Digital LDO Controller RTL)",
+    "tb_dldo_ctrl.sv (Self-checking Testbench)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 8,
+  "hints": [
+    "可採用 Adaptive Coarse/Fine 雙模式或動態 Hysteresis 抑制穩態 Limit Cycle。",
+    "在突波偵測時可暫時切換為 Multi-bit Shift 模式以加速 Transient 恢復。"
+  ],
+  "source": "auto",
+  "date": "2026-12-23",
+  "id": "ISS-20261223-046",
+  "warnings": [],
+  "validated": true
+}
