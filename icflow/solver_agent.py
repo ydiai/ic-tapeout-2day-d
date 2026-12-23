@@ -183,7 +183,7 @@ def ngspice_hint(log: str) -> str:
                    "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
     if re.search(r"measure\s+\S+\s+when\(WHEN\)\s*:\s*out of interval", log):
         out.append("`meas ... when v(x)=<準位>` 失敗：在分析區間內該節點從未到達這個準位（或第 N 次穿越不存在）。檢查：①準位是否高於該節點實際穩態值（先 echo 出穩態值）；"
-                   "②.tran 時間是否夠長；③rise/fall 方向與次數；④電路是否根本沒啟動（Vref 停在 0）。建議準位用實際穩態值的 90% 計算，不要寫死")
+                   "②.tran 時間是否夠長；③rise/fall 方向與次數；④電路是否根本沒啟動（Vref 停在 0）。若準位是運算式（如 `when v(vref)=0.9*op1.vref_v`）一定會失敗，meas 不會計算運算式：先 `let thr = 0.9*op1.vref_v`，再 `meas tran tst when v(vref)=$&thr rise=1`")
     tt = re.search(r"Timestep too small.*?trouble with ([^\n]+)", log, re.S)
     if tt or "run simulation(s) aborted" in log:
         out.append(f"暫態在起始時間點就不收斂（{tt.group(1).strip() if tt else '某元件'}）：多半是偏置點有問題（BJT/MOS 沒有直流路徑、電源是瞬間階躍、全零狀態的退化解）。"
@@ -270,6 +270,15 @@ def _parse(out: str) -> dict:
     return r
 
 
+_NOISE_LINE = re.compile(r"^(Note: \w+: dc value used for op|Using SPARSE|Using KLU|\s*$|No. of Data Rows|Circuit:|Doing analysis at TEMP|Reference value|Trying gmin|Warning: singular matrix.*Trying|Gmin stepping|Source stepping)")
+
+
+def clean_log(log: str, keep: int = 4000) -> str:
+    """去掉重複的無資訊行（例如每個分析一行的 'dc value used for op'），避免把真正的錯誤擠出截斷的尾端；保留較長的尾段供提示分析。"""
+    lines = [l for l in log.splitlines() if not _NOISE_LINE.match(l)]
+    return "\n".join(lines)[-keep:]
+
+
 def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
     out = []
     for name, a, b in SCEN[fmt]:
@@ -305,7 +314,7 @@ def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
                 fatal = rc != 0
             res = _parse(log)
             mt = re.search(r"\$finish called at (\d+)", log)
-            out.append({"scenario": name, "ok": rc == 0 and not fatal and bool(res), "results": res, "log": log[-1500:],
+            out.append({"scenario": name, "ok": rc == 0 and not fatal and bool(res), "results": res, "log": clean_log(log),
                         "sim_time": int(mt.group(1)) if mt else None})
     return out
 

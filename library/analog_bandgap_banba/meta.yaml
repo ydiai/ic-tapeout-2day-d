@@ -39,4 +39,8 @@ lessons:
 - 多個分析（op/dc/ac/tran）在同一個 .control 內，向量用圖名稱引用：op1.xxx、dc1.xxx、ac1.xxx、tran1.xxx；先 let 成純量再跨分析使用會出現 'vector not available'
 - Vdd 寫 `DC {..} AC 1 PWL(0 0 2u {..})`：op/dc/ac 用 DC 值，tran 用 PWL 斜坡（量啟動時間），一個電源三種用途
 - PSRR = -vdb(vref)（AC 1 加在 Vdd）；TC = (vmax-vmin)/(vref·ΔT)·1e6；啟動時間量 Vref 第一次到 90% 的時刻
+- meas when 的準位不能直接寫運算式（`when v(vref)=0.9*op1.vref_v` 會報 out of interval）：先 `let thr = 0.9*op1.vref_v`，再 `meas tran tst when v(vref)=$&thr rise=1`
+- 縮放電阻降電流時，R1/R2/R3 要同比例放大（R1/R2≈0.105 時 TC 最小，偏離 5% TC 就從 ~14 ppm 變 100+ ppm）；調大 R1 會「增加」TC 偏負（PTAT 變少），不是降低
+- 不要在核心節點（a、b）上並聯額外元件（例如接成二極體的 NMOS 當「啟動」）：它是永遠導通的分流，會破壞兩支路平衡，TC 與電流都會大幅偏離；啟動用高阻值電阻（Rst）即可
+- 輸出節點不要再並聯另一個 Rload：它會和 R3 並聯，等於把 R3 改了
 - BJT 的 .model 類型要寫 NPN；面積比用元件行最後的數字（Q2 ... QN 8）

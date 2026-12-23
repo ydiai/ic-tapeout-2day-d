@@ -1269,3 +1269,17 @@ def test_analog_sp_cycles_specs_rejected(tmp_path, monkeypatch):
     assert any("沒有時脈" in x for x in ia.validate(mk("analog", "startup_max_cycles", "cycles"), 4))
     assert not any("沒有時脈" in x for x in ia.validate(mk("analog", "startup_time_us", "us"), 4))
     assert not any("沒有時脈" in x for x in ia.validate(mk("mixed", "lock_cycles", "cycles"), 4))     # 混合訊號（有時脈的 DLL/ADC 等）不擋
+
+
+def test_clean_log_removes_noise_keeps_errors():
+    from icflow import solver_agent as S
+    noise = "Note: vdd: dc value used for op instead of transient time=0 value.\nUsing SPARSE 1.3 as Direct Linear Solver\n" * 40
+    log = "Error: measure  tst  when(WHEN) : out of interval\n" + noise + "RESULT a = 1\n"
+    c = S.clean_log(log)
+    assert "out of interval" in c and "dc value used" not in c and "RESULT a = 1" in c
+    assert "從未到達" in S.ngspice_hint(c)
+
+
+def test_when_expression_threshold_hint():
+    from icflow import solver_agent as S
+    assert "$&thr" in S.ngspice_hint("Error: measure  tst  when(WHEN) : out of interval\n")

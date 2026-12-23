@@ -29,7 +29,8 @@ ac dec 10 1k 100meg
 meas ac psrr find vdb(vref) at=1meg
 let psrr_1mhz_db = -psrr
 tran 20n 10u
-meas tran tst when v(vref)=0.54 rise=1
+let thr = 0.9*op1.vref_v
+meas tran tst when v(vref)=$&thr rise=1
 let t_start_us = tst*1e6
 echo "RESULT vref_v = $&op1.vref_v"
 echo "RESULT tc_ppm = $&dc1.tc_ppm"
