@@ -1163,7 +1163,7 @@ def test_iverilog_lifetime_hint_and_mixed_sv_rejected(tmp_path, monkeypatch):
     sp = [{"name": "output_period_jitter_ps", "op": "<=", "target": 15, "unit": "ps"}, {"name": "lock_time_cycles", "op": "<=", "target": 1000, "unit": "cycles"}]
     e = "\n".join(ia.validate(_issue(solver_format="sv", domain="mixed", specs=sp,
                                     acceptance={"tool": "iverilog", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]}), 4))
-    assert "抖動" in e and "mixed" in e
+    assert "抖動" in e and "mixed" not in e
 
 
 def test_identical_results_across_rounds_trigger_warning():
@@ -1223,3 +1223,27 @@ def test_sp_jitter_spec_rejected(tmp_path, monkeypatch):
     sp = [{"name": "output_jitter_rms_ps", "op": "<=", "target": 1.5, "unit": "ps"}, {"name": "cp_current_mismatch_pct", "op": "<=", "target": 2, "unit": "%"}]
     e = "\n".join(ia.validate(_issue(solver_format="sp", domain="mixed", specs=sp, acceptance={"tool": "ngspice", "testbench_sketch": "x", "metrics": [s["name"] for s in sp]}), 4))
     assert "無法量測抖動" in e
+
+
+def test_theme_rotation_uses_seed_and_fuzzy_history(tmp_path, monkeypatch):
+    ia = _issue_mod(tmp_path, monkeypatch)
+    themes = ia.load_themes()["mixed"]
+    names = [t["theme"] for t in themes]
+    pll = next(n for n in names if "PLL" in n)
+    # 舊紀錄：theme 是 LLM 改寫過的字串，標題也不同；模糊比對仍要認得它「已用過」
+    hist = [{"domain": "mixed", "theme": "Type-II Charge-Pump PLL Jitter Budget Co-Optimization", "title": "Type-II charge-pump PLL jitter budget for 3.2 GHz", "date": "x"}]
+    picked = [ia.pick_theme("mixed", hist)[1]["theme"]]
+    assert picked[0] != pll
+    # PLL 主題不再用 sv（抖動/雜訊 iverilog 量不到）
+    assert next(t for t in themes if t["theme"] == pll)["fmt"] == "py"
+    log = " meas tran f1 trig v(a) val=0.5 rise=2 targ v(a) val=0.5 rise=3 failed!\nError: RHS \"(f2 - f1)\" invalid\n"
+    from icflow import solver_agent as S
+    assert "根因" in S.ngspice_hint(log) and "f1" in S.ngspice_hint(log)
+
+
+def test_timestep_too_small_hint_and_bandgap_example_present():
+    from icflow import solver_agent as S, library
+    h = S.ngspice_hint("doAnalyses: TRAN:  Timestep too small; initial timepoint: trouble with qn-instance q1\nrun simulation(s) aborted\n")
+    assert "啟動電阻" in h and "q1" in h.lower() and "PWL" in h
+    ids = [m["id"] for m in library.load_all()] if hasattr(library, "load_all") else []
+    assert not ids or "analog_bandgap_banba" in ids

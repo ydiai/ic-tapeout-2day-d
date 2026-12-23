@@ -7,6 +7,7 @@
 | analog_sallen_key_lpf | analog | sp | 二階 Sallen-Key 巴特沃斯低通（.ac 量 3 dB 頻率/增益/峰值/衰減） |
 | analog_cs_amp | analog | sp | NMOS 共源極放大器 + 電流鏡偏置（增益/頻寬/功耗） |
 | analog_ldo_behavioral | analog | sp | 行為式 LDO（負載步階 droop、負載調整率） |
+| analog_bandgap_banba | analog | sp | Banba 電流模式帶隙（TC、1MHz PSRR、啟動時間、靜態電流；含啟動電阻） |
 | mixed_sample_hold | mixed | sp | 取樣保持（開關 + 保持電容：取樣誤差/掉電率/建立時間） |
 | mixed_cdac_msb | mixed | sp | 8-bit 電容 DAC MSB 大躍遷（LSB 與建立時間；SAR ADC 階段 6 用） |
 | mixed_sar_adc_sndr | mixed | py | 10 位元 SAR ADC 行為模型，純 Python FFT 算 SNDR/ENOB/SFDR |

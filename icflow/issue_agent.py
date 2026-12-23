@@ -71,8 +71,10 @@ def pick_theme(domain: str | None, hist: list[dict]) -> tuple[str, dict]:
     if not domain:
         last = {d: max([i for i, h in enumerate(hist) if h["domain"] == d], default=-1) for d in DOMAINS}
         domain = min(DOMAINS, key=lambda d: last[d])
-    used = {h["theme"]: i for i, h in enumerate(hist) if h["domain"] == domain}
-    t = min(themes[domain], key=lambda x: used.get(x["theme"], -1))
+    def last_used(x: dict) -> int:      # 舊紀錄的 theme 是 LLM 改寫過的字串，不一定等於種子：用相似度/關鍵字模糊比對
+        key = x["theme"]
+        return max([i for i, h in enumerate(hist) if h["domain"] == domain and (h["theme"] == key or similar(h["theme"], key) > 0.45 or similar(h.get("title", ""), key) > 0.45)], default=-1)
+    t = min(themes[domain], key=last_used)
     return domain, t
 
 
@@ -204,8 +206,6 @@ def validate(issue: dict, min_difficulty: int) -> list[str]:
         for n in names:
             if re.search(r"jitter", n):
                 e.append(f"{n}: ngspice 沒有暫態雜訊/PSS，無法量測抖動（只能用公式假算）；請改成可由 DC/AC/暫態直接量測的指標（鎖定週期數、控制電壓漣波、電流失配 %、Kvco 變化 % 等）")
-    if issue["solver_format"] == "sv" and str(issue.get("domain", "")).lower() == "mixed":
-        e.append("mixed（類比/混合訊號）題不適合用 iverilog 驗收（量不到類比行為，只剩公式假算）；請改用 solver_format=sp（ngspice）或 py")
     if issue["solver_format"] == "sv" or acc.get("tool") == "iverilog":
         for n in names:     # iverilog 是數位事件模擬器：量不到雜訊/相位雜訊/抖動 rms/dB 類類比指標，硬出這種題只會逼 agent 用公式假算
             if re.search(r"noise|dbc|jitter_rms|psrr|snr|sndr|thd|_dbm$|_db$|_db_per_hz", n):
@@ -318,6 +318,8 @@ def generate(llm, mode: str, domain: str | None = None, user_text: str = "", min
             cand["specs"] = locked                        # 使用者的結構化規格原封不動
         if mode == "auto" and domain:
             cand["domain"] = domain
+            if theme:
+                cand["theme"] = theme["theme"]        # 記錄種子主題（不是 LLM 改寫版），主題輪替才對得上
         issue = cand
         errs = all_errs(issue)
         if not errs:

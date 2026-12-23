@@ -15,9 +15,9 @@ digital:
   - {theme: "4x4 int8 systolic MAC array", fmt: sv, hint: "bit-exact 對照 golden model、累加器溢位策略、throughput/latency 與面積估算"}
   - {theme: "weighted round-robin arbiter with starvation bound", fmt: sv, hint: "公平性可量測（最壞等待週期上界）、權重動態更新不破壞保證"}
 mixed:
-  - {theme: "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch", fmt: sv, hint: "ENOB/SNDR 由 FFT 計算；mismatch 蒙地卡羅；校正策略"}
-  - {theme: "type-II charge-pump PLL jitter budget", fmt: sv, hint: "lock time、參考雜訊/CP 失配/VCO 雜訊對 jitter 的貢獻；線性相位域模型"}
-  - {theme: "second-order delta-sigma modulator", fmt: sv, hint: "OSR 下 SNR、穩定輸入範圍、量化器非理想"}
+  - {theme: "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch", fmt: py, hint: "ENOB/SNDR 由 FFT 計算；mismatch 蒙地卡羅；校正策略"}
+  - {theme: "type-II charge-pump PLL jitter budget", fmt: py, hint: "lock time、參考雜訊/CP 失配/VCO 雜訊對 jitter 的貢獻；線性相位域模型"}
+  - {theme: "second-order delta-sigma modulator", fmt: py, hint: "OSR 下 SNR、穩定輸入範圍、量化器非理想"}
   - {theme: "8-phase DLL for clock deskew", fmt: sv, hint: "相位誤差、鎖定時間、false-lock 避免機制"}
   - {theme: "digital LDO controller (bang-bang) limit-cycle control", fmt: sv, hint: "負載階躍下的 ripple、限制環振幅、收斂時間"}
   - {theme: "bandgap OTP trimming algorithm", fmt: sv, hint: "二分搜尋 trim code、殘餘誤差分佈、量測雜訊下的最小 trim 步數"}

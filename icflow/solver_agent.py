@@ -181,6 +181,16 @@ def ngspice_hint(log: str) -> str:
         out.append(f"直流工作點中 {', '.join(dict.fromkeys(dead))} 全為 0：電路停在「零狀態」（帶隙/自偏置電路的退化解，電流都是 0）。"
                    "必須加起動電路（例如從 vdd 經大電阻/二極體對 ref 或偏壓節點灌入小電流），或用 `.nodeset v(ref)=0.6` 引導 DC 解到正確的工作點；"
                    "並確認 CTAT/加總支路確實有直流路徑與電流（ctat 節點 0 V 代表該支路沒導通）。零狀態下的 AC/PSRR 結果沒有意義")
+    tt = re.search(r"Timestep too small.*?trouble with ([^\n]+)", log, re.S)
+    if tt or "run simulation(s) aborted" in log:
+        out.append(f"暫態在起始時間點就不收斂（{tt.group(1).strip() if tt else '某元件'}）：多半是偏置點有問題（BJT/MOS 沒有直流路徑、電源是瞬間階躍、全零狀態的退化解）。"
+                   "修法：①電源改成斜坡 `Vdd vdd 0 DC {1.8*VDD_SCALE} PWL(0 0 2u {1.8*VDD_SCALE})`；②帶隙/自偏置電路要有啟動電阻或電路（例如 `Rst vdd a 20Meg`）；"
+                   "③BJT 加上 RB 與合理 IS（`.model QN NPN (IS=1e-16 BF=100 VAF=100 RB=50)`）；④必要時 `.options gmin=1e-10 reltol=1e-3 itl4=100`。"
+                   "參考範例庫的 analog_bandgap_banba")
+    mf = list(dict.fromkeys(re.findall(r"meas \w+ (\w+) .*?failed", log)))
+    if mf:
+        out.append(f"根因：這些 meas 失敗了：{', '.join(mf[:6])}（沒有找到觸發/目標交越點，常見於電路根本沒有振盪、TD/閾值/邊緣設錯、或 .tran 時間太短）。"
+                   "後面 `let` 運算與 RESULT 出現的「vector xxx is not available」「RHS invalid」「no such variable」都是它連鎖造成的，不用單獨修；請先讓這些 meas 成功")
     if "Static variable initialization requires explicit lifetime" in log:
         out.append("iverilog 警告：在 begin/end、task、function 內不能「宣告同時給初值」（`int x = 0;` / `real t = 0.0;`）。"
                    "請把宣告放在區塊最前面、不給初值，再另起一行指定（`integer x; ... x = 0;`），或把變數宣告移到 module 層級並在 initial 內指定")

@@ -1,0 +1,41 @@
+id: analog_bandgap_banba
+domain: analog
+format: sp
+title: 帶隙參考（Banba 電流模式：PMOS 鏡 + VCVS 誤差放大器 + 1x/8x 二極體 NPN）
+keywords:
+- bandgap
+- vref
+- reference
+- ptat
+- ctat
+- tc
+- psrr
+- startup
+- 帶隙
+- 基準
+- 溫漂
+- 啟動
+summary: 示範帶隙的完整驗收寫法：.dc temp 掃溫量 TC、.ac 量 1MHz PSRR、.tran 量啟動時間、op 量靜態電流；含啟動電阻避免全零狀態。
+expect:
+  vref_v:
+  - 0.55
+  - 0.68
+  tc_ppm:
+  - 0
+  - 60
+  psrr_1mhz_db:
+  - 35
+  - 55
+  iq_ua:
+  - 120
+  - 260
+  t_start_us:
+  - 0.2
+  - 2.0
+lessons:
+- Vref = R3·(Vbe/R2 + ΔVbe/R1)：Vbe 為 CTAT、ΔVbe=VT·ln8 為 PTAT；R1 決定 PTAT 比重，調到 TC 極小（本例 R1≈2.1k）
+- 帶隙有「全零電流」的退化解：必須加啟動電阻（Rst vdd a 20Meg）或等效啟動電路，否則 DC/暫態可能停在 0 V
+- 多個分析（op/dc/ac/tran）在同一個 .control 內，向量用圖名稱引用：op1.xxx、dc1.xxx、ac1.xxx、tran1.xxx；先 let 成純量再跨分析使用會出現 'vector not available'
+- Vdd 寫 `DC {..} AC 1 PWL(0 0 2u {..})`：op/dc/ac 用 DC 值，tran 用 PWL 斜坡（量啟動時間），一個電源三種用途
+- PSRR = -vdb(vref)（AC 1 加在 Vdd）；TC = (vmax-vmin)/(vref·ΔT)·1e6；啟動時間量 Vref 第一次到 90% 的時刻
+- BJT 的 .model 類型要寫 NPN；面積比用元件行最後的數字（Q2 ... QN 8）
