@@ -1,0 +1,180 @@
+{
+  "issue_id": "ISS-20261223-043",
+  "title": "Glitch-Free Clock Mux with DVFS Handshake",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 5914,
+        "fences": 4,
+        "head": "```systemverilog name=design.sv ⏎ // Glitch-Free Clock Mux with DVFS Handshake ⏎ // - Two asynchronous clock sources (clk_a: 2 GHz, clk_b: 800 MHz) ⏎ // - DVFS handsh",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "glitch_width_max_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "runt_pulse_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sync_stages",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "switch_lock_cycles_max",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_freq_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 5913,
+        "fences": 4,
+        "head": "```systemverilog name=design.sv ⏎ // Glitch-Free Clock Mux with DVFS Handshake ⏎ // - Two asynchronous clock sources (clk_a: 2 GHz, clk_b: 800 MHz) ⏎ // - DVFS handsh",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "glitch_width_max_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "runt_pulse_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sync_stages",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "switch_lock_cycles_max",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_freq_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [
+        "RESULT 輸出含數字常數（硬寫答案）"
+      ],
+      "raw": {
+        "chars": 5691,
+        "fences": 4,
+        "head": "```systemverilog name=design.sv ⏎ // Glitch-Free Clock Mux with DVFS Handshake ⏎ // - Two asynchronous clock sources (clk_a: 2 GHz, clk_b: 800 MHz) ⏎ // - DVFS handsh",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "glitch_width_max_ns",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "runt_pulse_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "sync_stages",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "switch_lock_cycles_max",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_freq_error_ppm",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "glitch_width_max_ns",
+      "op": "<=",
+      "target": 0.1,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "runt_pulse_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "sync_stages",
+      "op": ">=",
+      "target": 2,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "switch_lock_cycles_max",
+      "op": "<=",
+      "target": 8,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "output_freq_error_ppm",
+      "op": "<=",
+      "target": 100,
+      "worst": null,
+      "per_scenario": [],
+      "status": "UNKNOWN"
+    }
+  ]
+}

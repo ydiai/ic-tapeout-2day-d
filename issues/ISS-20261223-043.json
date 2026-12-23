@@ -1,0 +1,92 @@
+{
+  "title": "Glitch-Free Clock Mux with DVFS Handshake",
+  "domain": "digital",
+  "theme": "glitch-free clock mux with DVFS handshake",
+  "scenario": "GPU core clock switches between 2 GHz performance domain and 800 MHz power-saving domain under DVFS. The mux must avoid glitches, runt pulses, and metastability during asynchronous source switching while handshaking with the DVFS controller. Verification must be cycle-accurate using an event-driven simulator.",
+  "difficulty": 4,
+  "process_assumption": "TSMC-like 7nm FinFET, typical corner, 0.8V/0.6V dual supply",
+  "specs": [
+    {
+      "name": "glitch_width_max_ns",
+      "op": "<=",
+      "target": 0.1,
+      "unit": "ns",
+      "cond": "during asynchronous clock source switch"
+    },
+    {
+      "name": "runt_pulse_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "count",
+      "cond": "over 10000 random switch cycles（原規格 == 0 count，判定容許 ±1%）"
+    },
+    {
+      "name": "sync_stages",
+      "op": ">=",
+      "target": 2,
+      "unit": "stages",
+      "cond": "for DVFS handshake synchronizer"
+    },
+    {
+      "name": "switch_lock_cycles_max",
+      "op": "<=",
+      "target": 8,
+      "unit": "cycles",
+      "cond": "from select change to stable output"
+    },
+    {
+      "name": "output_freq_error_ppm",
+      "op": "<=",
+      "target": 100,
+      "unit": "ppm",
+      "cond": "steady state after switch"
+    }
+  ],
+  "corners": [
+    "typical 25C 0.8V",
+    "slow 125C 0.72V",
+    "fast -40C 0.88V"
+  ],
+  "constraints": [
+    "no analog PLL/DLL allowed",
+    "total mux area <= 200 um^2",
+    "handshake latency <= 4 cycles"
+  ],
+  "tradeoffs": [
+    "deeper synchronizer improves metastability MTBF but increases switch latency; gating logic reduces glitch risk but adds propagation delay to output"
+  ],
+  "pitfalls": [
+    "combinational glitch on select propagates to output",
+    "insufficient synchronizer depth causes metastable handshake hang"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "drive clk_a and clk_b with independent frequency dividers, toggle select with random phase alignment, monitor output for pulses narrower than half the fastest period, count runt pulses, measure cycles from select asserted to output locked to new source, and verify no X propagation on handshake signals over 10000 switch events",
+    "metrics": [
+      "glitch_width_max_ns",
+      "runt_pulse_count",
+      "sync_stages",
+      "switch_lock_cycles_max",
+      "output_freq_error_ppm"
+    ]
+  },
+  "deliverables": [
+    "rtl/system_verilog",
+    "tb/testbench",
+    "report/timing_report"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 16,
+  "hints": [
+    "use a two-flop synchronizer for the select handshake and a gated mux structure that only changes output during the inactive edge of both clocks",
+    "model clocks as ideal toggling sources with programmable phase offset to capture worst-case switching alignment"
+  ],
+  "source": "auto",
+  "date": "2026-12-23",
+  "id": "ISS-20261223-043",
+  "warnings": [],
+  "validated": true
+}

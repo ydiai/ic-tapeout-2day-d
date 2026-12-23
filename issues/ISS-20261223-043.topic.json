@@ -1,0 +1,40 @@
+{
+  "name": "Glitch-Free Clock Mux with DVFS Handshake",
+  "process": "TSMC-like 7nm FinFET, typical corner, 0.8V/0.6V dual supply",
+  "brief": "no analog PLL/DLL allowed；total mux area <= 200 um^2；handshake latency <= 4 cycles",
+  "specs": [
+    {
+      "name": "glitch_width_max_ns",
+      "op": "<=",
+      "target": 0.1,
+      "unit": "ns"
+    },
+    {
+      "name": "runt_pulse_count",
+      "op": "between",
+      "target": [
+        -0.01,
+        0.01
+      ],
+      "unit": "count"
+    },
+    {
+      "name": "sync_stages",
+      "op": ">=",
+      "target": 2,
+      "unit": "stages"
+    },
+    {
+      "name": "switch_lock_cycles_max",
+      "op": "<=",
+      "target": 8,
+      "unit": "cycles"
+    },
+    {
+      "name": "output_freq_error_ppm",
+      "op": "<=",
+      "target": 100,
+      "unit": "ppm"
+    }
+  ]
+}

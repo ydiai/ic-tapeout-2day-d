@@ -292,5 +292,12 @@
     "theme": "second-order delta-sigma modulator",
     "domain": "mixed",
     "date": "2026-12-23"
+  },
+  {
+    "id": "ISS-20261223-043",
+    "title": "Glitch-Free Clock Mux with DVFS Handshake",
+    "theme": "glitch-free clock mux with DVFS handshake",
+    "domain": "digital",
+    "date": "2026-12-23"
   }
 ]
