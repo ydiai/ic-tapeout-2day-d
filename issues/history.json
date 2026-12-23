@@ -278,5 +278,12 @@
     "theme": "bandgap reference",
     "domain": "analog",
     "date": "2026-12-22"
+  },
+  {
+    "id": "ISS-20261223-041",
+    "title": "Bandgap Reference with PSRR and Startup Trade-off",
+    "theme": "bandgap reference under supply ripple",
+    "domain": "analog",
+    "date": "2026-12-23"
   }
 ]

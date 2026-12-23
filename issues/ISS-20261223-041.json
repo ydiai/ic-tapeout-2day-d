@@ -1,0 +1,81 @@
+{
+  "title": "Bandgap Reference with PSRR and Startup Trade-off",
+  "domain": "analog",
+  "theme": "bandgap reference under supply ripple",
+  "scenario": "A 28nm mixed-signal SoC needs a low-power bandgap reference for AI accelerator analog blocks. The reference must track temperature from -40C to 125C while rejecting 50 mVpp supply ripple at 1 MHz. The startup circuit must guarantee exit from the zero-current state without adding excessive quiescent current that degrades PSRR at high frequency.",
+  "difficulty": 4,
+  "process_assumption": "28nm bulk CMOS, 1.0V nominal supply, typical/ff/ss corners",
+  "specs": [
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 50,
+      "unit": "ppm/C",
+      "cond": "-40C to 125C, VDD=1.0V"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "unit": "dB",
+      "cond": "VDD ripple 50mVpp at 1MHz, load 10uA"
+    },
+    {
+      "name": "startup_max_cycles",
+      "op": "<=",
+      "target": 200,
+      "unit": "cycles",
+      "cond": "VDD ramp 0 to 1.0V in 1us, no external reset"
+    },
+    {
+      "name": "iq_quiescent_ua",
+      "op": "<=",
+      "target": 5,
+      "unit": "uA",
+      "cond": "VDD=1.0V, 27C, no load"
+    }
+  ],
+  "corners": [
+    "tt_27c_1.0v",
+    "ff_125c_1.1v",
+    "ss_-40c_0.9v"
+  ],
+  "constraints": [
+    "area <= 0.02 mm^2",
+    "VDD range 0.9V to 1.1V",
+    "no external components"
+  ],
+  "tradeoffs": [
+    "Increasing startup bias current improves zero-state exit speed but raises quiescent current and loads the PSRR network, reducing high-frequency ripple rejection. Aggressive PSRR compensation consumes area and may worsen temperature coefficient due to added device mismatch."
+  ],
+  "pitfalls": [
+    "Circuit latches in zero-current off state at slow supply ramp",
+    "PSRR collapses above 500 kHz due to parasitic poles in the error amplifier"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Run DC sweep from -40C to 125C to extract Vref slope in ppm/C. AC sweep VDD with 50mVpp small signal at 1MHz to compute PSRR in dB. Transient VDD ramp from 0 to 1.0V over 1us with startup network enabled, count clock cycles until Vref settles within 1% of final value. Measure DC supply current at 27C with no load.",
+    "metrics": [
+      "vref_tc_ppm_per_c",
+      "psrr_1mhz_db",
+      "startup_max_cycles",
+      "iq_quiescent_ua"
+    ]
+  },
+  "deliverables": [
+    "spice netlist",
+    "simulation results",
+    "design note"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 24,
+  "hints": [
+    "Use a curvature-corrected bandgap core with a separate startup branch that self-disables after Vref rises.",
+    "Add a Miller compensation capacitor and a nulling resistor to push the PSRR pole above 1 MHz without hurting startup."
+  ],
+  "source": "auto",
+  "date": "2026-12-23",
+  "id": "ISS-20261223-041",
+  "warnings": [],
+  "validated": true
+}

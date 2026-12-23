@@ -1,0 +1,164 @@
+{
+  "issue_id": "ISS-20261223-041",
+  "title": "Bandgap Reference with PSRR and Startup Trade-off",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1926,
+        "fences": 2,
+        "head": "```spice ⏎ * Bandgap Reference with PSRR and Startup Trade-off (28nm bulk CMOS, 1.0V nominal) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NM NMOS (LEVEL=1 VTO=0.4 KP=100",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1926,
+        "fences": 2,
+        "head": "```spice ⏎ * Bandgap Reference with PSRR and Startup Trade-off (28nm bulk CMOS, 1.0V nominal) ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NM NMOS (LEVEL=1 VTO=0.4 KP=100",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 1883,
+        "fences": 2,
+        "head": "```spice ⏎ * Bandgap Reference with PSRR and Startup Trade-off (28nm bulk CMOS, 1.0V nominal) ⏎ * 未達標指標對應關鍵參數/公式： ⏎ *   vref_tc_ppm_per_c：由 Rptat/Rctat 比例與 Q3/Q4 發射極面",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "vref_tc_ppm_per_c",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "psrr_1mhz_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "startup_max_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "iq_quiescent_ua",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 50,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "startup_max_cycles",
+      "op": "<=",
+      "target": 200,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "iq_quiescent_ua",
+      "op": "<=",
+      "target": 5,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

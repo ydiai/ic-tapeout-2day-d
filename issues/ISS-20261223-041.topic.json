@@ -1,0 +1,31 @@
+{
+  "name": "Bandgap Reference with PSRR and Startup Trade-off",
+  "process": "28nm bulk CMOS, 1.0V nominal supply, typical/ff/ss corners",
+  "brief": "area <= 0.02 mm^2；VDD range 0.9V to 1.1V；no external components",
+  "specs": [
+    {
+      "name": "vref_tc_ppm_per_c",
+      "op": "<=",
+      "target": 50,
+      "unit": "ppm/C"
+    },
+    {
+      "name": "psrr_1mhz_db",
+      "op": ">=",
+      "target": 45,
+      "unit": "dB"
+    },
+    {
+      "name": "startup_max_cycles",
+      "op": "<=",
+      "target": 200,
+      "unit": "cycles"
+    },
+    {
+      "name": "iq_quiescent_ua",
+      "op": "<=",
+      "target": 5,
+      "unit": "uA"
+    }
+  ]
+}

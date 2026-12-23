@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "dead": {
     "gemini:gemini-3.8-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
@@ -8,25 +8,10 @@
     "gemini:gemini-3.6-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
       "day": "2026-12-22"
-    },
-    "mistral": {
-      "why": "mistral 額度/帳務不足（402）",
-      "day": "2026-12-22"
-    },
-    "nvidia:z-ai/glm-5-3-flash": {
-      "why": "nvidia/z-ai/glm-5-3-flash 找不到此模型（404）；請檢查 GEMINI_MODEL 名稱",
-      "day": "2026-12-22"
     }
   },
-  "calls": {
-    "openrouter": 11
-  },
+  "calls": {},
   "tokens": {
-    "groq": 75435,
-    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 144035,
-    "openrouter": 6926,
-    "zhipu:glm-4.7-flash": 15671,
-    "gemini:gemini-3.8-flash": 4100,
-    "gemini:gemini-3.6-flash": 4441
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 24624
   }
 }
