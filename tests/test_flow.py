@@ -1289,3 +1289,34 @@ def test_when_hint_mentions_tran_window():
     from icflow import solver_agent as S
     h = S.ngspice_hint("Error: measure  tst  when(WHEN) : out of interval\n")
     assert "視窗" in h and "規格未達" in h
+
+
+def test_branch_timestep_hint_and_gmin_noise_filtered():
+    from icflow import solver_agent as S
+    log = ("Note: Starting dynamic gmin stepping\nWarning: Dynamic gmin stepping failed\nNote: True gmin stepping completed\n" * 5 +
+           'doAnalyses: TRAN:  Timestep too small; time = 1.00312e-07, timestep = 1.25e-20: trouble with node "eamp#branch"\n')
+    c = S.clean_log(log)
+    assert "gmin stepping" not in c and "eamp#branch" in c
+    h = S.ngspice_hint(c)
+    assert "eamp#branch" in h and "echo RESULT" in h
+
+
+def test_partial_results_survive_late_tran_failure(monkeypatch):
+    from icflow import solver_agent as S
+    log = ("RESULT vref_v = 0.6\nRESULT iq_quiescent_ua = 4.2\nRESULT startup_max_cycles = \n"
+           'doAnalyses: TRAN:  Timestep too small; time = 1e-07, timestep = 1.25e-20: trouble with node "eamp#branch"\ntran simulation(s) aborted\n')
+    monkeypatch.setattr(S, "sh", lambda cmd, d, t, env=None: (0, log))
+    runs = S.run_scenarios({"solution.sp": "* t\n.end\n"}, "sp")
+    assert all(r["ok"] and r["results"].get("iq_quiescent_ua") == 4.2 for r in runs)
+    # 完全沒有任何結果時，timestep too small 仍然算失敗
+    monkeypatch.setattr(S, "sh", lambda cmd, d, t, env=None: (0, "doAnalyses: TRAN:  Timestep too small; trouble with node x#branch\n"))
+    assert not any(r["ok"] for r in S.run_scenarios({"solution.sp": "* t\n.end\n"}, "sp"))
+
+
+def test_op_diagnose_flags_saturated_vcvs_but_not_normal_circuit():
+    from icflow import solver_agent as S
+    bad = "* t\nVdd vdd 0 DC 1.0\nE1 g 0 a 0 1000\nVa a 0 DC 0.6\nR1 g 0 1k\n.control\nop\nquit\n.endc\n.end\n"
+    d = S.op_diagnose({"solution.sp": bad})
+    assert "g=600" in d and "VCVS" in d
+    ok = "* t\nVdd vdd 0 DC 1.0\nR1 vdd n 1k\nR2 n 0 1k\n.end\n"
+    assert S.op_diagnose({"solution.sp": ok}) == ""

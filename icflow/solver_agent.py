@@ -190,6 +190,12 @@ def ngspice_hint(log: str) -> str:
                    "修法：①電源改成斜坡 `Vdd vdd 0 DC {1.8*VDD_SCALE} PWL(0 0 2u {1.8*VDD_SCALE})`；②帶隙/自偏置電路要有啟動電阻或電路（例如 `Rst vdd a 20Meg`）；"
                    "③BJT 加上 RB 與合理 IS（`.model QN NPN (IS=1e-16 BF=100 VAF=100 RB=50)`）；④必要時 `.options gmin=1e-10 reltol=1e-3 itl4=100`。"
                    "參考範例庫的 analog_bandgap_banba")
+    br = re.search(r'Timestep too small; time = ([-+.\deE]+), timestep = [-+.\deE]+: trouble with node "([^"]*#branch)"', log)
+    if br:
+        out.append(f"暫態在 t={br.group(1)} s 失敗，問題節點是 {br.group(2)}（理想電壓源/VCVS 的支路電流）：這是理想高增益 VCVS 與電路形成快速振盪/雙穩態造成。"
+                   "修法：①VCVS 輸出串一顆 1k 電阻再接負載，並在輸出節點對地加 ≥1 pF 電容限制頻寬；②增益降到 100~1000；"
+                   "③`.options method=gear reltol=1e-3 abstol=1e-12 gmin=1e-10 itl4=200`；④先把 .tran 縮短（只看啟動前 20 us）確認能跑，再逐步加長。"
+                   "注意：dc/ac/op 的結果要先用 echo RESULT 印出，不要等到 .tran 之後才印，否則 .tran 失敗會連帶全部變成 UNKNOWN")
     mf = list(dict.fromkeys(re.findall(r"meas \w+ (\w+) .*?failed", log)))
     if mf:
         out.append(f"根因：這些 meas 失敗了：{', '.join(mf[:6])}（沒有找到觸發/目標交越點，常見於電路根本沒有振盪、TD/閾值/邊緣設錯、或 .tran 時間太短）。"
@@ -270,13 +276,40 @@ def _parse(out: str) -> dict:
     return r
 
 
-_NOISE_LINE = re.compile(r"^(Note: \w+: dc value used for op|Using SPARSE|Using KLU|\s*$|No. of Data Rows|Circuit:|Doing analysis at TEMP|Reference value|Trying gmin|Warning: singular matrix.*Trying|Gmin stepping|Source stepping)")
+_NOISE_LINE = re.compile(r"^(Note: \w+: dc value used for op|Using SPARSE|Using KLU|\s*$|No. of Data Rows|Circuit:|Doing analysis at TEMP|Reference value|Trying gmin|Warning: singular matrix.*Trying|Gmin stepping|Source stepping|Note: Starting (dynamic|true) gmin|Warning: Dynamic gmin stepping failed|Note: True gmin stepping completed)")
 
 
 def clean_log(log: str, keep: int = 4000) -> str:
     """去掉重複的無資訊行（例如每個分析一行的 'dc value used for op'），避免把真正的錯誤擠出截斷的尾端；保留較長的尾段供提示分析。"""
     lines = [l for l in log.splitlines() if not _NOISE_LINE.match(l)]
     return "\n".join(lines)[-keep:]
+
+
+def op_diagnose(files: dict, vmax_ratio: float = 8.0) -> str:
+    """ngspice 網表：另跑一次只有 .op 的診斷，列出『電壓遠超過電源』的節點（理想放大器飽和 = 極性/連接錯誤的典型徵兆）。無異常回傳空字串。"""
+    main = next((k for k in files if k.endswith(".sp")), None)
+    if not main:
+        return ""
+    t = re.sub(r"(?is)\.control.*?\.endc", "", files[main])
+    if t.lstrip().startswith("."):
+        t = "* diag\n" + t
+    t = re.sub(r"(?im)^\.end\s*$", ".control\nop\nprint allv\nquit\n.endc\n.end", t)
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        (d / "d.sp").write_text(t, encoding="utf-8")
+        try:
+            _, log = sh(["ngspice", "-b", "d.sp"], d, 40)
+        except Exception:
+            return ""
+    v = {m.group(1): float(m.group(2)) for m in re.finditer(r"(?m)^([A-Za-z_][\w.#]*)\s*=\s*([-+.\deE]+)\s*$", log)}
+    sup = max([abs(x) for k, x in v.items() if re.fullmatch(r"vdd\w*|vcc\w*|vin|supply", k, re.I)] + [1.0])
+    bad = {k: x for k, x in v.items() if abs(x) > max(5.0, vmax_ratio * sup) and not k.endswith("#branch")}
+    if not bad:
+        return ""
+    lst = ", ".join(f"{k}={x:.3g} V" for k, x in list(bad.items())[:4])
+    return (f"直流工作點診斷：{lst}（電源只有約 {sup:g} V）。節點電壓遠超過電源，代表理想放大器（VCVS）飽和在極端值，電路的回授根本沒有成立——"
+            "最常見原因：①放大器兩個輸入的極性接反（負回授變成正回授）；②輸入接到沒有被任何元件驅動的節點（例如回授取自一個沒有上拉電流的輸出節點）；③某條支路缺少電流源（如少了第三條鏡射支路）。"
+            "請對照參考範例的接法（誤差放大器輸入就是核心的兩個節點 a、b），先讓 op 的每個節點電壓都落在 0~電源之間，再去量其他指標")
 
 
 def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
@@ -298,7 +331,9 @@ def run_scenarios(files: dict, fmt: str, timeout: int = 90) -> list[dict]:
                 # meas 失敗只代表那一項量不到（其餘 RESULT 仍有效）；網表/收斂等真正的錯誤才讓整個情境作廢
                 core = "\n".join(l for l in log.splitlines() if not re.match(r"\s*(Error: measure|Error: RHS|Error: &|Error: no such vector|Warning from checkvalid|Error: \S+: no such variable)", l)
                                   and "failed!" not in l)
-                fatal = re.search(r"(?i)(fatal|error:|no such|unknown subckt|singular matrix|timestep too small)", core)
+                got = _parse(log)
+                # 暫態後段不收斂（timestep too small）只作廢暫態相關的指標；在它之前已完成的 op/dc/ac 的 RESULT 仍然有效，不應整個情境丟掉
+                fatal = re.search(r"(?i)(fatal|error:|no such|unknown subckt|singular matrix" + ("" if got else "|timestep too small") + ")", core)
             elif fmt == "sv":
                 srcs = [k for k in files if k.endswith(".sv")]
                 rc, log = sh(["iverilog", "-g2012", "-Wall", f"-Ptb.SEED={a}", "-o", "s.vvp", *srcs], d, 60)
@@ -451,6 +486,10 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict
     if va and va["worst"] is not None and va["worst"] <= 1e-6 and any(
             r["status"] == "PASS" for k, r in names.items() if k.startswith(("startup", "osc_freq", "t_start"))):
         txt += "；⚠ 矛盾：振幅為 0（沒有振盪）卻有起振/頻率類指標通過 → 那是初始瞬態或踢擊造成的假值，請先讓電路真的振盪（檢查 .model 類型、偏置、起振條件 gm·Rp>1）"
+    if files and any(k.endswith(".sp") for k in files):
+        dg = op_diagnose(files)
+        if dg:
+            txt += "；⚠ " + dg
     if any(r["status"] == "UNKNOWN" for r in rows) and runs:
         h = ngspice_hint(runs[0]["log"])
         txt += "；有項目量不到（UNKNOWN）：" + (h or runs[0]["log"][-400:])
