@@ -59,6 +59,8 @@ def sanity(designs: list[dict]) -> list[dict]:
     for d in designs:
         code = d["verified"].read_text(encoding="utf-8", errors="replace")
         code = re.sub(rf"\bmodule\s+verified_{re.escape(d['module'])}\b", f"module {d['module']}", code)
+        if not re.search(rf"\bmodule\s+{re.escape(d['module'])}\b", code):      # 題庫裡參考解的模組名與 tb 實例化的名稱不一致時，把第一個 verified_* 模組改成 tb 要的名稱
+            code = re.sub(r"\bmodule\s+verified_\w+", f"module {d['module']}", code, count=1)
         code = re.sub(r"\bverified_(\w+)", lambda m: m.group(1) if m.group(1) == d["module"] else m.group(0), code)
         r = run_tb(d, code)
         res.append({"name": d["name"], "ok": r["func"], "why": "" if r["func"] else (("編譯失敗：" + _last(r["log"], "error")) if not r["syntax"] else "tb 未輸出 Passed")})

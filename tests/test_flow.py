@@ -1396,3 +1396,17 @@ def test_rtllm_limit_spreads_categories():
     items = [{"name": f"a{i}", "category": "A"} for i in range(5)] + [{"name": "b0", "category": "B"}, {"name": "c0", "category": "C"}]
     got = rtllm.spread(items, 3)
     assert sorted(i["category"] for i in got) == ["A", "B", "C"]
+
+
+def test_rtllm_sanity_renames_mismatched_reference(tmp_path):
+    import shutil
+    if not shutil.which("iverilog"):
+        return
+    from icflow import rtllm
+    d = tmp_path / "Arith" / "foo_pipe"
+    d.mkdir(parents=True)
+    (d / "design_description.txt").write_text("x")
+    (d / "verified_bar.v").write_text("module verified_bar(input a, output y); assign y = a; endmodule\n")
+    (d / "testbench.v").write_text('module tb; reg a; wire y; foo_pipe u(.a(a), .y(y)); initial begin a=1; #1; if (y==1) $display("Your Design Passed"); $finish; end endmodule\n')
+    ds = rtllm.discover(tmp_path)
+    assert ds and rtllm.sanity(ds)[0]["ok"]
