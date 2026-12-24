@@ -13,6 +13,6 @@
   "calls": {},
   "tokens": {
     "gemini:gemini-3.6-flash": 30416,
-    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 41253
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 54838
   }
 }

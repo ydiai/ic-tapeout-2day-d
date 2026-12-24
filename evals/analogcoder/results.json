@@ -1,0 +1,102 @@
+{
+ "total": 15,
+ "excluded": [
+  {
+   "id": 11,
+   "ok": false,
+   "why": "execute：IndexError: index 0 is out of bounds for axis 0 with size 0"
+  },
+  {
+   "id": 13,
+   "ok": false,
+   "why": "execute：IndexError: index 0 is out of bounds for axis 0 with size 0"
+  },
+  {
+   "id": 14,
+   "ok": false,
+   "why": "execute：IndexError: index 0 is out of bounds for axis 0 with size 0"
+  },
+  {
+   "id": 15,
+   "ok": false,
+   "why": "execute：IndexError: index 0 is out of bounds for axis 0 with size 0"
+  }
+ ],
+ "rows": [
+  {
+   "id": 1,
+   "ok": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "stage": "pass"
+    }
+   ],
+   "level": "Easy",
+   "type": "Amplifier",
+   "task": "a single-stage common-source amplifier with resistive load R"
+  },
+  {
+   "id": 2,
+   "ok": false,
+   "attempts": 2,
+   "hist": [
+    {
+     "attempt": 1,
+     "stage": "function"
+    },
+    {
+     "attempt": 2,
+     "stage": "function"
+    }
+   ],
+   "level": "Easy",
+   "type": "Amplifier",
+   "task": "A three-stage amplifier with single input and output (each stage is common-source with resistive load)"
+  },
+  {
+   "id": 3,
+   "ok": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "stage": "pass"
+    }
+   ],
+   "level": "Easy",
+   "type": "Amplifier",
+   "task": "A common-drain amplifier (a.k.a. a source follower) with resistive load R (output Vout at the source)"
+  },
+  {
+   "id": 4,
+   "ok": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "stage": "pass"
+    }
+   ],
+   "level": "Easy",
+   "type": "Amplifier",
+   "task": "A single-stage common-gate amplifier with resistive load R (input signal Vin must be applied at the source terminal)"
+  },
+  {
+   "id": 5,
+   "ok": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "stage": "pass"
+    }
+   ],
+   "level": "Easy",
+   "type": "Amplifier",
+   "task": "A single-stage cascode amplifier with two NMOS transistors provides a single-ended output through a resistive load R"
+  }
+ ],
+ "attempts": 2
+}
