@@ -1338,3 +1338,31 @@ def test_validator_rejects_osc_phase_noise_sp():
     from icflow import issue_agent as ia
     import inspect
     assert "pnoise" in inspect.getsource(ia.validate)
+
+
+def test_analogcoder_static_and_assemble(tmp_path):
+    from icflow import analogcoder as ac
+    code = ac.extract("說明\n```python\ncircuit = Circuit('x')\ncircuit.V('in','Vin',circuit.gnd,1.0)\nsimulator = circuit.simulator()\nprint(1)\n```")
+    assert code.startswith("from PySpice.Unit import *") and "print(1)" not in code      # 截到 simulator 為止
+    assert ac.unsafe(code) == ""
+    assert "import" in ac.unsafe("import os\nx=1") and "open" in ac.unsafe("open('/etc/passwd')")
+    assert ac.unsafe("x = ().__class__") != ""
+    assert ac.extract("沒有程式碼") == ""
+    (tmp_path / "problem_check").mkdir()
+    (tmp_path / "problem_check" / "Amplifier.py").write_text("print('CHECK')\n")
+    d = {"id": 1, "type": "Amplifier", "root": tmp_path}
+    out = ac.assemble(d, "circuit.V('in', 'Vin', circuit.gnd, 1.5)\n")
+    assert 'dc 1.5 ac 1u' in out and "CHECK" in out and "_orig = _S.NgSpiceShared.run" in out
+    assert ac.run_check(d, "")["stage"] == "extract"
+    assert ac.run_check(d, "import os\n")["stage"] == "static"
+
+
+def test_analogcoder_report_and_cli():
+    from icflow import analogcoder as ac
+    res = {"total": 15, "excluded": [{"id": 11, "ok": False, "why": "x"}], "attempts": 2,
+           "rows": [{"id": 1, "ok": True, "attempts": 1, "level": "Easy", "type": "Amplifier", "task": "t"},
+                    {"id": 2, "ok": False, "attempts": 2, "level": "Easy", "type": "Amplifier", "task": "t2"}]}
+    r = ac.report(res)
+    assert "1/2" in r and "不可直接比較" in r and "p11" in r
+    from icflow import cli
+    assert "analogcoder" in open(cli.__file__, encoding="utf-8").read()

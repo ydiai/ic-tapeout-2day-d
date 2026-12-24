@@ -60,7 +60,7 @@ def _json_dumps(o):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="icflow")
-    ap.add_argument("cmd", choices=["day1", "day2", "auto", "mail", "issue", "solve", "challenge", "rtllm"])
+    ap.add_argument("cmd", choices=["day1", "day2", "auto", "mail", "issue", "solve", "challenge", "rtllm", "analogcoder"])
     ap.add_argument("--mode", choices=["auto", "user"], default="auto", help="issue 指令：auto=agent 自主出題；user=使用者提供規格")
     ap.add_argument("--domain", choices=issue_agent.DOMAINS)
     ap.add_argument("--issue-json", help="solve 指令：issue 的 .json 路徑")
@@ -69,7 +69,8 @@ def main(argv=None):
     ap.add_argument("--selftest", choices=["sp", "sv", "py"], help="challenge --mock：用管線自我測試題（解答真的會被工具驗收）")
     ap.add_argument("--issue-file", help="mail 指令：寄出指定的 issue .md（含 .json 附件）")
     ap.add_argument("--rtllm-dir", help="rtllm 指令：RTLLM repo 的本機路徑（git clone https://github.com/hkust-zhiyao/RTLLM）")
-    ap.add_argument("--only", help="rtllm 指令：只跑這些題目或類別，逗號分隔（如 counter_12,Memory）")
+    ap.add_argument("--analogcoder-dir", help="analogcoder 指令：AnalogCoder repo 的本機路徑（git clone https://github.com/laiyao1/AnalogCoder）")
+    ap.add_argument("--only", help="rtllm 指令：只跑這些題目或類別，逗號分隔（如 counter_12,Memory）；analogcoder 指令：題號，如 1,2,5")
     ap.add_argument("--limit", type=int, help="rtllm 指令：最多跑幾題")
     ap.add_argument("--attempts", type=int, default=2, help="rtllm 指令：每題最多幾輪（預設 2）")
     ap.add_argument("--spec-file")
@@ -97,6 +98,25 @@ def main(argv=None):
         if out:
             with open(out, "a", encoding="utf-8") as f:
                 f.write(f"issue_file={md}\nissue_title={i['id']} {i['title']}\nissue_domain={i['domain']}\n")
+        return
+    if a.cmd == "analogcoder":
+        from . import analogcoder as ac
+        if not a.analogcoder_dir:
+            sys.exit("analogcoder 需要 --analogcoder-dir")
+        root = Path(a.analogcoder_dir)
+        outd = Path(ROOT_ISSUES()).parent / "evals" / "analogcoder"
+        outd.mkdir(parents=True, exist_ok=True)
+        if a.mock:        # 只驗證題庫在本機 PySpice/ngspice 下可用，不呼叫 LLM
+            ds = ac.discover(root)
+            san = ac.sanity(ds)
+            print(f"AnalogCoder 題庫（不需子電路庫）{len(ds)} 題；參考解可通過 {sum(x['ok'] for x in san)} 題；排除：" + ", ".join(f"p{x['id']}({x['why'][:60]})" for x in san if not x["ok"]))
+            return
+        only = [int(x) for x in (a.only or "").split(",") if x.strip().isdigit()] or None
+        res = ac.evaluate(get_llm(False, Ledger("analogcoder", int(os.environ.get("IC_ANALOGCODER_TOKENS", "300000")))), root, only, a.limit, a.attempts)
+        (outd / "report.md").write_text(ac.report(res), encoding="utf-8")
+        (outd / "results.json").write_text(_json_dumps(res), encoding="utf-8")
+        rows = res["rows"]
+        print(f"AnalogCoder：{sum(r['ok'] for r in rows)}/{len(rows)} 題通過 → {outd / 'report.md'}")
         return
     if a.cmd == "rtllm":
         from . import rtllm
