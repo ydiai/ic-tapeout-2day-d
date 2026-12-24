@@ -1410,3 +1410,12 @@ def test_rtllm_sanity_renames_mismatched_reference(tmp_path):
     (d / "testbench.v").write_text('module tb; reg a; wire y; foo_pipe u(.a(a), .y(y)); initial begin a=1; #1; if (y==1) $display("Your Design Passed"); $finish; end endmodule\n')
     ds = rtllm.discover(tmp_path)
     assert ds and rtllm.sanity(ds)[0]["ok"]
+
+
+def test_corner_invariant_and_echo_hint_and_why():
+    from icflow import solver_agent as sa, analogcoder as ac
+    rows = [{"name": "kick", "per_scenario": [50.0, 50.0, 49.9998]}, {"name": "ok", "per_scenario": [1.0, 2.0, 3.0]}, {"name": "z", "per_scenario": [0, 0, 0]}]
+    assert sa.corner_invariant(rows) == ["kick"]
+    assert "未定義的變數" in sa.ngspice_hint("echo: too many args.")
+    assert "voffset" in sa._key_line("x\n meas tran voffset find v(inp) when v(outp)=0.45 cross=1 failed!\nEcho: too many args.\n")
+    assert ac._why("Using SPARSE 1.3 as Direct Linear Solver\nThe circuit does not function correctly.") == "The circuit does not function correctly."

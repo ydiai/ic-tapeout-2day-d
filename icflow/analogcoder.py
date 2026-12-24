@@ -129,6 +129,12 @@ def run_check(d: dict, code: str, timeout: int = 90) -> dict:
     return {"ok": ok, "stage": stage, "log": out[-700:]}
 
 
+def _why(log: str) -> str:
+    """失敗原因：略過 ngspice 的良性訊息（Using SPARSE…、Warning），取最後一行有意義的輸出。"""
+    ls = [l.strip() for l in log.splitlines() if l.strip() and not l.strip().startswith(("Using SPARSE", "Warning", "Note", "Circuit:", "Doing analysis"))]
+    return (ls[-1] if ls else "(check 腳本沒有輸出訊息)")[:140]
+
+
 def sanity(ds: list[dict]) -> list[dict]:
     """題庫自帶的 sample_design 參考解 + check 腳本能否在本機通過；不能通過的題目（環境缺 ngspice 共享庫等）會被排除。"""
     res = []
@@ -154,7 +160,7 @@ def solve_one(llm, d: dict, attempts: int = 2) -> dict:
             hist.append({"attempt": n, "note": f"額度不足：{e}"})
             return {"id": d["id"], "ok": False, "attempts": n, "hist": hist, "budget": True}
         r = run_check(d, extract(txt))
-        hist.append({"attempt": n, "stage": r["stage"], "why": ([l for l in r["log"].splitlines() if l.strip()] or [""])[-1][:140]})
+        hist.append({"attempt": n, "stage": r["stage"], "why": _why(r["log"])})
         if r["ok"]:
             return {"id": d["id"], "ok": True, "attempts": n, "hist": hist}
         fb = r["log"]

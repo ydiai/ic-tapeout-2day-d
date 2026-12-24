@@ -240,6 +240,9 @@ def ngspice_hint(log: str) -> str:
     if mf:
         out.append(f"根因：這些 meas 失敗了：{', '.join(mf[:6])}（沒有找到觸發/目標交越點，常見於電路根本沒有振盪、TD/閾值/邊緣設錯、或 .tran 時間太短）。"
                    "後面 `let` 運算與 RESULT 出現的「vector xxx is not available」「RHS invalid」「no such variable」都是它連鎖造成的，不用單獨修；請先讓這些 meas 成功")
+    if re.search(r"echo: too many args", log):
+        out.append("`echo: too many args`：某行 `echo RESULT name = $&var` 引用了未定義的變數（前面的 meas/let 失敗了，`$&var` 展開成空白，echo 就多出參數）。"
+                   "請找出上面 `no such variable`/`meas … failed` 的那個量測並修好；每個 RESULT 前的變數都要確實存在")
     if re.search(r"TIMEOUT after \d+s", log):
         out.append("執行超過時限（純 Python/模擬跑太久被中止）：請縮小模擬規模——取樣點數 ≤ 20000、時間步數 ≤ 約 20 萬次內層迴圈、避免 O(N²) 的 DFT（FFT 用遞迴 radix-2）、"
                    "迴圈內不要做 sum() 掃描整個陣列；先用小規模確認結果合理，再放大到剛好夠用")
@@ -331,6 +334,13 @@ def _parse(out: str) -> dict:
 
 
 _NOISE_LINE = re.compile(r"^(Note: \w+: dc value used for op|Using SPARSE|Using KLU|\s*$|No. of Data Rows|Circuit:|Doing analysis at TEMP|Reference value|Trying gmin|Warning: singular matrix.*Trying|Gmin stepping|Source stepping|Note: Starting (dynamic|true) gmin|Warning: Dynamic gmin stepping failed|Note: True gmin stepping completed)")
+
+
+def _key_line(log: str) -> str:
+    """UNKNOWN 原因摘要：優先取第一個 meas failed / Error / no such 行（根因），沒有才取最後一行。"""
+    ls = [l.strip() for l in clean_log(log).splitlines() if l.strip()]
+    hit = [l for l in ls if re.search(r"failed|Error|no such|TIMEOUT|error:", l) and "echo" not in l]
+    return ((hit or ls or ["(無輸出)"])[0])[:140]
 
 
 def clean_log(log: str, keep: int = 4000) -> str:
@@ -439,6 +449,20 @@ PHYS = [
 ]
 
 
+def fmt_of(b: dict) -> str:
+    return "sp" if any(k.endswith(".sp") for k in b["files"]) else ("py" if any(k.endswith(".py") for k in b["files"]) else "sv")
+
+
+def corner_invariant(rows: list[dict]) -> list[str]:
+    """sp：三個 PVT 角落（電壓/溫度不同）量到的數值幾乎完全相同（相對差 <1e-3、且不是 0），代表量到的很可能是激勵源/設計參數，而不是電路響應。"""
+    out = []
+    for r in rows:
+        v = [x for x in r.get("per_scenario", []) if x is not None]
+        if len(v) >= 3 and v[0] != 0 and all(abs(x - v[0]) <= 1e-3 * abs(v[0]) for x in v):
+            out.append(r["name"])
+    return out
+
+
 def implausible(rows: list[dict]) -> list[dict]:
     """把物理上不可能的『達標』改判為 FAIL，並記下原因（回饋給 LLM，報告也會標出）。"""
     for r in rows:
@@ -527,6 +551,10 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict
             "；" + src_hint(bad[0]["log"], files) if src_hint(bad[0]["log"], files) else "")
     txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" + (f" ⚠{r['why']}" if r.get("why") else "") for r in rows if r["status"] != "PASS")
+    inv = corner_invariant(rows) if runs and runs[0].get("scenario") == "TT" else []
+    if inv:
+        txt += ("\n⚠ 下列指標在 TT/SS_hot/FF_cold 三個角落（電壓與溫度都不同）數值幾乎完全相同：" + "、".join(inv) +
+                "。真實電路的雜訊、功耗、速度、kickback 一定隨角落改變——這代表你量到的是激勵源（例如輸入步階/正弦振幅、PWL 電源）而不是電路節點。請檢查量測的向量，改量電路內部或輸出節點。")
     if any(r["status"] == "FAIL" and re.search(r"sndr|snr|enob|sfdr|thd", r["name"]) for r in rows):
         txt += ("\n⚠ FFT 類指標先檢查量測方法本身：非相干取樣（FIN/FS×N 不是整數）加 Hann 視窗、又只算訊號峰值 ±2 bin，洩漏會把 SNDR 壓到約 36 dB——"
                 "連理想的 523 階量化器都只量到 36 dB（已驗證），與電路好壞無關。請改用相干取樣：選與 N 互質的整數 M（如 N=4096、M=1847，FIN=M/N×FS），"
@@ -636,7 +664,7 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
         hist.append({"attempt": n, "llm": (f"{getattr(llm, 'last_provider', '')}/{getattr(llm, 'last_model', '')}" if getattr(llm, "last_provider", "") else ""),
-                     "static": st, "tail": (" | ".join((r["scenario"] + ": " + ([l for l in clean_log(r["log"]).splitlines() if l.strip()] or ["(無輸出)"])[-1][:140]) for r in runs[:1]) if runs and any(x["status"] == "UNKNOWN" for x in rows) else ""),
+                     "static": st, "tail": (" | ".join((r["scenario"] + ": " + _key_line(r["log"])) for r in runs[:1]) if runs and any(x["status"] == "UNKNOWN" for x in rows) else ""),
                      "raw": {k: diag[k] for k in ("chars", "fences", "head")} | ({"reask": True} if diag.get("reask") else {}) | {"finish": getattr(llm, "last_finish", "")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
@@ -674,6 +702,9 @@ def save(res: dict, issue: dict) -> Path:
     for r in b["rows"]:
         L.append(f"| `{r['name']}` | {r['op']} | {r['target']} {r.get('unit', '')} | {r['worst'] if r['worst'] is not None else '—'} | "
                  f"{r['per_scenario']} | {'✅' if r['status'] == 'PASS' else ('❌' if r['status'] == 'FAIL' else '❔')} {r['status']}{' ⚠數值不合理' if r.get('why') else ''} |")
+    ci = corner_invariant(b["rows"]) if fmt_of(b) == "sp" else []
+    if ci:
+        L += ["", f"- ⚠ 下列指標在所有 PVT 角落數值幾乎相同：{', '.join(f'`{x}`' for x in ci)}——真實電路不會如此，量到的很可能是激勵源/設計參數而非電路響應，即使判 PASS 也不可信"]
     py_src = "\n".join(v for k, v in b["files"].items() if k.endswith(".py"))
     cr = const_results(py_src) if py_src else []
     if cr:
