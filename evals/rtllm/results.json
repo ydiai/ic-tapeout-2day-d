@@ -1,0 +1,138 @@
+{
+ "total": 50,
+ "excluded": [
+  {
+   "name": "adder_pipe_64bit",
+   "ok": false,
+   "why": "編譯失敗"
+  },
+  {
+   "name": "radix2_div",
+   "ok": false,
+   "why": "tb 未輸出 Passed"
+  },
+  {
+   "name": "multi_pipe_4bit",
+   "ok": false,
+   "why": "編譯失敗"
+  },
+  {
+   "name": "ring_counter",
+   "ok": false,
+   "why": "編譯失敗"
+  },
+  {
+   "name": "asyn_fifo",
+   "ok": false,
+   "why": "編譯失敗"
+  },
+  {
+   "name": "freq_divbyeven",
+   "ok": false,
+   "why": "編譯失敗"
+  },
+  {
+   "name": "calendar",
+   "ok": false,
+   "why": "tb 未輸出 Passed"
+  },
+  {
+   "name": "alu",
+   "ok": false,
+   "why": "tb 未輸出 Passed"
+  },
+  {
+   "name": "clkgenerator",
+   "ok": false,
+   "why": "tb 未輸出 Passed"
+  },
+  {
+   "name": "signal_generator",
+   "ok": false,
+   "why": "tb 未輸出 Passed"
+  }
+ ],
+ "rows": [
+  {
+   "name": "accu",
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Arithmetic"
+  },
+  {
+   "name": "adder_16bit",
+   "syntax": true,
+   "func": true,
+   "attempts": 2,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": false,
+     "func": false
+    },
+    {
+     "attempt": 2,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Arithmetic"
+  },
+  {
+   "name": "adder_32bit",
+   "syntax": false,
+   "func": false,
+   "attempts": 2,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": false,
+     "func": false
+    },
+    {
+     "attempt": 2,
+     "syntax": false,
+     "func": false
+    }
+   ],
+   "category": "Arithmetic"
+  },
+  {
+   "name": "adder_8bit",
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Arithmetic"
+  },
+  {
+   "name": "adder_bcd",
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Arithmetic"
+  }
+ ],
+ "attempts": 2
+}
