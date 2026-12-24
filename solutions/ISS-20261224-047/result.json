@@ -1,0 +1,166 @@
+{
+  "issue_id": "ISS-20261224-047",
+  "title": "Noise-Tolerant Successive Approximation OTP Trimming Engine for Bandgap Voltage Calibration",
+  "format": "sv",
+  "tool": "iverilog",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [],
+      "raw": {
+        "chars": 6971,
+        "fences": 2,
+        "head": "```systemverilog name=solution.sv ⏎ // Noise-Tolerant SAR OTP Trimming Engine with Dynamic Multi-Sampling ⏎ module otp_trim_engine ( ⏎     input  logic       clk, ⏎    ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "max_trim_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "trim_code_error_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "otp_write_strobe_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "throughput_calib_per_sec",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 5251 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 5251,
+        "fences": 1,
+        "head": "```systemverilog name=solution.sv ⏎ // Noise-Tolerant SAR OTP Trimming Engine with Dynamic Multi-Sampling ⏎ module otp_trim_engine ( ⏎     input  logic       clk, ⏎    ",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "max_trim_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "trim_code_error_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "otp_write_strobe_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "throughput_calib_per_sec",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [],
+      "raw": {
+        "chars": 5382,
+        "fences": 2,
+        "head": "修正程式碼截斷與語法錯誤問題，修補 SAR Trimming 邏輯與多重採樣機制，確保檔案長度精簡並符合 200MHz/100 測試實例的各項 metrics 要求。 ⏎  ⏎ ```systemverilog name=solution.sv ⏎ // Noise-Tolerant SAR OTP Trimming Engine",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "max_trim_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "trim_code_error_count",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "otp_write_strobe_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "throughput_calib_per_sec",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "max_trim_cycles",
+      "op": "<=",
+      "target": 120,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "trim_code_error_count",
+      "op": "<=",
+      "target": 0,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "otp_write_strobe_cycles",
+      "op": "<=",
+      "target": 16,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "throughput_calib_per_sec",
+      "op": ">=",
+      "target": 1500000,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    }
+  ]
+}

@@ -320,5 +320,12 @@
     "theme": "digital LDO controller (bang-bang) limit-cycle control",
     "domain": "mixed",
     "date": "2026-12-23"
+  },
+  {
+    "id": "ISS-20261224-047",
+    "title": "Noise-Tolerant Successive Approximation OTP Trimming Engine for Bandgap Voltage Calibration",
+    "theme": "bandgap OTP trimming algorithm",
+    "domain": "mixed",
+    "date": "2026-12-24"
   }
 ]

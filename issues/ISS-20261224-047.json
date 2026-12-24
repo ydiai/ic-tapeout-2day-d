@@ -1,0 +1,81 @@
+{
+  "title": "Noise-Tolerant Successive Approximation OTP Trimming Engine for Bandgap Voltage Calibration",
+  "domain": "mixed",
+  "theme": "bandgap OTP trimming algorithm",
+  "scenario": "在 GPU 晶片 CP 測試時，由於電源雜訊與 ADC 轉換誤差，Bandgap 電壓量測帶有高達 3 LSB 的隨機雜訊。傳統 SAR 搜尋會因單次比較錯誤而導致嚴重 Trim 偏差。本設計要求開發具備動態多重採樣與殘餘誤差校正的 OTP Trimming 數位引擎，在有限測試週期內實現最高精度校正。",
+  "difficulty": 4,
+  "process_assumption": "TSMC 5nm SOC Platform (Digital RTL Simulation at 200MHz System Clock)",
+  "specs": [
+    {
+      "name": "max_trim_cycles",
+      "op": "<=",
+      "target": 120,
+      "unit": "cycles",
+      "cond": "Under worst-case noise pattern across 100 test instances"
+    },
+    {
+      "name": "trim_code_error_count",
+      "op": "<=",
+      "target": 0,
+      "unit": "errors",
+      "cond": "Final trim code offset <= 1 LSB from ideal code across all seeds"
+    },
+    {
+      "name": "otp_write_strobe_cycles",
+      "op": "<=",
+      "target": 16,
+      "unit": "cycles",
+      "cond": "Total OTP write commands issued during algorithm execution"
+    },
+    {
+      "name": "throughput_calib_per_sec",
+      "op": ">=",
+      "target": 1500000,
+      "unit": "calibs_per_sec",
+      "cond": "Equivalent calibration throughput at 200MHz clock frequency"
+    }
+  ],
+  "corners": [
+    "Typical_Noise_3LSB_StdDev",
+    "Worst_Burst_Noise_5LSB_Peak",
+    "Fast_CP_Clock_250MHz_Pessimistic_ADC_Latency"
+  ],
+  "constraints": [
+    "Trim code length is 6 bits (64 levels)",
+    "ADC readout interface is serial with 4-cycle latency per sample",
+    "Max allowable OTP write operations per IC is limited to avoid OTP endurance degradation"
+  ],
+  "tradeoffs": [
+    "增加多重採樣次數可提升抗雜訊能力（降低 trim_code_error_count），但會顯著增加校正週期（max_trim_cycles）",
+    "採用粗/細兩階段或多重比較決策能減少 OTP Strobe 次數，但需消耗額外的 RTL 判斷週期"
+  ],
+  "pitfalls": [
+    "在 MSB 判斷階段若遇到突發雜訊造成判定錯誤，傳統 SAR 無法回溯導致最終 Trim Code 嚴重偏差",
+    "採樣多數決（Majority Voting）次數設定固定，導致無雜訊時白白浪費大量測試週期"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "Testbench 模擬 ADC 模型，引入偽隨機雜訊（±3 LSB）。在 100 個不同的初始電壓偏差與雜訊 Seed 下啟動 Calibration Engine，計算演算法結束所需的總時脈週期數、OTP 寫入次數，並檢查最後輸出的 Trim Code 與理論最佳 Code 的差值是否 <= 1 LSB。",
+    "metrics": [
+      "max_trim_cycles",
+      "trim_code_error_count",
+      "otp_write_strobe_cycles",
+      "throughput_calib_per_sec"
+    ]
+  },
+  "deliverables": [
+    "otp_trim_engine.sv (Synthesizable Verilog RTL)",
+    "tb_otp_trim_engine.sv (Self-checking Testbench with noise injection)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 8,
+  "hints": [
+    "建議使用具備非對稱採樣的微調演算法：對 MSB 採用加權多次採樣，LSB 則採用單次採樣",
+    "可在 SAR 搜尋後加入 1~2 bit 的 UP/DOWN 殘餘微調階段以修正 MSB 判定錯誤"
+  ],
+  "source": "auto",
+  "date": "2026-12-24",
+  "id": "ISS-20261224-047",
+  "warnings": [],
+  "validated": true
+}

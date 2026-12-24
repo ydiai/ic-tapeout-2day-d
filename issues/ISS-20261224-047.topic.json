@@ -1,0 +1,31 @@
+{
+  "name": "Noise-Tolerant Successive Approximation OTP Trimming Engine for Bandgap Voltage Calibration",
+  "process": "TSMC 5nm SOC Platform (Digital RTL Simulation at 200MHz System Clock)",
+  "brief": "Trim code length is 6 bits (64 levels)；ADC readout interface is serial with 4-cycle latency per sample；Max allowable OTP write operations per IC is limited to avoid OTP endurance degradation",
+  "specs": [
+    {
+      "name": "max_trim_cycles",
+      "op": "<=",
+      "target": 120,
+      "unit": "cycles"
+    },
+    {
+      "name": "trim_code_error_count",
+      "op": "<=",
+      "target": 0,
+      "unit": "errors"
+    },
+    {
+      "name": "otp_write_strobe_cycles",
+      "op": "<=",
+      "target": 16,
+      "unit": "cycles"
+    },
+    {
+      "name": "throughput_calib_per_sec",
+      "op": ">=",
+      "target": 1500000,
+      "unit": "calibs_per_sec"
+    }
+  ]
+}
