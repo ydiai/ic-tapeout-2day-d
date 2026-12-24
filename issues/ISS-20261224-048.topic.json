@@ -1,0 +1,31 @@
+{
+  "name": "10-bit 100MS/s Non-Binary SAR ADC System Model with On-Chip Digital Calibration",
+  "process": "Behavioral Python Model (Simulating FinFET 5nm Parasitic & Noise Effects)",
+  "brief": "CDAC 必須包含 redundancy (例如 radices < 2 或額外 sub-bit) 以覆蓋比較器決定錯誤與 CDAC 容限；校正邏輯必須為數位化加權補償 (Digital weight extraction)，不可假設理想 DAC 元件；Python 模擬執行時間必須在 10 分鐘內完成 (4096 點 FFT + 校正收斂驗證)",
+  "specs": [
+    {
+      "name": "sndr_db",
+      "op": ">=",
+      "target": 56.0,
+      "unit": "dB"
+    },
+    {
+      "name": "enob_bits",
+      "op": ">=",
+      "target": 9.0,
+      "unit": "bits"
+    },
+    {
+      "name": "calib_convergence_cycles",
+      "op": "<=",
+      "target": 8000,
+      "unit": "cycles"
+    },
+    {
+      "name": "power_budget_mw",
+      "op": "<=",
+      "target": 1.2,
+      "unit": "mW"
+    }
+  ]
+}

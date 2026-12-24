@@ -1,0 +1,166 @@
+{
+  "issue_id": "ISS-20261224-048",
+  "title": "10-bit 100MS/s Non-Binary SAR ADC System Model with On-Chip Digital Calibration",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [],
+      "raw": {
+        "chars": 3743,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # 10-bit 100MS/s Non-Binary SAR ADC System Model with On-Chip Digital Calibration ⏎ import math, random ⏎  ⏎ rng = random.Random(S",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": 36.18808154248258,
+          "status": "FAIL"
+        },
+        {
+          "name": "enob_bits",
+          "worst": 5.718950422339299,
+          "status": "FAIL"
+        },
+        {
+          "name": "calib_convergence_cycles",
+          "worst": 6000.0,
+          "status": "PASS"
+        },
+        {
+          "name": "power_budget_mw",
+          "worst": 0.5400154376257145,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [
+        "程式碼疑似被截斷（沒有 .end 或最後區塊未收尾，共 1456 字元）：請縮短輸出並確保以 .end 結尾"
+      ],
+      "raw": {
+        "chars": 1456,
+        "fences": 1,
+        "head": "本設計採用 **Non-Binary SAR ADC 行為模型與最小平方 (Least-Squares, LS) 數位權重提取校正演算法**。 ⏎ 1. **電容 CDAC 與冗餘設計**：採用 12-bit 非二進位 (radix ~ 1.85) 重覆開關架構，覆蓋 0.5% (σ) 電容失配與 0.8 LSB 比較器熱",
+        "finish": "length"
+      },
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "enob_bits",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "calib_convergence_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_budget_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "raw": {
+        "chars": 4266,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # 10-bit 100MS/s Non-Binary SAR ADC with Digital Weight Calibration (behavioral model) ⏎ import math, random ⏎  ⏎ rng = random.Ran",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "sndr_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "enob_bits",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "calib_convergence_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "power_budget_mw",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "sndr_db",
+      "op": ">=",
+      "target": 56.0,
+      "worst": 36.18808154248258,
+      "per_scenario": [
+        36.21767015710871,
+        36.18808154248258,
+        36.24279060405836
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "enob_bits",
+      "op": ">=",
+      "target": 9.0,
+      "worst": 5.718950422339299,
+      "per_scenario": [
+        5.723865474602776,
+        5.718950422339299,
+        5.728038306321987
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "calib_convergence_cycles",
+      "op": "<=",
+      "target": 8000,
+      "worst": 6000.0,
+      "per_scenario": [
+        6000.0,
+        6000.0,
+        6000.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "power_budget_mw",
+      "op": "<=",
+      "target": 1.2,
+      "worst": 0.5400154376257145,
+      "per_scenario": [
+        0.5400154376257145,
+        0.5400151350645779,
+        0.5400114450263505
+      ],
+      "status": "PASS"
+    }
+  ]
+}

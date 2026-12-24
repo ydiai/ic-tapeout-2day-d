@@ -4,10 +4,15 @@
     "gemini:gemini-3.8-flash": {
       "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
       "day": "2026-12-23"
+    },
+    "gemini:gemini-3.6-flash": {
+      "why": "gemini 額度用完：[{\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing det",
+      "day": "2026-12-23"
     }
   },
   "calls": {},
   "tokens": {
-    "gemini:gemini-3.6-flash": 17419
+    "gemini:gemini-3.6-flash": 30416,
+    "nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 5431
   }
 }

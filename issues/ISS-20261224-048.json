@@ -1,0 +1,80 @@
+{
+  "title": "10-bit 100MS/s Non-Binary SAR ADC System Model with On-Chip Digital Calibration",
+  "domain": "mixed",
+  "theme": "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch",
+  "scenario": "在先進 GPU/AI 加速器中，用於晶片內多點電壓與溫度監測的高速 10-bit 100MS/s SAR ADC 受限於極小面積與高開關雜訊。CDAC 電容匹配度因版圖與寄生效應降至 0.5% (σ)，且比較器熱雜訊高達 0.8 LSB_rms。設計團隊必須採用冗餘（Non-binary redundant CDAC）與背景/前景數位校正演算法，在強大的雜訊與非線性干擾下達成高 ENOB 與低功耗取捨。",
+  "difficulty": 4,
+  "process_assumption": "Behavioral Python Model (Simulating FinFET 5nm Parasitic & Noise Effects)",
+  "specs": [
+    {
+      "name": "sndr_db",
+      "op": ">=",
+      "target": 56.0,
+      "unit": "dB",
+      "cond": "Fin = 45.1 MHz (-0.5 dBFS), Fs = 100 MS/s, 4096-point FFT after digital calibration"
+    },
+    {
+      "name": "enob_bits",
+      "op": ">=",
+      "target": 9.0,
+      "unit": "bits",
+      "cond": "Calculated from SNDR at Nyquist input frequency under max CDAC mismatch"
+    },
+    {
+      "name": "calib_convergence_cycles",
+      "op": "<=",
+      "target": 8000,
+      "unit": "cycles",
+      "cond": "Number of conversion samples required for digital weight calibration to reach >56dB SNDR"
+    },
+    {
+      "name": "power_budget_mw",
+      "op": "<=",
+      "target": 1.2,
+      "unit": "mW",
+      "cond": "Estimated CDAC switching energy + Comparator evaluation energy per sample"
+    }
+  ],
+  "corners": [
+    "TT / CDAC mismatch sigma=0.5% / Comp Noise=0.8 LSB / Temp=25C",
+    "SS / CDAC mismatch sigma=0.8% / Comp Noise=1.0 LSB / Temp=125C",
+    "FF / CDAC mismatch sigma=0.3% / Comp Noise=0.6 LSB / Temp=-40C"
+  ],
+  "constraints": [
+    "CDAC 必須包含 redundancy (例如 radices < 2 或額外 sub-bit) 以覆蓋比較器決定錯誤與 CDAC 容限",
+    "校正邏輯必須為數位化加權補償 (Digital weight extraction)，不可假設理想 DAC 元件",
+    "Python 模擬執行時間必須在 10 分鐘內完成 (4096 點 FFT + 校正收斂驗證)"
+  ],
+  "tradeoffs": [
+    "增加冗餘位元 (Redundant bits) 可容忍較大的比較器雜訊與 CDAC 建立誤差，但會增加總轉換週期數與 CDAC 開關功耗",
+    "數位校正演算法收斂速度與抗雜訊能力成反比：較大的平均濾波數可提高權重精確度 (ENOB)，但需耗費更多樣本週期 (Convergence cycles)"
+  ],
+  "pitfalls": [
+    "忽略 Non-binary 位元權重提取時的輸入訊號覆蓋率，導致部分位元權重未收斂即結束校正，使得 DNL/INL 惡化",
+    "過度依賴理想減法器而未納入比較器 offset 與熱雜訊對權重估算值的污染，導致校正後 ENOB 無法突破 8.5 bits"
+  ],
+  "acceptance": {
+    "tool": "python",
+    "testbench_sketch": "使用 Python 生成 45.1MHz 正弦波訊號輸入至非二進位 SAR ADC 行為模型（包含 0.5% 電容失配與 0.8 LSB 比較器雜訊）。執行校正程序並紀錄收斂所需週期數；收斂後擷取 4096 點輸出碼進行 Hann 窗 FFT 計算 SNDR 與 ENOB；同時統計每次轉換之 CDAC 開關與比較器能量估算總功耗。",
+    "metrics": [
+      "sndr_db",
+      "enob_bits",
+      "calib_convergence_cycles",
+      "power_budget_mw"
+    ]
+  },
+  "deliverables": [
+    "sar_adc_model.py (包含 SAR ADC 行為模型、CDAC 失配/雜訊注入、數位校正引擎與評估測試腳本)"
+  ],
+  "solver_format": "py",
+  "est_effort_h": 8,
+  "hints": [
+    "建議採用冗餘權重陣列 (例如 radices ~1.85 或 [512, 280, 150, 80, 44, 24, 13, 7, 4, 2, 1, 1]) 來確保極限失配下的覆蓋率",
+    "可使用 LMS (Least Mean Square) 或 Foreground Background Correlation 演算法進行數位權重校準"
+  ],
+  "source": "auto",
+  "date": "2026-12-24",
+  "id": "ISS-20261224-048",
+  "warnings": [],
+  "validated": true
+}
