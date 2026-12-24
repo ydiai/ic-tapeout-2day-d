@@ -2,19 +2,9 @@
  "total": 50,
  "excluded": [
   {
-   "name": "adder_pipe_64bit",
-   "ok": false,
-   "why": "編譯失敗：testbench.v:69: error: Unknown module type: adder_pipe_64bit"
-  },
-  {
    "name": "radix2_div",
    "ok": false,
    "why": "tb 未輸出 Passed"
-  },
-  {
-   "name": "multi_pipe_4bit",
-   "ok": false,
-   "why": "編譯失敗：testbench.v:11: error: Unknown module type: multi_pipe_4bit"
   },
   {
    "name": "ring_counter",
@@ -115,21 +105,15 @@
   },
   {
    "name": "adder_16bit",
-   "syntax": false,
-   "func": false,
-   "attempts": 2,
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
    "hist": [
     {
      "attempt": 1,
-     "syntax": false,
-     "func": false,
-     "why": "testbench.v:39: error: port ``Cin'' is not a port of uut."
-    },
-    {
-     "attempt": 2,
-     "syntax": false,
-     "func": false,
-     "why": "testbench.v:39: error: port ``Cin'' is not a port of uut."
+     "syntax": true,
+     "func": true,
+     "why": ""
     }
    ],
    "category": "Arithmetic"
