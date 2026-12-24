@@ -68,26 +68,49 @@
    "category": "Arithmetic"
   },
   {
-   "name": "adder_16bit",
+   "name": "JC_counter",
    "syntax": true,
    "func": true,
-   "attempts": 2,
+   "attempts": 1,
    "hist": [
     {
      "attempt": 1,
-     "syntax": false,
-     "func": false
-    },
-    {
-     "attempt": 2,
      "syntax": true,
      "func": true
     }
    ],
-   "category": "Arithmetic"
+   "category": "Control"
   },
   {
-   "name": "adder_32bit",
+   "name": "LIFObuffer",
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Memory"
+  },
+  {
+   "name": "freq_div",
+   "syntax": true,
+   "func": true,
+   "attempts": 1,
+   "hist": [
+    {
+     "attempt": 1,
+     "syntax": true,
+     "func": true
+    }
+   ],
+   "category": "Miscellaneous"
+  },
+  {
+   "name": "adder_16bit",
    "syntax": false,
    "func": false,
    "attempts": 2,
@@ -101,34 +124,6 @@
      "attempt": 2,
      "syntax": false,
      "func": false
-    }
-   ],
-   "category": "Arithmetic"
-  },
-  {
-   "name": "adder_8bit",
-   "syntax": true,
-   "func": true,
-   "attempts": 1,
-   "hist": [
-    {
-     "attempt": 1,
-     "syntax": true,
-     "func": true
-    }
-   ],
-   "category": "Arithmetic"
-  },
-  {
-   "name": "adder_bcd",
-   "syntax": true,
-   "func": true,
-   "attempts": 1,
-   "hist": [
-    {
-     "attempt": 1,
-     "syntax": true,
-     "func": true
     }
    ],
    "category": "Arithmetic"

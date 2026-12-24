@@ -1,22 +1,25 @@
 # RTLLM 評測報告（第三方題目 + testbench，iverilog）
 
 - 題庫共 50 題；參考解在 iverilog 下無法通過而排除 10 題；本次評測 5 題（每題最多 2 輪，第二輪會看到第一輪的模擬輸出）
-- 語法可編譯：4/5｜功能通過（第 1 輪）：3/5｜功能通過（含修正輪）：4/5（80.0%）
+- 語法可編譯：4/5｜功能通過（第 1 輪）：4/5｜功能通過（含修正輪）：4/5（80.0%）
 - 判定：只看題庫自帶 testbench 是否印出 `Your Design Passed`（程式判定，不看 LLM 宣稱）；題庫的 testbench 本身偏小，**通過不等於設計完全正確**
 
 ## 依類別
 | 類別 | 題數 | 通過 | 通過率 |
 |---|---|---|---|
-| Arithmetic | 5 | 4 | 80% |
+| Arithmetic | 2 | 1 | 50% |
+| Control | 1 | 1 | 100% |
+| Memory | 1 | 1 | 100% |
+| Miscellaneous | 1 | 1 | 100% |
 
 ## 逐題
 | 題目 | 類別 | 語法 | 功能 | 輪數 |
 |---|---|---|---|---|
 | accu | Arithmetic | ✅ | ✅ | 1 |
-| adder_16bit | Arithmetic | ✅ | ✅ | 2 |
-| adder_32bit | Arithmetic | ❌ | ❌ | 2 |
-| adder_8bit | Arithmetic | ✅ | ✅ | 1 |
-| adder_bcd | Arithmetic | ✅ | ✅ | 1 |
+| JC_counter | Control | ✅ | ✅ | 1 |
+| LIFObuffer | Memory | ✅ | ✅ | 1 |
+| freq_div | Miscellaneous | ✅ | ✅ | 1 |
+| adder_16bit | Arithmetic | ❌ | ❌ | 2 |
 
 ## 排除的題目（參考解在 iverilog 下不過）
 - adder_pipe_64bit：編譯失敗
