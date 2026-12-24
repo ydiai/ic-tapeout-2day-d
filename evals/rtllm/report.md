@@ -21,13 +21,16 @@
 | freq_div | Miscellaneous | ✅ | ✅ | 1 |
 | adder_16bit | Arithmetic | ❌ | ❌ | 2 |
 
+## 失敗題目的最後一輪錯誤（第一行）
+- adder_16bit：`testbench.v:39: error: port ``Cin'' is not a port of uut.`
+
 ## 排除的題目（參考解在 iverilog 下不過）
-- adder_pipe_64bit：編譯失敗
+- adder_pipe_64bit：編譯失敗：testbench.v:69: error: Unknown module type: adder_pipe_64bit
 - radix2_div：tb 未輸出 Passed
-- multi_pipe_4bit：編譯失敗
-- ring_counter：編譯失敗
-- asyn_fifo：編譯失敗
-- freq_divbyeven：編譯失敗
+- multi_pipe_4bit：編譯失敗：testbench.v:11: error: Unknown module type: multi_pipe_4bit
+- ring_counter：編譯失敗：testbench.v:20: sorry: Assignment to an entire array or to an array slice is not yet supported.
+- asyn_fifo：編譯失敗：testbench.v:102: sorry: break statements not supported.
+- freq_divbyeven：編譯失敗：testbench.v:24: syntax error
 - calendar：tb 未輸出 Passed
 - alu：tb 未輸出 Passed
 - clkgenerator：tb 未輸出 Passed
