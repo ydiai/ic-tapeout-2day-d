@@ -522,6 +522,11 @@ def _feedback(static: list[str], runs: list[dict], rows: list[dict], files: dict
             "；" + src_hint(bad[0]["log"], files) if src_hint(bad[0]["log"], files) else "")
     txt = "規格未達（取最差情境）：" + "；".join(
         f"{r['name']} 最差={r['worst']} 需 {r['op']} {r['target']}（各情境 {r['per_scenario']}）" + (f" ⚠{r['why']}" if r.get("why") else "") for r in rows if r["status"] != "PASS")
+    if any(r["status"] == "FAIL" and re.search(r"sndr|snr|enob|sfdr|thd", r["name"]) for r in rows):
+        txt += ("\n⚠ FFT 類指標先檢查量測方法本身：非相干取樣（FIN/FS×N 不是整數）加 Hann 視窗、又只算訊號峰值 ±2 bin，洩漏會把 SNDR 壓到約 36 dB——"
+                "連理想的 523 階量化器都只量到 36 dB（已驗證），與電路好壞無關。請改用相干取樣：選與 N 互質的整數 M（如 N=4096、M=1847，FIN=M/N×FS），"
+                "不加視窗，訊號只取第 M 個 bin；並先用『理想量化器』跑同一套 FFT 流程，確認量測基準比目標高至少 3 dB，再調電路。"
+                "另外：理想 SNDR ≈ 6.02×log2(總階數)+1.76；階數總和不足（例如 523 階≈55 dB）即使完美校正也到不了更高的目標。")
     if runs:
         mm = {k: float(v) for k, v in re.findall(r"^(vmax|vmin|vsup)\s*=\s*([-+.\deE]+)", runs[0]["log"], re.M)}
         if len(mm) == 3 and abs(mm["vmax"] - mm["vmin"]) < 1e-6 and abs(mm["vmax"] - mm["vsup"]) < 1e-3:
@@ -626,7 +631,8 @@ def solve(llm, issue: dict, max_attempts: int = 3) -> dict:
         if best is None or score >= best_score:
             best, best_score, prev = cur, score, (files if runs and not st else prev)
         hist.append({"attempt": n, "llm": (f"{getattr(llm, 'last_provider', '')}/{getattr(llm, 'last_model', '')}" if getattr(llm, "last_provider", "") else ""),
-                     "static": st, "raw": {k: diag[k] for k in ("chars", "fences", "head")} | ({"reask": True} if diag.get("reask") else {}) | {"finish": getattr(llm, "last_finish", "")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
+                     "static": st, "tail": (" | ".join((r["scenario"] + ": " + ([l for l in clean_log(r["log"]).splitlines() if l.strip()] or ["(無輸出)"])[-1][:140]) for r in runs[:1]) if runs and any(x["status"] == "UNKNOWN" for x in rows) else ""),
+                     "raw": {k: diag[k] for k in ("chars", "fences", "head")} | ({"reask": True} if diag.get("reask") else {}) | {"finish": getattr(llm, "last_finish", "")}, "specs": [{"name": r["name"], "worst": r["worst"], "status": r["status"]} for r in rows]})
         if ok:
             break
         feedback = _feedback(st, runs, rows, files)
@@ -689,6 +695,8 @@ def save(res: dict, issue: dict) -> Path:
     for h in res["history"]:
         L.append(f"- 第 {h['attempt']} 輪" + (f"（LLM：{h['llm']}）" if h.get("llm") else "") + "：" + (("靜態檢查未過：" + "；".join(h["static"])) if h.get("static") else
                                               h.get("note") or "；".join(f"{s['name']}={s['worst']}({s['status']})" for s in h["specs"])))
+        if h.get("tail"):
+            L.append(f"  - 有指標量不到（UNKNOWN），第一個情境的輸出末行：`{h['tail']}`")
         if h.get("static") and h.get("raw") and any(k in " ".join(h["static"]) for k in ("沒有可用", "截斷", "空的")):
             L.append(f"  - LLM 原始回覆診斷：{h['raw']['chars']} 字元、{h['raw']['fences']} 個 ``` 標記、finish={h['raw'].get('finish') or '?'}；開頭：`{h['raw']['head'][:120]}`")
     if b["static"]:

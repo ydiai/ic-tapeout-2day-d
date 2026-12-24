@@ -1366,3 +1366,16 @@ def test_analogcoder_report_and_cli():
     assert "1/2" in r and "不可直接比較" in r and "p11" in r
     from icflow import cli
     assert "analogcoder" in open(cli.__file__, encoding="utf-8").read()
+
+
+def test_fft_metric_feedback_mentions_coherent_sampling():
+    from icflow import solver_agent as sa
+    rows = [{"name": "sndr_db", "status": "FAIL", "worst": 36.2, "op": ">=", "target": 56.0, "per_scenario": [36.2]}]
+    assert "相干取樣" in sa._feedback([], [], rows)
+
+
+def test_cli_empty_token_vars_use_default():
+    import inspect
+    from icflow import cli
+    src = inspect.getsource(cli)
+    assert 'IC_ANALOGCODER_TOKENS") or' in src and 'IC_RTLLM_TOKENS") or' in src

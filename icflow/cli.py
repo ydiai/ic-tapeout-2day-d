@@ -112,7 +112,7 @@ def main(argv=None):
             print(f"AnalogCoder 題庫（不需子電路庫）{len(ds)} 題；參考解可通過 {sum(x['ok'] for x in san)} 題；排除：" + ", ".join(f"p{x['id']}({x['why'][:60]})" for x in san if not x["ok"]))
             return
         only = [int(x) for x in (a.only or "").split(",") if x.strip().isdigit()] or None
-        res = ac.evaluate(get_llm(False, Ledger("analogcoder", int(os.environ.get("IC_ANALOGCODER_TOKENS", "300000")))), root, only, a.limit, a.attempts)
+        res = ac.evaluate(get_llm(False, Ledger("analogcoder", int(os.environ.get("IC_ANALOGCODER_TOKENS") or "300000"))), root, only, a.limit, a.attempts)
         (outd / "report.md").write_text(ac.report(res), encoding="utf-8")
         (outd / "results.json").write_text(_json_dumps(res), encoding="utf-8")
         rows = res["rows"]
@@ -131,7 +131,7 @@ def main(argv=None):
             ok = [x["name"] for x in san if x["ok"]]
             print(f"RTLLM 題庫 {len(ds)} 題；參考解在 iverilog 下可通過 {len(ok)} 題；排除：" + ", ".join(f"{x['name']}({x['why']})" for x in san if not x["ok"]))
             return
-        res = rtllm.evaluate(get_llm(False, Ledger("rtllm", int(os.environ.get("IC_RTLLM_TOKENS", "600000")))), root,
+        res = rtllm.evaluate(get_llm(False, Ledger("rtllm", int(os.environ.get("IC_RTLLM_TOKENS") or "600000"))), root,
                              [x for x in (a.only or "").split(",") if x] or None, a.limit, a.attempts)
         (outd / "report.md").write_text(rtllm.report(res), encoding="utf-8")
         (outd / "results.json").write_text(_json_dumps(res), encoding="utf-8")
