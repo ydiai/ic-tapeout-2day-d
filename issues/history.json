@@ -341,5 +341,12 @@
     "theme": "type-II charge-pump PLL jitter budget",
     "domain": "mixed",
     "date": "2026-12-24"
+  },
+  {
+    "id": "ISS-20261224-050",
+    "title": "StrongARM Comparator for 1GS/s SAR",
+    "theme": "high-speed StrongARM comparator for 1GS/s SAR",
+    "domain": "analog",
+    "date": "2026-12-24"
   }
 ]

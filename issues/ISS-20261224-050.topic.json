@@ -1,0 +1,37 @@
+{
+  "name": "StrongARM Comparator for 1GS/s SAR",
+  "process": "28nm bulk CMOS, 1.8V/0.9V dual supply, typical corner",
+  "brief": "total comparator area <= 20um x 20um；supply rails limited to 0.9V and 1.8V only；no external trimming or calibration circuitry",
+  "specs": [
+    {
+      "name": "input_referred_noise_rms_uv",
+      "op": "<=",
+      "target": 300,
+      "unit": "uv"
+    },
+    {
+      "name": "input_offset_mv",
+      "op": "<=",
+      "target": 5,
+      "unit": "mv"
+    },
+    {
+      "name": "decision_time_10mv_ns",
+      "op": "<=",
+      "target": 0.35,
+      "unit": "ns"
+    },
+    {
+      "name": "kickback_peak_mv",
+      "op": "<=",
+      "target": 50,
+      "unit": "mv"
+    },
+    {
+      "name": "static_power_uw",
+      "op": "<=",
+      "target": 200,
+      "unit": "uw"
+    }
+  ]
+}

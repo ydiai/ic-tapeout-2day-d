@@ -1,0 +1,89 @@
+{
+  "title": "StrongARM Comparator for 1GS/s SAR",
+  "domain": "analog",
+  "theme": "high-speed StrongARM comparator for 1GS/s SAR",
+  "scenario": "A 1GS/s SAR ADC front-end requires a StrongARM comparator to resolve sub-LSB inputs within half a clock period. The comparator must minimize input-referred noise and offset while suppressing regenerative kickback onto the sampling network. Decision time degrades for small differential inputs, forcing a trade-off against power and kickback.",
+  "difficulty": 4,
+  "process_assumption": "28nm bulk CMOS, 1.8V/0.9V dual supply, typical corner",
+  "specs": [
+    {
+      "name": "input_referred_noise_rms_uv",
+      "op": "<=",
+      "target": 300,
+      "unit": "uv",
+      "cond": "100mVpp differential step, 1GS/s"
+    },
+    {
+      "name": "input_offset_mv",
+      "op": "<=",
+      "target": 5,
+      "unit": "mv",
+      "cond": "post-layout Monte Carlo, 3-sigma"
+    },
+    {
+      "name": "decision_time_10mv_ns",
+      "op": "<=",
+      "target": 0.35,
+      "unit": "ns",
+      "cond": "10mV overdrive, 0.9V supply"
+    },
+    {
+      "name": "kickback_peak_mv",
+      "op": "<=",
+      "target": 50,
+      "unit": "mv",
+      "cond": "measured at input nodes during regeneration"
+    },
+    {
+      "name": "static_power_uw",
+      "op": "<=",
+      "target": 200,
+      "unit": "uw",
+      "cond": "1GS/s, 50% duty cycle"
+    }
+  ],
+  "corners": [
+    "TT 25C 0.9V",
+    "SS -40C 0.81V",
+    "FF 125C 0.99V"
+  ],
+  "constraints": [
+    "total comparator area <= 20um x 20um",
+    "supply rails limited to 0.9V and 1.8V only",
+    "no external trimming or calibration circuitry"
+  ],
+  "tradeoffs": [
+    "increasing tail current speeds decision and reduces offset but raises kickback and static power; larger input devices lower noise and offset but increase input capacitance and kickback charge injection"
+  ],
+  "pitfalls": [
+    "regenerative latch metastability causing decision time tail at small overdrive",
+    "clock feedthrough and kickback corrupting the sampled input before decision"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "Transient Monte Carlo with differential step inputs ranging from 1mV to 100mV; measure decision time as clock-to-output crossing, input-referred noise from output-referred noise divided by gain, offset from zero-crossing input, kickback peak at input nodes during latch enable, and average current from supply rails.",
+    "metrics": [
+      "input_referred_noise_rms_uv",
+      "input_offset_mv",
+      "decision_time_10mv_ns",
+      "kickback_peak_mv",
+      "static_power_uw"
+    ]
+  },
+  "deliverables": [
+    "spice netlist",
+    "simulation results",
+    "design note"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 40,
+  "hints": [
+    "size input pair for noise-offset balance, not minimum area",
+    "use asymmetric latch sizing or dummy switches to reduce kickback"
+  ],
+  "source": "auto",
+  "date": "2026-12-24",
+  "id": "ISS-20261224-050",
+  "warnings": [],
+  "validated": true
+}
