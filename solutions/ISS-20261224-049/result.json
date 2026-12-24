@@ -1,0 +1,197 @@
+{
+  "issue_id": "ISS-20261224-049",
+  "title": "Mixed-Signal DLL-Based Clock Deskew with Jitter Budget",
+  "format": "py",
+  "tool": "python3",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "tail": "seed1: TIMEOUT after 90s",
+      "raw": {
+        "chars": 11538,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Mixed-Signal DLL-Based Clock Deskew behavioral model (pure Python stdlib) ⏎ # Architecture: bang-bang PD with dead zone, 6-b",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "max_inter_block_skew_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_jitter_rms_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "static_phase_offset_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "supply_rejection_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "tail": "seed1: TIMEOUT after 90s",
+      "raw": {
+        "chars": 7655,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Mixed-Signal DLL-Based Clock Deskew behavioral model (pure Python stdlib) ⏎ # Optimised for speed: closed-form delay line, v",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "max_inter_block_skew_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "output_jitter_rms_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "lock_time_cycles",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "static_phase_offset_ps",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "supply_rejection_db",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "static": [],
+      "tail": "",
+      "raw": {
+        "chars": 9025,
+        "fences": 2,
+        "head": "```python name=solution.py ⏎ SEED = 1 ⏎ # Mixed-Signal DLL-Based Clock Deskew behavioral model (pure Python stdlib) ⏎ # Key changes vs previous version: ⏎ #   * Faster ",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "max_inter_block_skew_ps",
+          "worst": 952.0824,
+          "status": "FAIL"
+        },
+        {
+          "name": "output_jitter_rms_ps",
+          "worst": 228404.2294,
+          "status": "FAIL"
+        },
+        {
+          "name": "lock_time_cycles",
+          "worst": 1500.0,
+          "status": "FAIL"
+        },
+        {
+          "name": "static_phase_offset_ps",
+          "worst": 0.0,
+          "status": "PASS"
+        },
+        {
+          "name": "supply_rejection_db",
+          "worst": 84.7363,
+          "status": "PASS"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "seed1",
+    "seed2",
+    "seed3"
+  ],
+  "specs": [
+    {
+      "name": "max_inter_block_skew_ps",
+      "op": "<=",
+      "target": 25,
+      "worst": 952.0824,
+      "per_scenario": [
+        951.1625,
+        952.0824,
+        951.9364
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "output_jitter_rms_ps",
+      "op": "<=",
+      "target": 3.5,
+      "worst": 228404.2294,
+      "per_scenario": [
+        228384.3963,
+        228380.7903,
+        228404.2294
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 512,
+      "worst": 1500.0,
+      "per_scenario": [
+        1500.0,
+        1500.0,
+        1500.0
+      ],
+      "status": "FAIL"
+    },
+    {
+      "name": "static_phase_offset_ps",
+      "op": "between",
+      "target": [
+        -10,
+        10
+      ],
+      "worst": 0.0,
+      "per_scenario": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "supply_rejection_db",
+      "op": ">=",
+      "target": 40,
+      "worst": 84.7363,
+      "per_scenario": [
+        84.7363,
+        84.8667,
+        84.8163
+      ],
+      "status": "PASS"
+    }
+  ]
+}

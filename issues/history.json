@@ -334,5 +334,12 @@
     "theme": "10-bit 100MS/s SAR ADC behavioral model with comparator noise and CDAC mismatch",
     "domain": "mixed",
     "date": "2026-12-24"
+  },
+  {
+    "id": "ISS-20261224-049",
+    "title": "Mixed-Signal DLL-Based Clock Deskew with Jitter Budget",
+    "theme": "type-II charge-pump PLL jitter budget",
+    "domain": "mixed",
+    "date": "2026-12-24"
   }
 ]

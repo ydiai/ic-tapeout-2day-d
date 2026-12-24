@@ -1,0 +1,94 @@
+{
+  "title": "Mixed-Signal DLL-Based Clock Deskew with Jitter Budget",
+  "domain": "mixed",
+  "theme": "type-II charge-pump PLL jitter budget",
+  "scenario": "A 2 GHz GPU core clock tree distributes a reference clock to 16 macro blocks across a reticle-sized die. Process, voltage, and temperature gradients cause inter-block skew that must be corrected locally. A mixed-signal DLL with bang-bang phase detector and digitally controlled delay line must align all block clocks while keeping accumulated jitter within budget. Lock time, reference noise, and delay-cell mismatch trade off against each other under PVT corners.",
+  "difficulty": 4,
+  "process_assumption": "TSMC-like 7 nm FinFET, 0.8 V core / 1.8 V IO, 125 C max junction",
+  "specs": [
+    {
+      "name": "max_inter_block_skew_ps",
+      "op": "<=",
+      "target": 25,
+      "unit": "ps",
+      "cond": "worst-case PVT, 16 blocks, after DLL lock"
+    },
+    {
+      "name": "output_jitter_rms_ps",
+      "op": "<=",
+      "target": 3.5,
+      "unit": "ps",
+      "cond": "10 kHz to 100 MHz integration, locked state"
+    },
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 512,
+      "unit": "cycles",
+      "cond": "cold start, reference 2000 MHz"
+    },
+    {
+      "name": "static_phase_offset_ps",
+      "op": "between",
+      "target": [
+        -10,
+        10
+      ],
+      "unit": "ps",
+      "cond": "typical TT, after lock"
+    },
+    {
+      "name": "supply_rejection_db",
+      "op": ">=",
+      "target": 40,
+      "unit": "db",
+      "cond": "10 MHz supply ripple, DLL active"
+    }
+  ],
+  "corners": [
+    "TT 0.8 V 25 C",
+    "FF 0.88 V -40 C",
+    "SS 0.72 V 125 C"
+  ],
+  "constraints": [
+    "total DLL area <= 0.05 mm^2 per block",
+    "DLL static power <= 8 mW per block at 2 GHz",
+    "digital control word <= 6 bits",
+    "no external components"
+  ],
+  "tradeoffs": [
+    "Finer delay-cell resolution reduces static phase offset and jitter but increases lock time and area; higher charge-pump current speeds lock but injects more reference spur and jitter; wider loop bandwidth tracks supply noise better but amplifies reference jitter."
+  ],
+  "pitfalls": [
+    "Bang-bang detector limit cycle creates residual jitter that violates output_jitter_rms_ps",
+    "Delay-cell mismatch under SS corner causes static_phase_offset_ps to exceed +/-10 ps",
+    "Ignoring supply coupling makes supply_rejection_db fail at 10 MHz"
+  ],
+  "acceptance": {
+    "tool": "python",
+    "testbench_sketch": "Build a discrete-time linear phase-domain model of the DLL: reference phase, bang-bang PD with dead zone, 6-bit digital-controlled delay line with mismatch, loop filter, and VCO-like delay element. Inject reference jitter, supply noise, and PVT-dependent cell delay. Run Monte Carlo over 2000 process samples. Measure steady-state inter-block skew, output RMS jitter over 10 kHz-100 MHz, lock cycles from cold start, static phase offset, and supply rejection at 10 MHz.",
+    "metrics": [
+      "max_inter_block_skew_ps",
+      "output_jitter_rms_ps",
+      "lock_time_cycles",
+      "static_phase_offset_ps",
+      "supply_rejection_db"
+    ]
+  },
+  "deliverables": [
+    "python model source",
+    "Monte Carlo result report",
+    "design note with jitter budget allocation"
+  ],
+  "solver_format": "py",
+  "est_effort_h": 24,
+  "hints": [
+    "Use a linearized phase-domain model; do not simulate transistor-level waveforms.",
+    "Allocate jitter budget among reference, CP mismatch, and delay-cell thermal noise before coding."
+  ],
+  "source": "auto",
+  "date": "2026-12-24",
+  "id": "ISS-20261224-049",
+  "warnings": [],
+  "validated": true
+}

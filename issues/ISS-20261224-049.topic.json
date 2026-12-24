@@ -1,0 +1,40 @@
+{
+  "name": "Mixed-Signal DLL-Based Clock Deskew with Jitter Budget",
+  "process": "TSMC-like 7 nm FinFET, 0.8 V core / 1.8 V IO, 125 C max junction",
+  "brief": "total DLL area <= 0.05 mm^2 per block；DLL static power <= 8 mW per block at 2 GHz；digital control word <= 6 bits",
+  "specs": [
+    {
+      "name": "max_inter_block_skew_ps",
+      "op": "<=",
+      "target": 25,
+      "unit": "ps"
+    },
+    {
+      "name": "output_jitter_rms_ps",
+      "op": "<=",
+      "target": 3.5,
+      "unit": "ps"
+    },
+    {
+      "name": "lock_time_cycles",
+      "op": "<=",
+      "target": 512,
+      "unit": "cycles"
+    },
+    {
+      "name": "static_phase_offset_ps",
+      "op": "between",
+      "target": [
+        -10,
+        10
+      ],
+      "unit": "ps"
+    },
+    {
+      "name": "supply_rejection_db",
+      "op": ">=",
+      "target": 40,
+      "unit": "db"
+    }
+  ]
+}
