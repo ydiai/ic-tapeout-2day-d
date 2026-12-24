@@ -76,6 +76,18 @@ def solve_one(llm, d: dict, attempts: int = 2) -> dict:
     return {"name": d["name"], "syntax": hist[-1]["syntax"], "func": False, "attempts": attempts, "hist": hist}
 
 
+def spread(items: list[dict], n: int) -> list[dict]:
+    """限制題數時輪流從各類別各取一題（避免 limit=5 全落在同一個最簡單的類別）。"""
+    keys = list(dict.fromkeys(i.get("category", "") for i in items))
+    buckets = {k: [i for i in items if i.get("category", "") == k] for k in keys}
+    out = []
+    while len(out) < n and any(buckets.values()):
+        for k in keys:
+            if buckets[k] and len(out) < n:
+                out.append(buckets[k].pop(0))
+    return out
+
+
 def evaluate(llm, root: Path, only: list[str] | None = None, limit: int | None = None, attempts: int = 2) -> dict:
     if not have("iverilog"):
         raise SystemExit("缺 iverilog")
@@ -87,7 +99,7 @@ def evaluate(llm, root: Path, only: list[str] | None = None, limit: int | None =
     if only:
         usable = [d for d in usable if d["name"] in only or d["category"] in only]
     if limit:
-        usable = usable[:limit]
+        usable = spread(usable, limit)
     rows = []
     for d in usable:
         r = solve_one(llm, d, attempts)

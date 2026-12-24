@@ -1379,3 +1379,20 @@ def test_cli_empty_token_vars_use_default():
     from icflow import cli
     src = inspect.getsource(cli)
     assert 'IC_ANALOGCODER_TOKENS") or' in src and 'IC_RTLLM_TOKENS") or' in src
+
+
+def test_timeout_hint_and_ps_plausibility():
+    from icflow import solver_agent as sa
+    assert "縮小模擬規模" in sa.ngspice_hint("TIMEOUT after 90s")
+    rows = [{"name": "output_jitter_rms_ps", "status": "PASS", "per_scenario": [228404.0]},
+            {"name": "static_phase_offset_ps", "status": "PASS", "per_scenario": [0.0]},
+            {"name": "output_jitter_rms_ps", "status": "PASS", "per_scenario": [2.5]}]
+    out = sa.implausible(rows)
+    assert out[0]["status"] == "FAIL" and out[1]["status"] == "FAIL" and out[2]["status"] == "PASS"
+
+
+def test_rtllm_limit_spreads_categories():
+    from icflow import rtllm
+    items = [{"name": f"a{i}", "category": "A"} for i in range(5)] + [{"name": "b0", "category": "B"}, {"name": "c0", "category": "C"}]
+    got = rtllm.spread(items, 3)
+    assert sorted(i["category"] for i in got) == ["A", "B", "C"]

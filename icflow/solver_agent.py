@@ -240,6 +240,9 @@ def ngspice_hint(log: str) -> str:
     if mf:
         out.append(f"根因：這些 meas 失敗了：{', '.join(mf[:6])}（沒有找到觸發/目標交越點，常見於電路根本沒有振盪、TD/閾值/邊緣設錯、或 .tran 時間太短）。"
                    "後面 `let` 運算與 RESULT 出現的「vector xxx is not available」「RHS invalid」「no such variable」都是它連鎖造成的，不用單獨修；請先讓這些 meas 成功")
+    if re.search(r"TIMEOUT after \d+s", log):
+        out.append("執行超過時限（純 Python/模擬跑太久被中止）：請縮小模擬規模——取樣點數 ≤ 20000、時間步數 ≤ 約 20 萬次內層迴圈、避免 O(N²) 的 DFT（FFT 用遞迴 radix-2）、"
+                   "迴圈內不要做 sum() 掃描整個陣列；先用小規模確認結果合理，再放大到剛好夠用")
     if re.search(r"\.ic: no such command|ic: no such command", log):
         out.append("`.ic` 是網表指令，不能寫在 `.control ... .endc` 裡；請放在 .control 之外（例如 `.ic v(out)=0`），或改用 `.nodeset`")
     if re.search(r"Unable to assign to unresolved wires", log):
@@ -430,6 +433,8 @@ PHYS = [
     (r"lock_time|settling_time|startup_time|t_lock", lambda v: v > 0, "時間類指標必須 > 0（0 代表沒有真的量到：鎖定偵測在 t=0 就成立、或偵測條件從未觸發而回傳預設值）"),
     (r"spur.*dbc|dbc.*spur|phase_noise.*dbc", lambda v: v > -190, "dBc 類指標 ≤ -190 幾乎必為下限夾值（如 -200）或除以零，不是真實量測"),
     (r"jitter", lambda v: v > 0, "抖動必須 > 0"),
+    (r"(skew|jitter).*_ps$|_ps$.*(skew|jitter)", lambda v: v < 1e5, "skew/抖動超過 100 ns，比任何合理時脈週期都大，通常是單位錯誤（把秒當成 ps）或相位沒有取模/展開出錯"),
+    (r"(static|systematic).*offset", lambda v: v != 0, "靜態相位偏移在有隨機失配/雜訊的模型裡不可能剛好是 0.0000——多半是把參考相位直接當輸出相位、或誤差被消掉的公式"),
     (r"(^|_)(pct|percent)$|_percent$", lambda v: 0 <= v <= 100, "百分比必須在 0~100 之間"),
 ]
 
@@ -445,7 +450,7 @@ def implausible(rows: list[dict]) -> list[dict]:
                 if bad:
                     r["status"] = "FAIL"
                     r["why"] = f"數值 {bad[0]} 物理上不合理：{why}。請修正量測/模型（不是把數字調到達標）"
-                break
+                    break
     return rows
 
 
