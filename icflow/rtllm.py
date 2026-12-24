@@ -47,6 +47,12 @@ def run_tb(design: dict, code: str, timeout: int = 60) -> dict:
         return {"syntax": True, "func": bool(PASS_RE.search(out)) and "Failed" not in out, "log": out[-600:]}
 
 
+def _last(log: str, key: str = "") -> str:
+    ls = [l.strip() for l in (log or "").splitlines() if l.strip()]
+    hit = [l for l in ls if key and key in l.lower()]
+    return ((hit or ls or [""])[0])[:110]
+
+
 def sanity(designs: list[dict]) -> list[dict]:
     """確認每題的『參考解 + testbench』在 iverilog 下真的會過；不會過的題目（tb 只支援商用模擬器等）從評測中排除。"""
     res = []
@@ -55,7 +61,7 @@ def sanity(designs: list[dict]) -> list[dict]:
         code = re.sub(rf"\bmodule\s+verified_{re.escape(d['module'])}\b", f"module {d['module']}", code)
         code = re.sub(r"\bverified_(\w+)", lambda m: m.group(1) if m.group(1) == d["module"] else m.group(0), code)
         r = run_tb(d, code)
-        res.append({"name": d["name"], "ok": r["func"], "why": "" if r["func"] else ("編譯失敗" if not r["syntax"] else "tb 未輸出 Passed")})
+        res.append({"name": d["name"], "ok": r["func"], "why": "" if r["func"] else (("編譯失敗：" + _last(r["log"], "error")) if not r["syntax"] else "tb 未輸出 Passed")})
     return res
 
 
@@ -69,7 +75,7 @@ def solve_one(llm, d: dict, attempts: int = 2) -> dict:
             return {"name": d["name"], "syntax": False, "func": False, "attempts": n, "hist": hist, "budget": True}
         code = "\n".join(fence_files(txt).values()) or txt
         r = run_tb(d, code)
-        hist.append({"attempt": n, "syntax": r["syntax"], "func": r["func"]})
+        hist.append({"attempt": n, "syntax": r["syntax"], "func": r["func"], "why": "" if r["func"] else _last(r["log"], "error")})
         if r["func"]:
             return {"name": d["name"], "syntax": True, "func": True, "attempts": n, "hist": hist}
         feedback = r["log"]
@@ -130,6 +136,9 @@ def report(res: dict) -> str:
     L += ["", "## 逐題", "| 題目 | 類別 | 語法 | 功能 | 輪數 |", "|---|---|---|---|---|"]
     for r in rows:
         L.append(f"| {r['name']} | {r['category']} | {'✅' if r['syntax'] else '❌'} | {'✅' if r['func'] else '❌'} | {r['attempts']} |")
+    fails = [r for r in rows if not r["func"] and r.get("hist") and r["hist"][-1].get("why")]
+    if fails:
+        L += ["", "## 失敗題目的最後一輪錯誤（第一行）", *[f"- {r['name']}：`{r['hist'][-1]['why']}`" for r in fails]]
     if res["excluded"]:
         L += ["", "## 排除的題目（參考解在 iverilog 下不過）", *[f"- {e['name']}：{e['why']}" for e in res["excluded"]]]
     L += ["", "> 來源：RTLLM（Lu et al., ASP-DAC 2024，MIT 授權）。本報告是 agent 寫 RTL 能力的外部指標，與 challenge/tapeout 流程無關。"]

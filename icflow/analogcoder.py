@@ -154,7 +154,7 @@ def solve_one(llm, d: dict, attempts: int = 2) -> dict:
             hist.append({"attempt": n, "note": f"額度不足：{e}"})
             return {"id": d["id"], "ok": False, "attempts": n, "hist": hist, "budget": True}
         r = run_check(d, extract(txt))
-        hist.append({"attempt": n, "stage": r["stage"]})
+        hist.append({"attempt": n, "stage": r["stage"], "why": ([l for l in r["log"].splitlines() if l.strip()] or [""])[-1][:140]})
         if r["ok"]:
             return {"id": d["id"], "ok": True, "attempts": n, "hist": hist}
         fb = r["log"]
@@ -203,6 +203,9 @@ def report(res: dict) -> str:
     for r in rows:
         lv.setdefault(r["level"], []).append(r["ok"])
     L += ["", "## 依難度", "| 難度 | 題數 | 通過 |", "|---|---|---|", *[f"| {k} | {len(v)} | {sum(v)} |" for k, v in lv.items()]]
+    fails = [r for r in rows if not r["ok"] and r.get("hist") and r["hist"][-1].get("why")]
+    if fails:
+        L += ["", "## 失敗題目的最後一輪錯誤", *[f"- p{r['id']}（{r['hist'][-1]['stage']}）：`{r['hist'][-1]['why']}`" for r in fails]]
     if res["excluded"]:
         L += ["", "## 排除的題目（參考解不過）", *[f"- p{e['id']}：{e['why']}" for e in res["excluded"]]]
     L += ["", "> 來源：AnalogCoder（Lai et al., AAAI 2025，MIT 授權）。本報告是 agent 寫類比電路拓樸的外部指標，與 challenge/tapeout 流程無關。"]
