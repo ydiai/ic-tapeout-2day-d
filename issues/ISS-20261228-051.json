@@ -1,0 +1,81 @@
+{
+  "title": "Low-Latency Credit-Based Flow Control Link with Virtual Channel Arbitration",
+  "domain": "digital",
+  "theme": "credit-based flow-control link with backpressure (NoC)",
+  "scenario": "在多晶片 AI 加速器片上網路 (NoC) 節點間，長傳輸延遲使傳統 ready/valid 握手遭遇嚴重吞吐崩潰，必須改採 credit-based 流量控制。此模組負責雙虛擬通道 (VC0/VC1) 的 credit 管理、封包重排與回流反壓機制。難點在於在極端突發流量與隨機反壓下，同時保證 zero credit leak/overflow、零死結，且在往返延遲 (RTT) 達 16 cycles 條件下維持近線速吞吐，同時限制面積不允許無限 buffer。",
+  "difficulty": 4,
+  "process_assumption": "FinFET 5nm High-Performance Digital Logic (Target Fmax: 2GHz Equivalent Logic Depth)",
+  "specs": [
+    {
+      "name": "sustained_throughput_pct",
+      "op": ">=",
+      "target": 92.0,
+      "unit": "%",
+      "cond": "RTT=16 cycles, 注入率 100%, 隨機接收端反壓率 20%, 模擬 20000 cycles"
+    },
+    {
+      "name": "packet_latency_p99_cycles",
+      "op": "<=",
+      "target": 38,
+      "unit": "cycles",
+      "cond": "輕負載 (注入率 30%), RTT=16 cycles, 包含 VC 仲裁排程"
+    },
+    {
+      "name": "credit_leak_or_overflow_count",
+      "op": "<=",
+      "target": 0,
+      "unit": "count",
+      "cond": "連續隨機壅塞與復原測試 50000 cycles，檢查計數守恆"
+    },
+    {
+      "name": "deadlock_hang_cycles",
+      "op": "<=",
+      "target": 0,
+      "unit": "cycles",
+      "cond": "雙向交叉依賴傳輸且單 VC 阻斷條件下，未受阻 VC 停滯上限"
+    }
+  ],
+  "corners": [
+    "Typical_Latency (RTT=16 cycles, Jitter=0)",
+    "Asymmetric_Link (Forward RTT=18 cycles, Credit Return RTT=12 cycles)",
+    "High_Backpressure (Sink Stall Prob=60%, Burst Stall Max=64 cycles)"
+  ],
+  "constraints": [
+    "Buffer 深度上限：每 VC 僅 24 flits 容量",
+    "Credit 回傳通道寬度限制為 2-bit multi-credit 增量編碼",
+    "純同步可合成 RTL，無非同步 FIFO 依賴"
+  ],
+  "tradeoffs": [
+    "Buffer 深度受限時，增大回傳 credit 聚合度可省帶寬，但會拉長信用反饋循環降低 sustained_throughput",
+    "為壓低 packet_latency_p99 採用激進 speculative 仲裁，若遇突發反壓易導致 credit 誤發或排程頭阻 (head-of-line blocking)"
+  ],
+  "pitfalls": [
+    "在接收端連續釋放多個 flit 時，若 credit 累加器未作飽和保護，會造成回傳計數溢位引發 credit leak",
+    "單一 VC 因下游反壓被卡死時，仲裁器缺乏 starvation guard 導致另一個可用 VC 一併被阻絕 (head-of-line blocking deadlock)"
+  ],
+  "acceptance": {
+    "tool": "iverilog",
+    "testbench_sketch": "以 SV testbench 建立閉環環境，注入端產生可控泊松與突發流量並分配至 VC0/VC1；通道模型引入可配置的 16 cycles 往返延遲；接收端具備隨機 backpressure 產生器。統計送出與接收 flits、追蹤每個封包端到端 latency 分布；同時在每一 cycle 斷言 (assert) 本地 credit_count + 飛航中 flits + 接收端 buffer == 總初始容量。",
+    "metrics": [
+      "sustained_throughput_pct",
+      "packet_latency_p99_cycles",
+      "credit_leak_or_overflow_count",
+      "deadlock_hang_cycles"
+    ]
+  },
+  "deliverables": [
+    "noc_credit_flow_ctrl.sv (包含 Transmitter, Receiver, Credit Counter 及 Arbiter)",
+    "noc_credit_flow_ctrl_tb.sv (完整驗證環境與斷言檢查)"
+  ],
+  "solver_format": "sv",
+  "est_effort_h": 24,
+  "hints": [
+    "考慮使用 credit return FIFO 配合 coalescing 機制，防止反向通道擁塞導致信用返還延遲。",
+    "Round-Robin VC 仲裁需遮蔽無 credit 或目標 buffer 滿的通道，避免 HOL 阻塞影響延遲分位數。"
+  ],
+  "source": "auto",
+  "date": "2026-12-28",
+  "id": "ISS-20261228-051",
+  "warnings": [],
+  "validated": true
+}

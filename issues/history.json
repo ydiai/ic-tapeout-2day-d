@@ -348,5 +348,12 @@
     "theme": "high-speed StrongARM comparator for 1GS/s SAR",
     "domain": "analog",
     "date": "2026-12-24"
+  },
+  {
+    "id": "ISS-20261228-051",
+    "title": "Low-Latency Credit-Based Flow Control Link with Virtual Channel Arbitration",
+    "theme": "credit-based flow-control link with backpressure (NoC)",
+    "domain": "digital",
+    "date": "2026-12-28"
   }
 ]
