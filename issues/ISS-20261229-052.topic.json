@@ -1,0 +1,31 @@
+{
+  "name": "Robust Class-E Power Amplifier for 2.4GHz Short-Range Inter-Chip RF Link",
+  "process": "180nm RF CMOS (VDD = 1.8V, Gate Oxide Breakdown > 4.0V)",
+  "brief": "總電感使用量 <= 12nH (含 RFC 與匹配電感)；主驅動開關晶體管總寬度 W <= 800um；直流電源電壓 VDD = 1.8V",
+  "specs": [
+    {
+      "name": "p_out_dbm",
+      "op": ">=",
+      "target": 13.0,
+      "unit": "dBm"
+    },
+    {
+      "name": "drain_efficiency_pct",
+      "op": ">=",
+      "target": 70.0,
+      "unit": "%"
+    },
+    {
+      "name": "mismatched_de_pct",
+      "op": ">=",
+      "target": 55.0,
+      "unit": "%"
+    },
+    {
+      "name": "v_drain_peak_v",
+      "op": "<=",
+      "target": 3.6,
+      "unit": "V"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "title": "Robust Class-E Power Amplifier for 2.4GHz Short-Range Inter-Chip RF Link",
+  "domain": "rf",
+  "theme": "class-E power amplifier at 2.4GHz",
+  "scenario": "在 Next-Gen AI 加速器節點間的 2.4GHz 類比 RF 繞線互連中，需要高效能的 Class-E 功率放大器驅動板級走線。由於封裝寄生抗受溫度與組裝公差影響，負載阻抗會有 ±20% 的漂移。設計必須在輸出功率、漏極效率（Drain Efficiency）與負載偏移下的零電壓切換（ZVS）特性之間取得最佳平衡，避免開關管過熱與過高電壓應力。",
+  "difficulty": 4,
+  "process_assumption": "180nm RF CMOS (VDD = 1.8V, Gate Oxide Breakdown > 4.0V)",
+  "specs": [
+    {
+      "name": "p_out_dbm",
+      "op": ">=",
+      "target": 13.0,
+      "unit": "dBm",
+      "cond": "2.4GHz, Vin=1.8Vpp square wave, nominal 50 ohm load"
+    },
+    {
+      "name": "drain_efficiency_pct",
+      "op": ">=",
+      "target": 70.0,
+      "unit": "%",
+      "cond": "Pout / Pdc at 2.4GHz, nominal load"
+    },
+    {
+      "name": "mismatched_de_pct",
+      "op": ">=",
+      "target": 55.0,
+      "unit": "%",
+      "cond": "Load shifted by VSWR 1.5:1 worst phase"
+    },
+    {
+      "name": "v_drain_peak_v",
+      "op": "<=",
+      "target": 3.6,
+      "unit": "V",
+      "cond": "Peak transient drain voltage across all load phase conditions"
+    }
+  ],
+  "corners": [
+    "TT / 25C / VDD 1.8V",
+    "FF / -40C / VDD 1.98V",
+    "SS / 125C / VDD 1.62V"
+  ],
+  "constraints": [
+    "總電感使用量 <= 12nH (含 RFC 與匹配電感)",
+    "主驅動開關晶體管總寬度 W <= 800um",
+    "直流電源電壓 VDD = 1.8V"
+  ],
+  "tradeoffs": [
+    "增加主開關寬度可降低 R_on 提升效率，但會增加寄生 C_oss 破壞高頻 ZVS 條件並增加峰值漏極電壓",
+    "負載匹配網路 Q 值越高越能濾除諧波，但對負載抗偏移容忍度劇降導致效率崩潰"
+  ],
+  "pitfalls": [
+    "忽略 Ron 與 Coss 的非線性電容效應，導致實際瞬態波形未達 ZVS (Zero-Voltage Switching) 而在 Turn-on 時產生巨大貫通電流燒毀 PA",
+    "匹配網路設計未考慮 DC-Block 電容與 RFC 有限電感效應，使得 Peak Drain Voltage 超過 2*VDD 安全範圍觸發 Oxide Breakdown"
+  ],
+  "acceptance": {
+    "tool": "ngspice",
+    "testbench_sketch": "使用 Transient 分析模擬 20 個載波週期 (8.33ns)，擷取穩態最後 5 個週期。計算 RF 輸出功率 Pout (Vout RMS^2 / Rload) 與 DC 供給功率 Pdc (Idc * VDD)，導出 drain_efficiency_pct。透過變換 Rload/Cload 組合模擬 1.5:1 VSWR 偏移並記錄最差狀況效率與 v_drain_peak_v。",
+    "metrics": [
+      "p_out_dbm",
+      "drain_efficiency_pct",
+      "mismatched_de_pct",
+      "v_drain_peak_v"
+    ]
+  },
+  "deliverables": [
+    "SPICE 電路圖描述檔 (classe_pa.sp)，包含主開關、並聯電容、RFC 與匹配網路元件參數",
+    "簡短設計報告說明 ZVS 匹配點選擇與 VSWR 抗偏移策略"
+  ],
+  "solver_format": "sp",
+  "est_effort_h": 6,
+  "hints": [
+    "適當利用 MOS 晶體管本身的 C_oss 作為 Class-E 的並聯電容 C_p 補償",
+    "RFC 電感不一定要無窮大，選用有限 RFC (Finite DC-feed Inductor) 設計可協助控制 Peak Voltage 並優化負載變異時的 ZVS 邊界"
+  ],
+  "source": "auto",
+  "date": "2026-12-29",
+  "id": "ISS-20261229-052",
+  "warnings": [],
+  "validated": true
+}

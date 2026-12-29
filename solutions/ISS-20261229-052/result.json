@@ -1,0 +1,167 @@
+{
+  "issue_id": "ISS-20261229-052",
+  "title": "Robust Class-E Power Amplifier for 2.4GHz Short-Range Inter-Chip RF Link",
+  "format": "sp",
+  "tool": "ngspice",
+  "attempts": 3,
+  "history": [
+    {
+      "attempt": 1,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "tail": "TT: 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5354 90.5",
+      "raw": {
+        "chars": 1835,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 2.4GHz Robust Class-E Power Amplifier for Inter-Chip RF Link ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NMOS_RF NMOS (LEVEL=1 VTO=0.45 KP=",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "p_out_dbm",
+          "worst": 17.9996,
+          "status": "PASS"
+        },
+        {
+          "name": "drain_efficiency_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mismatched_de_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "v_drain_peak_v",
+          "worst": 8.82966,
+          "status": "FAIL"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "llm": "gemini/gemini-3.8-flash",
+      "static": [],
+      "tail": "TT: Error: nostrchring on a scalar (p_out_dbm)",
+      "raw": {
+        "chars": 2458,
+        "fences": 2,
+        "head": "針對 Class-E 功率放大器在 2.4GHz 下的過高漏極峰值電壓（先前高達 7~8V，遠超 3.6V 安全範圍）與向量重複打印問題，本設計： ⏎ 1. 將拓撲優化為有限直流饋電電感（Finite DC-Feed Inductance / Class-EF/E）架構，取 RFC = 1.8nH、諧振/匹配電感 = 3.",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "p_out_dbm",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "drain_efficiency_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mismatched_de_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "v_drain_peak_v",
+          "worst": null,
+          "status": "UNKNOWN"
+        }
+      ]
+    },
+    {
+      "attempt": 3,
+      "llm": "gemini/gemini-3.6-flash",
+      "static": [],
+      "tail": "TT: 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4259 90.4",
+      "raw": {
+        "chars": 1847,
+        "fences": 2,
+        "head": "```spice name=solution.sp ⏎ * 2.4GHz Robust Class-E Power Amplifier for Inter-Chip RF Link ⏎ .param VDD_SCALE=1.0 ⏎ .temp 27 ⏎ .model NMOS_RF NMOS (LEVEL=1 VTO=0.45 KP=",
+        "finish": "stop"
+      },
+      "specs": [
+        {
+          "name": "p_out_dbm",
+          "worst": 18.0044,
+          "status": "PASS"
+        },
+        {
+          "name": "drain_efficiency_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "mismatched_de_pct",
+          "worst": null,
+          "status": "UNKNOWN"
+        },
+        {
+          "name": "v_drain_peak_v",
+          "worst": 8.81982,
+          "status": "FAIL"
+        }
+      ]
+    }
+  ],
+  "passed": false,
+  "scenarios": [
+    "TT",
+    "SS_hot",
+    "FF_cold"
+  ],
+  "specs": [
+    {
+      "name": "p_out_dbm",
+      "op": ">=",
+      "target": 13.0,
+      "worst": 18.0044,
+      "per_scenario": [
+        19.3822,
+        18.0044,
+        20.5459
+      ],
+      "status": "PASS"
+    },
+    {
+      "name": "drain_efficiency_pct",
+      "op": ">=",
+      "target": 70.0,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "mismatched_de_pct",
+      "op": ">=",
+      "target": 55.0,
+      "worst": null,
+      "per_scenario": [
+        null,
+        null,
+        null
+      ],
+      "status": "UNKNOWN"
+    },
+    {
+      "name": "v_drain_peak_v",
+      "op": "<=",
+      "target": 3.6,
+      "worst": 8.81982,
+      "per_scenario": [
+        7.78886,
+        6.72063,
+        8.81982
+      ],
+      "status": "FAIL"
+    }
+  ]
+}

@@ -355,5 +355,12 @@
     "theme": "credit-based flow-control link with backpressure (NoC)",
     "domain": "digital",
     "date": "2026-12-28"
+  },
+  {
+    "id": "ISS-20261229-052",
+    "title": "Robust Class-E Power Amplifier for 2.4GHz Short-Range Inter-Chip RF Link",
+    "theme": "class-E power amplifier at 2.4GHz",
+    "domain": "rf",
+    "date": "2026-12-29"
   }
 ]

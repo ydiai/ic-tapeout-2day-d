@@ -1,8 +1,9 @@
 {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "dead": {},
   "calls": {},
   "tokens": {
-    "gemini:gemini-3.8-flash": 2056
+    "gemini:gemini-3.6-flash": 8884,
+    "gemini:gemini-3.8-flash": 11970
   }
 }
